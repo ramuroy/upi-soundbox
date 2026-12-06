@@ -1,5 +1,7 @@
 # Decision log
 
+**IDs:** these decisions were D-NNN until 6 Dec 2026 and are UP-NNN now, with the same numbers. Commit messages before that date still say D-NNN.
+
 Each entry records what was decided, why, and what was given up. Newest entries go at the bottom.
 A decision is changed by adding a new entry that replaces it, never by editing the old one. The
 table below is the only part that is updated in place; it shows which decisions currently hold.
@@ -8,25 +10,25 @@ table below is the only part that is updated in place; it shows which decisions 
 
 | ID | Decision | Status |
 |---|---|---|
-| D-001 | Real payments through a licensed gateway | **Partly replaced by D-012.** Confirmation through the gateway's signed notification still holds. A live account in the owner's name is on hold. |
-| D-002 | Custom circuit board and 3D-printed case | Holds |
-| D-003 | Wi-Fi only | Holds |
-| D-004 | Public repository from day one | Holds |
-| D-005 | Device draws the QR; gateway keys stay on the backend | Holds. Whether the raw string is available depends on the gateway chosen under D-012. |
-| D-006 | Razorpay as the gateway | **Replaced by D-012** |
-| D-007 | No battery | Holds |
-| D-008 | Weak USB power: run limited and warn | Holds |
-| D-009 | On-chip watchdogs count as hardware watchdogs | Holds |
-| D-010 | 66 mm speaker | Holds |
-| D-011 | ESD protection on the keypad | Holds |
-| D-012 | Razorpay paused; find a no-KYC sandbox; no live merchant account just for the project | Holds |
-| D-013 | MCU: ESP32-S3-WROOM-1-N16 | Holds, pending schematic review |
-| D-014 | Display: 2.8 in IPS panel, one resistor per backlight LED | Holds, pending schematic review |
-| D-015 | Audio: MAX98357A into 8 Ω | Holds, pending schematic review |
-| D-016 | Keypad: 16 sealed discrete switches | Holds, pending schematic review |
-| D-017 | Power chain and protection | Holds, pending schematic review |
+| UP-001 | Real payments through a licensed gateway | **Partly replaced by UP-012.** Confirmation through the gateway's signed notification still holds. A live account in the owner's name is on hold. |
+| UP-002 | Custom circuit board and 3D-printed case | Holds |
+| UP-003 | Wi-Fi only | Holds |
+| UP-004 | Public repository from day one | Holds |
+| UP-005 | Device draws the QR; gateway keys stay on the backend | Holds. Whether the raw string is available depends on the gateway chosen under UP-012. |
+| UP-006 | Razorpay as the gateway | **Replaced by UP-012** |
+| UP-007 | No battery | Holds |
+| UP-008 | Weak USB power: run limited and warn | Holds |
+| UP-009 | On-chip watchdogs count as hardware watchdogs | Holds |
+| UP-010 | 66 mm speaker | Holds |
+| UP-011 | ESD protection on the keypad | Holds |
+| UP-012 | Razorpay paused; find a no-KYC sandbox; no live merchant account just for the project | Holds |
+| UP-013 | MCU: ESP32-S3-WROOM-1-N16 | Holds, pending schematic review |
+| UP-014 | Display: 2.8 in IPS panel, one resistor per backlight LED | Holds, pending schematic review |
+| UP-015 | Audio: MAX98357A into 8 Ω | Holds, pending schematic review |
+| UP-016 | Keypad: 16 sealed discrete switches | Holds, pending schematic review |
+| UP-017 | Power chain and protection | Holds, pending schematic review |
 
-## D-001 · Take real payments through a licensed payment gateway
+## UP-001 · Take real payments through a licensed payment gateway
 
 *2 October 2026 · decided by the owner*
 
@@ -41,7 +43,7 @@ project.
 **Given up:** the owner must complete the gateway's KYC, and the gateway may charge a fee on each
 payment.
 
-## D-002 · Custom circuit board and a 3D-printed case
+## UP-002 · Custom circuit board and a 3D-printed case
 
 *2 October 2026 · decided by the owner*
 
@@ -58,7 +60,7 @@ owner's hardware rules apply:
 
 **Given up:** more design time, and every mistake costs a board revision.
 
-## D-003 · Wi-Fi only, no cellular
+## UP-003 · Wi-Fi only, no cellular
 
 *2 October 2026 · decided by the owner*
 
@@ -70,7 +72,7 @@ antenna and current bursts of about 2 A.
 **Given up:** commercial soundboxes work in shops with no Wi-Fi. This one won't, unless a later
 revision adds cellular.
 
-## D-004 · Public repository from the first commit
+## UP-004 · Public repository from the first commit
 
 *2 October 2026 · decided by the owner*
 
@@ -82,9 +84,9 @@ All work is public on GitHub from day one.
 live only in local files that git ignores, or in the hosting platform's secret store. Secret
 scanning and push protection are enabled on the repository.
 
-## D-005 · The device draws the QR itself; the gateway keys never leave the backend
+## UP-005 · The device draws the QR itself; the gateway keys never leave the backend
 
-*2 October 2026 · follows from D-001 and the security goals*
+*2 October 2026 · follows from UP-001 and the security goals*
 
 The backend gets a raw `upi://pay?...` string from the gateway, and the device draws the QR from
 that string on its own screen.
@@ -98,7 +100,7 @@ that string on its own screen.
 **Open:** whether the chosen gateway returns the raw string or only an image. This is part of the
 gateway research in [`research/payment-gateways.md`](research/payment-gateways.md).
 
-## D-006 · Razorpay is the payment gateway
+## UP-006 · Razorpay is the payment gateway
 
 *2 October 2026 · decided by the owner*
 
@@ -120,7 +122,7 @@ See [`research/payment-gateways.md`](research/payment-gateways.md).
 **Fallback:** if Razorpay refuses the QR features, register on Udyam and apply to PhonePe Offline
 Dynamic QR or PayU DBQR. Both return the raw string.
 
-## D-007 · No battery
+## UP-007 · No battery
 
 *2 October 2026 · decided by the owner*
 
@@ -131,7 +133,7 @@ a power bank or the USB port of a router mini-UPS that also keeps the Wi-Fi up.
 can't take payments. Leaving it out saves 12–20 parts, a BIS-certified cell, a charger that must
 stop charging above 45 °C, and the only fire risk the product would otherwise have.
 
-## D-008 · On weak USB power, run limited and warn
+## UP-008 · On weak USB power, run limited and warn
 
 *2 October 2026 · decided by the owner*
 
@@ -144,7 +146,7 @@ the volume capped. It shows "Use a 5 V USB-C adapter for full volume".
 **Given up:** Wi-Fi transmit peaks may briefly exceed 500 mA on such a source. The reset
 supervisor (TLV809E) handles any brownout cleanly.
 
-## D-009 · The ESP32-S3's on-chip watchdogs count as hardware watchdogs
+## UP-009 · The ESP32-S3's on-chip watchdogs count as hardware watchdogs
 
 *2 October 2026 · decided by the owner*
 
@@ -161,7 +163,7 @@ contained by other hardware:
 
 A hang costs only availability, and the watchdog recovers it.
 
-## D-010 · 66 mm speaker
+## UP-010 · 66 mm speaker
 
 *2 October 2026 · settled by the owner's rule "reliability first"*
 
@@ -172,7 +174,7 @@ speaker. The 66 mm speaker survives that. The 40 mm alternative is rated 4 W max
 
 **Given up:** a bigger, heavier case (204 g speaker).
 
-## D-011 · Keep ESD protection on the keypad
+## UP-011 · Keep ESD protection on the keypad
 
 *2 October 2026 · settled by the owner's rule "reliability first"*
 
@@ -184,9 +186,9 @@ static rating for the switches' ground terminal. Paper can't close that risk wit
 
 **Given up:** two extra parts.
 
-## D-012 · Pause Razorpay; develop on a sandbox that needs no merchant KYC
+## UP-012 · Pause Razorpay; develop on a sandbox that needs no merchant KYC
 
-*3 October 2026 · agreed with the owner · replaces D-006 and the live-account part of D-001*
+*3 October 2026 · agreed with the owner · replaces UP-006 and the live-account part of UP-001*
 
 Nobody opens a live merchant account for this project. Development moves to whichever gateway
 sandbox provides all three of these without merchant KYC:
@@ -205,14 +207,14 @@ test-mode account before KYC.
   Codes product. First-hand developer logs from August 2026 show the QR Codes endpoint answering
   "URL not found" on a plain test account, and the only server-side test-payment route needs a
   support ticket. See section 10 of
-  [`research/payment-gateways.md`](research/payment-gateways.md). D-006 assumed test mode would
+  [`research/payment-gateways.md`](research/payment-gateways.md). UP-006 assumed test mode would
   cover development, and that was wrong.
 - **A live account is a merchant account.** KYC asks what you sell, and RBI requires the gateway to
   check that payments match the business declared. The owner doesn't run a shop, so describing
   "counter collection" would be untrue. An earlier suggestion in this project said exactly that,
   and is withdrawn here. Paying your own merchant account has no sale behind it.
 
-**Still holds from D-001:** a payment is confirmed only by the gateway's signed notification, and
+**Still holds from UP-001:** a payment is confirmed only by the gateway's signed notification, and
 there is never a fallback to a personal UPI ID.
 
 **Live demo, to decide later.** One of:
@@ -230,7 +232,7 @@ there is never a fallback to a personal UPI ID.
 - **KYC processing** may cost ₹199 + tax.
 - **Test mode** is free and needs no KYC.
 
-## D-013 · MCU: ESP32-S3-WROOM-1-N16
+## UP-013 · MCU: ESP32-S3-WROOM-1-N16
 
 *2 October 2026 · proposed in hardware research, accepted in review*
 
@@ -248,7 +250,7 @@ there is never a fallback to a personal UPI ID.
 
 See [`research/hardware-components.md`](research/hardware-components.md) section 1.
 
-## D-014 · Display: 2.8 in IPS panel, with one resistor per backlight LED
+## UP-014 · Display: 2.8 in IPS panel, with one resistor per backlight LED
 
 *2 October 2026 · proposed in hardware research; backlight drive changed in review*
 
@@ -279,7 +281,7 @@ replacing the draft's single shared 22 Ω.
 
 **Requirement on the backend:** the QR payload must be at most 192 bytes.
 
-## D-015 · Audio: MAX98357A amplifier into an 8 Ω speaker
+## UP-015 · Audio: MAX98357A amplifier into an 8 Ω speaker
 
 *2 October 2026 · proposed in hardware research, accepted in review*
 
@@ -290,12 +292,12 @@ replacing the draft's single shared 22 Ω.
 - **8 Ω, not 4 Ω.** With 8 Ω the worst-case fault current is 0.84 A, inside the amplifier's
   ±1.6 A absolute maximum; a 4 Ω speaker would exceed it.
 
-The speaker choice itself is D-010.
+The speaker choice itself is UP-010.
 
 **Given up:** the amplifier's output power is specified only as a typical value, so the loudness
 margin rests on typical figures.
 
-## D-016 · Keypad: 16 sealed discrete switches
+## UP-016 · Keypad: 16 sealed discrete switches
 
 *2 October 2026 · proposed in hardware research, accepted in review*
 
@@ -314,14 +316,14 @@ The keypad is a 4×4 matrix of 16 Omron/Aratas B3W-4150 switches (IP67, rated fo
 **Given up:** 16 holes in the case top. The spill path is handled in the case design: a raised
 key island, a drip gutter, and possibly a conformal coat.
 
-## D-017 · Power chain and protection
+## UP-017 · Power chain and protection
 
 *2 October 2026 · proposed in hardware research, accepted in review*
 
 The chain from USB-C to the 3.3 V rail:
 
 - **USB-C sink:** a 5.1 kΩ Rd resistor on each CC pin. The ADC reads the CC voltage to learn
-  the source's current limit (D-008).
+  the source's current limit (UP-008).
 - **TPS259531 eFuse:**
   - 2 A current limit.
   - Overvoltage clamped to 5.7 V; input rated to 20 V.

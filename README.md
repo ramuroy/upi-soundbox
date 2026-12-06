@@ -44,7 +44,7 @@ the case.
 
 The gateway is being chosen. Razorpay was first choice but is paused, because its test mode doesn't
 include QR codes. The search is now for a sandbox that offers per-sale UPI QR codes without
-merchant KYC (decision D-012).
+merchant KYC (decision UP-012).
 
 ## Security goals
 
@@ -82,7 +82,7 @@ Details, the power budget and the draft BOM are in
 | 3. Circuit board: schematic checked on paper, then layout and fabrication | Parts chosen; schematic not started |
 | 4. Firmware for the ESP32 | Not started |
 | 5. Case | Not started |
-| 6. Live demo | Approach to be chosen (D-012) |
+| 6. Live demo | Approach to be chosen (UP-012) |
 
 ## Documents
 

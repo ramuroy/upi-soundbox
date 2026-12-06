@@ -1,4 +1,4 @@
-# Secrets: never committed (decision D-004)
+# Secrets: never committed (decision UP-004)
 .env
 .env.*
 !.env.example

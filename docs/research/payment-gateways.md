@@ -21,7 +21,7 @@ Notes on sources:
 
 > **Status, 3 October 2026: the Razorpay recommendation below is on hold.**
 > - A fresh Razorpay test account does not have the QR Codes product, so it cannot support development (section 10).
-> - The owner should not open a live merchant account just for this project (decision D-012 in [`../decisions.md`](../decisions.md)).
+> - The owner should not open a live merchant account just for this project (decision UP-012 in [`../decisions.md`](../decisions.md)).
 >
 > The comparison below is still accurate. The next step is to find a sandbox that offers per-sale UPI QR codes without merchant KYC.
 
@@ -491,7 +491,7 @@ There are two catches:
 
 ### What the owner should have ready for Razorpay KYC
 
-> **On hold (D-012).** Do not start KYC for this project.
+> **On hold (UP-012).** Do not start KYC for this project.
 > - If a live account is ever opened, its business description must be literally true. "Collects payments in person at a counter" is true only for a real shop.
 > - The checklist below is kept for that case, for example a shop owner opening an account for a pilot.
 
