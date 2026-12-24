@@ -1,0 +1,16 @@
+# model files, SHA-256, bytes
+1f9da809b6da1ef4190bb5dd6cce4f4af803274539e9cf9e0693085150bac3d7  63221984  piper/models/en_GB-alba-medium.onnx
+2e0a55e140de672aa19b182602b407607bd2e6c35fc6020c0b1516053c02e995  63221984  piper/models/en_GB-cori-medium.onnx
+fc3d92d266b1a6c03af2a38215e0eee430ca7fb360f641d7c3dcb17c7670c0f3  76972979  piper/models/en_GB-vctk-medium.onnx
+e82106e40596a508ee0fabea75cdcd0386cb2a7df87a26e81aef9b08d79eb592  63221984  piper/models/hi_IN-rohan-medium.onnx
+7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  325532387  kokoro/models/kokoro-v1.0.onnx
+bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  28214398  kokoro/models/voices-v1.0.bin
+97837585b45ebe9454845fe98004a01f8311692016ec5b14bfbc046bda6b1203  1519601621  hi.zip (AI4Bharat/Indic-TTS release v1-checkpoints-release)
+df2703987372d3637a60a00705f5f43c9642fa794bc22ad13fb17b7173a3889d  1533476097  en.zip (same release)
+d0f8f98e3d9eaf1cf842821087de31889df67635e77dd74e4a967fd5b3ada8cd  637455449  indictts/hi/fastpitch/best_model.pth
+66c11563f376ba9ff247d873f0f26acb9886ba8db8f0db8c20e4ee4770b3cb46  1016383548  indictts/hi/hifigan/best_model.pth
+bb878164c8807aeb02ec266e3062ee49bc743205d78704cbaa000c907e3b94a8  651086333  indictts/en/fastpitch/best_model.pth
+4b0730a38f75f990a6ecf0aa2cf99c822af821e2240ee943951c9fa365731047  1016384316  indictts/en/hifigan/best_model.pth
+e45a02755dcbb6015e3ff0a8e6de54a929ea5a85233e49773cb8c0fd6177b6ae  licences/iitm-indictts-license-wb20250316.pdf
+e8e7c99cf023d8ef707b52808c2995e8dfb194dbbcb169f73195b599af8cbbc1  licences/iitm-license-wb2016.pdf
+b34e17103bfb246f2549fc82a279e6ba28834e0cb42f76a92efc14b72e3a3723  licences/vctk-license_text.txt

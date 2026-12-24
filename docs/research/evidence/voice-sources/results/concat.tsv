@@ -1,0 +1,22 @@
+voice	version	dur_s	F0_med_Hz	F0_p10-p90_spread_Hz	per-word_F0_medians_Hz	notes
+piper-hi-rohan	A_whole	4.93	161	56	-	
+piper-hi-rohan	B_isolated	4.66	149	48	162 138 127 133 144 150 148 150 150 149	
+piper-hi-rohan	C_carrier	4.80	144	48	162 130 127 - - - 149 - - 135	cut by alignment
+piper-en-vctk-p251	A_whole	4.04	125	35	-	
+piper-en-vctk-p251	B_isolated	9.06	110	75	125 111 117 112 101 99 121 116 99 109	
+piper-en-vctk-p251	C_carrier	5.06	124	25	125 121 121 129 118 126 126 124 126 104	cut by alignment
+piper-en-vctk-p248	A_whole	4.42	248	91	-	
+piper-en-vctk-p248	B_isolated	6.68	203	96	253 185 220 189 250 198 226 202 198 189	
+piper-en-vctk-p248	C_carrier	5.58	235	85	253 217 220 273 210 261 239 227 261 172	cut by alignment
+kokoro-hi-hf_alpha	A_whole	4.79	207	111	-	
+kokoro-hi-hf_alpha	B_isolated	7.97	257	89	227 228 259 271 265 262 246 254 262 246	
+kokoro-hi-hf_alpha	C_carrier	6.61	248	98	227 248 259 271 265 240 246 244 240 160	cut by pauses; split failed for 4 of 9 items (हज़ार, दो, सौ, रुपये), isolated clip used for those
+kokoro-en-hf_alpha	A_whole	4.54	211	102	-	
+kokoro-en-hf_alpha	B_isolated	7.92	254	80	243 251 247 261 257 269 251 250 269 263	
+kokoro-en-hf_alpha	C_carrier	6.17	243	93	243 251 257 277 257 240 251 279 240 170	cut by pauses; split failed for 3 of 9 items (one, hundred, rupees), isolated clip used for those
+indictts-hi-female	A_whole	5.12	194	71	-	
+indictts-hi-female	B_isolated	4.88	187	50	189 188 194 173 196 188 186 185 188 181	
+indictts-hi-female	C_carrier	4.54	188	64	189 244 202 173 196 186 175 185 186 189	cut by pauses; split failed for 2 of 9 items (दो, सौ), isolated clip used for those
+indictts-en-female	A_whole	6.08	223	82	-	
+indictts-en-female	B_isolated	8.27	213	90	218 167 178 260 208 236 230 178 236 -	
+indictts-en-female	C_carrier	6.64	208	68	218 194 190 221 214 224 216 178 224 173	cut by pauses; split failed for 1 of 9 items (and), isolated clip used for those

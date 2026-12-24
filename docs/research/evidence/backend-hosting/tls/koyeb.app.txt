@@ -1,0 +1,53 @@
+CONNECTED(00000003)
+---
+Certificate chain
+ 0 s:O=Acme Co, CN=Kubernetes Ingress Controller Fake Certificate
+   i:O=Acme Co, CN=Kubernetes Ingress Controller Fake Certificate
+   a:PKEY: RSA, 2048 (bit); sigalg: sha256WithRSAEncryption
+   v:NotBefore: Dec 14 12:14:14 2026 GMT; NotAfter: Dec 14 12:14:14 2027 GMT
+-----BEGIN CERTIFICATE-----
+MIIDbzCCAlegAwIBAgIQaRDWrSIuEX67HWREVYCufjANBgkqhkiG9w0BAQsFADBL
+MRAwDgYDVQQKEwdBY21lIENvMTcwNQYDVQQDEy5LdWJlcm5ldGVzIEluZ3Jlc3Mg
+Q29udHJvbGxlciBGYWtlIENlcnRpZmljYXRlMB4XDTI2MTIxNDEyMTQxNFoXDTI3
+MTIxNDEyMTQxNFowSzEQMA4GA1UEChMHQWNtZSBDbzE3MDUGA1UEAxMuS3ViZXJu
+ZXRlcyBJbmdyZXNzIENvbnRyb2xsZXIgRmFrZSBDZXJ0aWZpY2F0ZTCCASIwDQYJ
+KoZIhvcNAQEBBQADggEPADCCAQoCggEBAOMWCfW36fgVn7LIh2d3MMKHu4Yiy6qA
+voJN1RC5DKN+1ObJlFgyljroV8rHiA6z4aG+3Zaxe7PvydJxfeavKAw1+KD6pJk/
+1nc1Ke3cZwEnP0dB25B13l7JwomH9FSjg3Ua7CYgC4ju65oJzRRlqb3jgzIt6gXi
+FXFHd0Mje+kd2W70umOSsmRdl2mVnKoUtTHmkJ+EejheifqqPcDvCvq9rLmhV9E5
+XDdzD+YpGAhScKYVJMb9us4EIfjGVcBfWQyqaJXyElvJiZWG1RiVUWlLutFpnGv7
+KbzlVCe5I4asvE+AbIoJRF1LrgaaKntnQ+NGg7w5fNWBcpMcjGkQYhECAwEAAaNP
+ME0wDgYDVR0PAQH/BAQDAgWgMBMGA1UdJQQMMAoGCCsGAQUFBwMBMAwGA1UdEwEB
+/wQCMAAwGAYDVR0RBBEwD4INaW5ncmVzcy5sb2NhbDANBgkqhkiG9w0BAQsFAAOC
+AQEAXibJoqWwpfJN5uSzIN7hv86SNvblkDMiVb4/RveDh3eytL+9yCWyA8XUvhez
+SztQL8RZWVwodzJM2feGiHuhEtSlWvblRNWe0n2AXIo5e3dyTfL2V5cbO2jHCHEE
+i5g74qw2w2nZxzhQca15/CooLW+OUhG1gZjaBbucx/HK84Uazc8ygfDF9kVqsjDm
+kRTAGCpxXI33Lf6oTfO3fKIYVoaoLJWkxW4QI3HXZVHu+ofILUz7joiDgcbF7Eg+
+rzZcpv4uw2TnAVMNoNl8jFyL/sGEeWt1pA339cB49879kHAz7Jo/pc6tIFtMn04e
+Rbi5q2T+bsdJQKBW13QT/YIIsQ==
+-----END CERTIFICATE-----
+---
+Server certificate
+subject=O=Acme Co, CN=Kubernetes Ingress Controller Fake Certificate
+issuer=O=Acme Co, CN=Kubernetes Ingress Controller Fake Certificate
+---
+No client certificate CA names sent
+Peer signing digest: SHA256
+Peer signature type: rsa_pss_rsae_sha256
+Negotiated TLS1.3 group: X25519MLKEM768
+---
+SSL handshake has read 2531 bytes and written 1633 bytes
+Verification error: self-signed certificate
+---
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3
+Server public key is 2048 bit
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 18 (self-signed certificate)
+---
+ECH: NOT CONFIGURED: -103
+---

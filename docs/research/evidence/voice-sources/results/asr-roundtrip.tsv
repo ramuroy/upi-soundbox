@@ -1,0 +1,49 @@
+file	lang	avg_logprob	heard
+piper/en_alba_sentence.wav	en	-0.35	Payment received 1,250 rupees and 50 pays.
+piper/en_alba_word.wav	en	-0.35	Nine to nine.
+piper/en_cori_sentence.wav	en	-0.22	Payment received, 1,250 rupees and 50 pays.
+piper/en_cori_word.wav	en	-0.62	99
+piper/en_rohan-devanagari_sentence.wav	en	-0.32	Payment receive Rs. 1250.50.
+piper/en_rohan-devanagari_word.wav	en	-0.70	Ninety-nine
+piper/en_rohan-latin_sentence.wav	en	-1.00	Payment is 8.1 as and 250 rupees and 50 bucks.
+piper/en_rohan-latin_word.wav	en	-0.92	Nantinen.
+piper/en_vctk-p248_sentence.wav	en	-0.59	Payment received 1250 rupees and 50 pence.
+piper/en_vctk-p248_word.wav	en	-0.75	Nine to none
+piper/en_vctk-p251_sentence.wav	en	-0.42	Payment received, 1250 rupees and 50 bays.
+piper/en_vctk-p251_word.wav	en	-0.74	Nine to nine.
+piper/en_vctk-p376_sentence.wav	en	-0.53	payment received 1250 rupees and 50 pays
+piper/en_vctk-p376_word.wav	en	-0.68	Nine to nine.
+piper/hi_rohan_sentence.wav	hi	-0.11	बुगतान प्राप्त हुआ 1250 रुपए और 50 पैसे
+piper/hi_rohan_word.wav	hi	-0.17	निन्यान वे
+kokoro/en_bf_emma_sentence.wav	en	-0.26	Payment received, 1,250 rupees and 50 pays.
+kokoro/en_bf_emma_word.wav	en	-0.67	99
+kokoro/en_bm_george_sentence.wav	en	-0.37	Payment received, 1,250 rupees and 50 pays.
+kokoro/en_bm_george_word.wav	en	-0.78	Ninety-nine
+kokoro/en_hf_alpha-devanagari_sentence.wav	en	-0.30	Payment received 1,250 rupees and 50 paise.
+kokoro/en_hf_alpha-devanagari_word.wav	en	-0.67	99
+kokoro/en_hf_alpha-engb_sentence.wav	en	-0.39	Payment received 1,250 rupees and 50 pays.
+kokoro/en_hf_alpha-engb_word.wav	en	-0.72	Ninety-nine
+kokoro/en_hf_beta-engb_sentence.wav	en	-0.39	Payment received, 1,250 rupees and 50 pays.
+kokoro/en_hf_beta-engb_word.wav	en	-0.58	99.
+kokoro/en_hm_omega-devanagari_sentence.wav	en	-0.29	Payment Receiver 1,000 to 150 rupees and 50 paise.
+kokoro/en_hm_omega-devanagari_word.wav	en	-0.86	ninety-nine
+kokoro/en_hm_omega-engb_sentence.wav	en	-0.46	Payment received Rs. 1,250.50 Pays.
+kokoro/en_hm_omega-engb_word.wav	en	-0.43	99
+kokoro/en_hm_psi-engb_sentence.wav	en	-0.33	Payment received, 1,250 rupees and 50 pays.
+kokoro/en_hm_psi-engb_word.wav	en	-0.45	Ninety-nine.
+kokoro/hi_hf_alpha_sentence.wav	hi	-0.10	भुगतान प्राप्थ हुआ 1250 रुपिय और 50 पैसे
+kokoro/hi_hf_alpha_word.wav	hi	-0.24	निन्यान वे
+kokoro/hi_hf_beta_sentence.wav	hi	-0.09	भुगतान प्राप्थ हुआ 1250 रुपिय और 50 पैसे.
+kokoro/hi_hf_beta_word.wav	hi	-0.28	निन्यान वे
+kokoro/hi_hm_omega_sentence.wav	hi	-0.09	भुगतान प्राप्त हुआ 1250 रुपिय और 50 पैसे
+kokoro/hi_hm_omega_word.wav	hi	-0.27	निन्यान वे
+kokoro/hi_hm_psi_sentence.wav	hi	-0.10	भुगतान प्राप्त हुआ 1250 रुपिये और 50 पैसे.
+kokoro/hi_hm_psi_word.wav	hi	-0.47	निन्यानवे
+indictts/en_female_sentence.wav	en	-0.52	Payment received Rs. 1250.50
+indictts/en_female_word.wav	en	-0.84	Ninety-nin
+indictts/en_male_sentence.wav	en	-0.64	Payment received Rs. 1250 and 50 Pays.
+indictts/en_male_word.wav	en	-0.73	Ninety-nine.
+indictts/hi_female_sentence.wav	hi	-0.07	भुगतान प्राप्त हुआ 1250 रुपई और 50 पैसे
+indictts/hi_female_word.wav	hi	-0.30	निन यान्वे
+indictts/hi_male_sentence.wav	hi	-0.10	भुगतान प्राप्त हुआ 1250 रुपए और 50 पैसे
+indictts/hi_male_word.wav	hi	-0.37	देन यान वे

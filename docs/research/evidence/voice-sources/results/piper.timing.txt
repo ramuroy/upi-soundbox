@@ -1,0 +1,21 @@
+stem	load_s	synth_s	audio_s	rtf	sha_native_run1	sha_native_run2	deterministic
+hi_rohan_sentence	0.45	0.17	5.40	0.031	eb26a06d3a58d6b9	1bae8f1c258b3e68	False
+hi_rohan_word	0.00	0.04	1.28	0.028	bb7585a0b0d3e50a	0698ed2875720955	False
+en_rohan-latin_sentence	0.00	0.17	5.70	0.030	ea8a1b7c846478e3	35174d4a811a81ef	False
+en_rohan-latin_word	0.00	0.04	1.09	0.037	bf33221b076770af	672a6d152b6d49bb	False
+en_rohan-devanagari_sentence	0.00	0.16	5.00	0.032	c70529b7a944a068	eb3f1218f1296a24	False
+en_rohan-devanagari_word	0.00	0.04	1.37	0.030	c9016ad33180df71	813b192675d97289	False
+en_vctk-p248_sentence	0.56	0.19	4.88	0.039	027e5baa02959174	e6257a87f56b5569	False
+en_vctk-p248_word	0.00	0.04	1.14	0.037	2cbea607cf66e4dc	d83e6ea8f566520b	False
+en_vctk-p251_sentence	0.00	0.15	4.04	0.037	436a72a2204f14d3	40521ee852474b23	False
+en_vctk-p251_word	0.00	0.03	1.01	0.034	84eb6dadf2053bcd	62e208402e5fabca	False
+en_vctk-p376_sentence	0.00	0.16	4.50	0.036	a4c39c7cf9c12e27	7b913686ae1af237	False
+en_vctk-p376_word	0.00	0.04	1.18	0.032	084d80235c7edab7	3a2dc287419beffa	False
+en_cori_sentence	0.95	0.18	4.59	0.039	43f3c3c55bae6fa4	40dcfb334435e05d	False
+en_cori_word	0.00	0.04	0.93	0.041	9cc0cc76dbb0f656	c44f6efc49cdbe80	False
+en_alba_sentence	0.92	0.18	5.56	0.033	6c68e79863267656	4b00f9c3db6ee623	False
+en_alba_word	0.00	0.04	1.18	0.030	ca8bee72fd482107	c5d8942431a19e71	False
+
+real	0m11.672s
+user	0m37.894s
+sys	0m1.667s
