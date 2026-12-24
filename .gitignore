@@ -25,3 +25,6 @@ _autosave-*
 .vscode/
 .idea/
 .DS_Store
+
+# Machine-only data: unredacted evidence, downloads, builds (house rule: never tracked)
+local/

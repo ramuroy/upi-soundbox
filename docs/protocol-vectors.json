@@ -1,0 +1,29 @@
+{
+ "k_dev": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+ "device_id": "0123456789abcdef",
+ "ns": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+ "nd": "d0d1d2d3d4d5d6d7d8d9dadbdcdddedf",
+ "proof_d": "71ebcd0e3f82f7bf6ce521cba11d4a91aa7bd8b3fbd3c526392acfe5f877bb97",
+ "proof_s": "67f7b3155b5f8b6813cf8789cf78c0af471a52b8086c612bf55a11df680ca3f8",
+ "k_s": "f90b3c410d76abfdfb6a0b4eb2d3ba550ee59ffcaa2ea43010ca5f3088039df1",
+ "frames": [
+  {
+   "dir": "D",
+   "seq": 0,
+   "payload_utf8": "{\"t\":\"sale.create\",\"ref\":\"00112233aabbccdd\",\"amount\":12550}",
+   "tag": "3ecd5108d44c80c12691162d6e196b0afcb88ead2961fc380de856ea17872076"
+  },
+  {
+   "dir": "D",
+   "seq": 1,
+   "payload_utf8": "{\"t\":\"sale.create\",\"ref\":\"00112233aabbccdd\",\"amount\":12550}",
+   "tag": "07a08f0925634313e465179f7c601f2c38d9b4cb8efd0766235942d2498a0853"
+  },
+  {
+   "dir": "S",
+   "seq": 0,
+   "payload_utf8": "{\"t\":\"sale.paid\",\"msg\":7,\"sale\":\"s_01JG0000000000000000000000\",\"ref\":\"00112233aabbccdd\",\"amount\":12550,\"late\":false,\"age\":1}",
+   "tag": "8e803a53e18c85df055ad41cd68726f4412041de1adf43a4b18241dd14386297"
+  }
+ ]
+}

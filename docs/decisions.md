@@ -27,6 +27,14 @@ table below is the only part that is updated in place; it shows which decisions 
 | UP-015 | Audio: MAX98357A into 8 Ω | Holds, pending schematic review |
 | UP-016 | Keypad: 16 sealed discrete switches | Holds, pending schematic review |
 | UP-017 | Power chain and protection | Holds, pending schematic review |
+| UP-018 | Repository layout: `backend/`, `firmware/`, `hardware/main-board/`, `case/` | Holds, pending owner review |
+| UP-019 | Backend: Python, FastAPI, SQLite, one instance | Holds, pending owner review |
+| UP-020 | Device link: WebSocket over TLS, per-device key, every frame authenticated | Holds, pending owner review |
+| UP-021 | Late and mismatched payments are flagged, never refunded automatically | Holds, pending owner review |
+| UP-022 | Wi-Fi set-up through the device's own access point and on-screen QR codes | Holds, pending owner review |
+| UP-023 | Updates: two slots, signed images, automatic rollback | Holds, pending owner review |
+| UP-024 | Firmware: ESP-IDF in C; device key in eFuse; logic tested on a PC | Holds, pending owner review |
+| UP-025 | Gateway adapters behind one interface, with a built-in mock gateway | Holds, pending owner review |
 
 ## UP-001 · Take real payments through a licensed payment gateway
 
@@ -346,3 +354,147 @@ if the firmware fails.
 
 **Residual risk:** ESD protection on VBUS rests on a capacitor-charge calculation, not a datasheet
 rating, and must be confirmed in testing.
+
+## UP-018 · Repository layout
+
+*25 December 2026 · set in the architecture work · owner review pending*
+
+| Folder | Holds |
+|---|---|
+| `docs/` | Status, decisions, architecture, protocol, research |
+| `backend/` | The Python service, its tests and the device simulator |
+| `firmware/` | The ESP-IDF project, its components and their PC tests |
+| `hardware/main-board/` | The KiCad project and `datasheets/` with its manifest |
+| `case/` | The 3D-printed enclosure |
+
+**Why:** one folder per deliverable in the README's roadmap, so each can be built and tested on
+its own. The board gets its own sub-folder because the owner's datasheet rule is per board.
+
+## UP-019 · Backend: Python, FastAPI, SQLite, one instance
+
+*25 December 2026 · set in the architecture work · owner review pending*
+
+The backend is one Python process: FastAPI on uvicorn, SQLite in WAL mode on a persistent disk,
+no ORM, no message broker. See [`architecture.md`](architecture.md) section 5.
+
+**Why:** the fewest moving parts that still give real database transactions, which the
+exactly-once rule needs. There is no database server or broker to run, secure and pay for.
+
+**Given up:** no horizontal scaling and no zero-downtime restart. A restart costs a few seconds,
+during which devices reconnect and the gateway retries its notifications. Nothing is lost,
+because confirmed payments wait in a database outbox.
+
+**Not decided:** where it is hosted. That has a monthly cost and is the owner's choice.
+
+## UP-020 · Device link: WebSocket over TLS, a per-device key, every frame authenticated
+
+*25 December 2026 · set in the architecture work · owner review pending*
+
+The device opens one long-lived WebSocket over TLS to the backend. On top of TLS, the two sides
+prove themselves to each other with a 32-byte per-device key, derive a session key, and put an
+HMAC-SHA256 tag with a running counter on every frame. The exact format is in
+[`protocol.md`](protocol.md).
+
+**Why:**
+
+- The device is behind a shop router, so it must open the connection; a WebSocket then lets the
+  backend push "paid" at once.
+- TLS alone is not enough for the project's main promise. A rogue access point with a mis-issued
+  certificate, or the hosting platform's own proxy, sits inside TLS. With the extra layer, forging
+  a "payment received" needs the device's own key.
+- A recorded message can't be replayed: counters within a connection, fresh keys for each new one.
+
+**Rejected:**
+
+- **MQTT:** needs a broker, one more service to run and secure.
+- **HTTPS polling:** a TLS handshake per request, and the announcement would lag.
+- **Public-key signatures from the backend (Ed25519):** the device would hold no secret that can
+  forge messages, but it needs an extra crypto library on the device and a signing key to manage.
+  The shared key's weakness, a leaked database, is closed by storing device keys encrypted under a
+  master key kept outside the database.
+- **TLS client certificates:** most hosting platforms end TLS at their proxy, so the certificate
+  never reaches the application.
+
+**Given up:** the backend must hold each device's key (encrypted). Whoever controls the backend
+controls every device's announcements. The backend is the root of trust and is kept small.
+
+## UP-021 · Late and mismatched payments are flagged, never refunded automatically
+
+*25 December 2026 · set in the architecture work · owner review pending*
+
+- A payment that arrives after its sale expired or was cancelled is recorded as late and announced
+  on the device as "late payment received", in a different tone from a normal sale.
+- A payment whose amount differs from the sale's is recorded as a mismatch and shown as a warning.
+  It is never announced as a successful sale.
+- Version 1 issues no refunds by itself. The shop refunds through the gateway's own dashboard.
+
+**Why:** a customer may be entering their PIN at the moment the QR closes, so late payments will
+happen. Dropping one silently would lose the shop's money or the customer's. A refund moves money
+and every gateway does it differently, so it waits until a real gateway is live and tested.
+
+## UP-022 · Wi-Fi set-up through the device's own access point and on-screen QR codes
+
+*25 December 2026 · set in the architecture work · owner review pending*
+
+With no Wi-Fi stored, the device starts its own access point with a random password and shows a
+Wi-Fi QR code for it. The shopkeeper's phone joins by scanning, then opens a set-up page served by
+the device and enters the shop's Wi-Fi details.
+
+**Why:** it needs no app and works on any phone. The keypad has no letters, so a Wi-Fi password
+can't sensibly be typed on the device. The access point's password is shown only on the device's
+screen, so only someone standing at the device can use it.
+
+**Rejected:** Espressif's BLE provisioning (needs their app); Wi-Fi Easy Connect (no iPhone
+support).
+
+## UP-023 · Updates: two slots, signed images, automatic rollback
+
+*25 December 2026 · set in the architecture work · owner review pending*
+
+- Firmware and the voice pack each have two slots. A new one is written to the unused slot and
+  switched to only after its checksum, and for firmware its Secure Boot signature, are verified.
+- New firmware must complete a device-link handshake within 5 minutes of its first start, or the
+  bootloader returns to the previous slot.
+- An anti-rollback counter in eFuse blocks older, vulnerable images.
+- Updates happen only when no sale is open.
+
+**Why:** a failed update must never leave a shop without a working device, and an attacker must
+not be able to install old firmware with a known hole.
+
+## UP-024 · Firmware: ESP-IDF in C; device key in eFuse; logic tested on a PC
+
+*25 December 2026 · set in the architecture work · owner review pending*
+
+- The firmware is an ESP-IDF project in C, with no Arduino layer.
+- Each device's key is burned into a read-protected eFuse block and used only through the chip's
+  HMAC peripheral, so no software can read it. Development builds may keep the key in NVS, and say
+  so on the screen.
+- Everything that is pure logic (amount entry, the sale state machine, the device link, voice clip
+  sequences, QR layout, keypad debounce, the USB power policy) is written without hardware calls
+  and tested on a PC.
+
+**Why:** Secure Boot, flash encryption, the HMAC peripheral, two-slot updates and the watchdogs
+are all supported directly in ESP-IDF. Testing on a PC is the only testing possible before a
+board exists (UP-002 allows no bench prototypes), and it stays useful afterwards.
+
+**Given up:** burning eFuses cannot be undone, so a board used for release testing can't go back
+to development.
+
+## UP-025 · Gateway adapters behind one interface, with a built-in mock gateway
+
+*25 December 2026 · set in the architecture work · owner review pending*
+
+The backend talks to a payment gateway only through an adapter with five operations: create a QR,
+close it, verify a notification, query its status, and (sandbox only) simulate a payment. A mock
+gateway inside the backend implements the same interface.
+
+**Why:**
+
+- UP-012 left the gateway open. Everything else can be built and tested now, and the real gateway
+  becomes one new file.
+- The mock gateway makes a full demo possible with no account at all. Its QR strings name a payee
+  that no UPI app can resolve, so a phone that scans one cannot send money anywhere.
+
+**Given up:** the mock proves the backend's logic, not any real gateway's behaviour. Nothing may
+be claimed about real payments until an adapter has run against a real sandbox.
+
