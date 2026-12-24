@@ -1,0 +1,454 @@
+# Razorpay docs: S2S UPI Intent API (prerequisite: Support Team must enable the feature; POST /v1/payments/create/upi; link field; expiry_time 5..5760 min)
+# date (UTC): 2026-12-24T23:13:07.223121+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://razorpay.com/docs/payments/payment-gateway/s2s-integration/payment-methods/upi/intent.md'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 23284 ; raw body sha256: af281fcddc3805427bb3787d85a8c8130c8d0c8e0502beccd28d4d73ecf0b95a
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+content-type: text/markdown; charset=utf-8
+date: Thu, 24 Dec 2026 23:13:07 GMT
+x-vercel-id: iad1::iad1::lqrg9-1798153280321-511fb1ac39af
+x-vercel-project-id: prj_qLbcBKz7xH7FMLPokJgiafgACigN
+cf-ray: a6f34b747d5b69ae-BOM
+cf-cache-status: HIT
+cache-control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0
+content-disposition: inline
+x-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+expires: 0
+last-modified: Thu, 24 Dec 2026 23:13:07 GMT
+link: </docs/llms.txt>; rel="llms-txt", </docs/llms-full.txt>; rel="llms-full-txt", </docs/.well-known/api-catalog>; rel="api-catalog", </docs/.well-known/mcp/server-card.json>; rel="mcp-server-card", </docs/.well-known/agent-card.json>; rel="agent-card", </docs/.well-known/agent-skills/index.json>; rel="agent-skills"
+server: cloudflare
+strict-transport-security: max-age=63072000
+pragma: no-cache
+x-mint-proxy-version: 1.0.0-prod
+x-served-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+content-security-policy: default-src 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-llms-txt: /docs/llms.txt
+x-mintlify-client-version: 0.0.4615
+x-robots-tag: noindex
+x-vercel-cache: MISS
+vary: accept-encoding
+via: 1.1 d6f522c03196a5114acad7a98a443dbc.cloudfront.net (CloudFront)
+alt-svc: h3=":443"; ma=86400
+age: 706
+x-rzp-docs-variant: mintlify
+set-cookie: rzp_docs_bucket=[REDACTED-session-cookie-value]; Max-Age=15552000; Path=/docs; Secure; SameSite=Lax
+x-cache: Miss from cloudfront
+x-amz-cf-pop: HYD57-P7
+x-amz-cf-id: nJzBwnjAq9ZwNwvzL7Vj8ePx2IUc4lwyOGmKRXvPBG2PrKDLcBCluw==
+
+# ---- response body ----
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://razorpay.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## Documentation Index
+> Fetch the complete documentation index at: https://razorpay.com/docs/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# UPI Intent
+
+> Enable payments on your apps using the UPI Intent flow applicable in server-to-server integration.
+
+Available in
+🇮🇳 India
+
+You can collect payments using the UPI intent flow that will be handled by UPI apps installed on your customers' mobile devices. Intent is the recommended UPI flow for a single, one-off collection.
+
+## What Intent Is
+
+In the intent flow, the customer chooses from the list of UPI apps installed on their device and is redirected to complete authentication. Once authentication is done, they come back to your application to see the order status.
+
+You do not collect a UPI ID from the customer. Setting `upi.flow` to `intent` on the payment needs no additional parameters.
+
+> [!TIP]
+>
+> **Why we recommend intent**
+>
+> Intent gives the customer a seamless experience: the app opens immediately and the customer approves in the same session. The collect flow does not come naturally to users, and the notification can take time to arrive, which interferes with the customer's intent to complete the payment.
+
+## Understanding an Intent URL
+
+The payment details you send to Razorpay are used to generate an intent URL for the transaction. The intent URL contains everything the UPI app needs to present the payment to the customer, which is what drives trust and conversion.
+
+An intent URL is a deep link on the `upi://` scheme. UPI apps register themselves with the device as able to handle that scheme, so opening the link passes it to a UPI app instead of a browser. The format is set by NPCI's UPI linking specification. One-time payments use `upi://pay`. Autopay mandates use `upi://mandate`, which adds the fields a standing instruction needs.
+
+The URL carries the full terms of the payment in its query string. The UPI app reads those values and renders the payment screen from them, without fetching anything else. Below is a Razorpay one-time intent URL, wrapped across lines for readability.
+
+```text Intent URL theme={null}
+upi://pay?pa=demotestrzp.rzp@icici&pn=Demo&tr=CMeM6XvOPGFiF
+  &tn=Monthly%20Pro%20subscription&am=1.00&cu=INR&mc=5411
+```
+
+That URL collects ₹1.00 for the business Demo, in a single payment, against the merchant category 5411.
+
+> [!WARNING]
+>
+> **The exact parameters vary by acquiring bank**
+>
+> The intent URL is built differently depending on the acquiring bank the payment is routed through, and it can carry additional fields such as `mode`, `purpose`, `orgid` or `tid`. Treat the URL as opaque: open it, do not parse it and do not build logic on any single field being present.
+
+Every field in that URL is populated by Razorpay. Some are fixed, some come straight from your Create a Payment call and some are read off your Razorpay account rather than off the request. The table below displays the contents of a one-time intent URL that are directly visible to the end user while making the payment.
+
+| Parameter | What It Carries | How Razorpay Populates It |
+| - | - | - |
+| **Payee identity and references** | | |
+| `pa` | Payee address: the UPI ID the payment is collected into. | Dynamic, set by Razorpay. The Razorpay payee VPA provisioned for your account on the acquiring bank the payment is routed through, which is why the handle (for example `@icici`) can differ between two payments on the same account. The value is assigned by Razorpay rather than passed by you, and it is not your own company VPA. |
+| `pn` | Payee name: the business name on the payment screen, and the strongest trust signal the customer gets. | Dynamic, read off your Razorpay account. Your billing label as stored at Razorpay, with spaces and non-alphanumeric characters stripped. It is not a per-payment field. If the billing label is changed, the same reflects automatically in every new payment. |
+| `mc` | Your merchant category code. NPCI applies per-category rules from this, including the per-transaction ceiling. | Dynamic, read off your Razorpay account. The four-digit MCC held against your account. The per-transaction and 24-hour cumulative limits available to you are set basis this MCC. See [Per-Transaction Limits by Category](#per-transaction-limits-by-category). |
+| `tn` | Transaction note: the line of context shown under the amount in the UPI app. | Dynamic, from your payment. The `description` you sent on Create a Payment, maximum 50 characters. Send a `description` so that the customer sees what the payment is for. What the customer sees when you send none depends on the acquiring bank. |
+| `tr` | The transaction reference that ties the approval back to your payment. | Dynamic, generated by Razorpay or by the acquiring bank. On some acquiring banks, it is the `razorpay_payment_id` of the payment. On others, it is a reference the bank returns when the payment is initiated. Either way, you cannot set it and it is not your `receipt`. |
+| **Payment terms** | | |
+| `am` | The amount to be collected, in rupees. The customer approves this exact figure. | Dynamic, from your payment. The `amount` you send on Create a Payment, converted from paise to rupees. Unlike an Autopay mandate, there is no amount rule: a one-time intent URL carries an exact charge, not a ceiling, so the customer sees and approves the precise amount. |
+| `cu` | The currency of the payment. | Static in practice: always `INR`. UPI supports no other currency. |
+
+### What the Customer Sees
+
+The screenshot below shows the pay screen in a UPI app, rendered from a one-time intent URL.
+
+![UPI one-time payment screen in a UPI app](https://mintcdn.com/razorpay-881012b3/3TxxngwikL8nWhiv/static/docs-home/assets/upi-intent-one-time-pay-screen.jpg?fit=max\&auto=format\&n=3TxxngwikL8nWhiv\&q=85\&s=f41fd927f17eed0d1fa25e80e39a698f)
+
+### Per-Transaction Limits by Category
+
+The `mc` in the intent URL decides the ceiling on a single UPI payment. The standard per-transaction limit is ₹1,00,000. NPCI allows a higher limit, up to ₹5,00,000, for specific categories such as capital markets, insurance, travel, collections and credit card bill payments.
+
+Know more about the [UPI transaction limits](https://razorpay.com/docs/payments/payment-methods/transaction-limits/upi.md#enhanced-limits-for-specific-categories) for each category, the 24-hour cumulative limits and the conditions that apply.
+
+> [!WARNING]
+>
+> **The enhanced limit is not automatic**
+>
+> The higher limits apply only to verified merchants, and banks can set lower limits of their own. A payment within the published ceiling can still be declined by the customer's bank or by the acquiring bank.
+
+### What Razorpay Gives You
+
+You do not build the intent URL. Create the payment with `upi.flow` set to `intent`, and Razorpay returns a formed `link` in the response, carrying the payment terms you sent. Use that link to get the customer into their UPI app: open it as a deeplink on mobile, or render it as a QR code on desktop.
+
+> [!WARNING]
+>
+> **Do not change the payment parameters in the URL**
+>
+> You can prefix the link with the app name to target a specific UPI app. This is supported.
+>
+> Do not change the payment parameters: the amount, the payee address, the merchant category or the references. The customer approves what the URL states, so an edited URL no longer matches the payment Razorpay created. The result is failed payments, reconciliation breaks or the UPI app not opening.
+
+## The Customer Journey
+
+The steps below are the customer's view of the flow on a mobile device. Walk through them yourself before you go live.
+
+1. **The customer chooses UPI on your payment screen.** You show them the UPI apps that support the intent flow. On S2S you own the screen, so you build the app picker yourself.
+2. **They tap their preferred app.** Build the list from the apps actually installed on the device. Apps the customer does not have, or has not linked an account to, cannot complete the payment.
+3. **The UPI app opens with the payment pre-populated.** Your business name, the amount and the note are all on screen, read straight out of the intent link. The customer has nothing to fill in.
+4. **They enter their UPI PIN.** This authorises the single payment. Nothing is stored and nothing can be charged later.
+5. **The app hands them back to your app or site.** They land back where they started, and you show them the outcome.
+6. **You get the real result on webhooks, not from the redirect.** The customer returning does not mean the payment succeeded. Wait for `payment.captured` on success or `payment.failed` on failure. Treat the redirect as a UI cue and the webhook as the truth.
+
+On desktop there is no app to launch, so step 2 becomes scanning a QR code with their phone. Everything from step 3 onward is identical, because the QR encodes the same intent link.
+
+## Best Practices
+
+1. **Host UPI apps** \
+
+   It is recommended to host the UPI apps on your page/app instead of just hosting the Intent URI where the apps are shown by the native Android drawer. This improves conversion. [Detect the UPI apps installed on the device](#detect-installed-upi-apps) and show only those, with an **Other apps** option that opens the native app chooser on Android.
+2. **Rank UPI Apps by Success Rate** \
+
+   Show the UPI PSP apps in the order of their success rate.
+
+## Prerequisites
+
+* Reach out to our [Support Team](https://razorpay.com/support/#raise-a-request) to get this feature enabled for your account.
+* **Generate API keys** in the Dashboard. Use test keys (`rzp_test_`) while you build, and live keys (`rzp_live_`) after you go live. Keep the key secret on your server only.
+  * **Partner auth is different from merchant auth.** If you are a partner calling the APIs on behalf of a business you onboarded, do not use API keys or Basic Auth. Use the business's OAuth access token instead. Know more about [generating an access token](https://razorpay.com/docs/partners/technology-partners/onboard-businesses/integrate-oauth/integration-steps.md#2-2-get-access-token).
+    * The access token expires every 90 days. Use the refresh token to get a new one before it expires. Know more about [tokens](https://razorpay.com/docs/partners/technology-partners/onboard-businesses/integrate-oauth/integration-steps.md#about-tokens).
+    * Verify payment signatures with your OAuth application's `client_secret`, not an API key secret. Verify webhooks with the secret you set on the application. Know more about [partner signature verification](https://razorpay.com/docs/partners/technology-partners/process-payments.md).
+* If you are an international business looking to collect payments from Indian customers, refer to our [import payment flow documentation](https://razorpay.com/docs/payments/international-payments/accept-international-payments-from-indian-customers/s2s-integration/build-integration/saas.md).
+* **Authenticate every API call with Basic Auth** if you use API keys. Use your Key Id as the username and your Key Secret as the password. Know how to [authenticate](https://razorpay.com/docs/payments/dashboard/account-settings/api-keys.md#generate-api-keys).
+
+## Detect Installed UPI Apps
+
+Before you show the UPI app choices, find out which UPI apps are installed on the customer's device. You then show only the apps the customer can use and open the one they pick. This check runs on the device. It does not need a Razorpay API call.
+
+> [tab] Android
+>
+> Query the operating system for the apps that can handle a `upi://pay` link and read the package names it returns.
+>
+> ```java Detect UPI apps theme={null}
+> Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("upi://pay"));
+> List<ResolveInfo> apps = packageManager.queryIntentActivities(i, 0);
+> ```
+>
+> On Android 11 and above, this query returns an empty list unless your app declares that it looks for `upi://` handlers. Add the following to your `AndroidManifest.xml`:
+>
+> ```xml AndroidManifest.xml theme={null}
+> <queries>
+>   <intent>
+>     <action android:name="android.intent.action.VIEW" />
+>     <data android:scheme="upi" />
+>   </intent>
+> </queries>
+> ```
+>
+> Match the package names against the [list of supported UPI apps](https://razorpay.com/docs/payments/payment-methods/upi/supported-apps.md#android-sdk).
+>
+> Show a few prominent UPI apps and an **Other apps** option. **Other apps** opens the intent link without a package name, so Android shows its native app chooser with every UPI app installed on the device. Use the same chooser as the fallback if the app the customer picked does not open.
+
+> [tab] iOS
+>
+> Check each UPI app's URL scheme with `canOpenURL`. Declare the schemes you check under `LSApplicationQueriesSchemes` in your `Info.plist`, otherwise the check always returns `false`.
+>
+> ```swift Detect UPI apps theme={null}
+> UIApplication.shared.canOpenURL(URL(string: "tez://")!)      // Google Pay
+> UIApplication.shared.canOpenURL(URL(string: "phonepe://")!)  // PhonePe
+> UIApplication.shared.canOpenURL(URL(string: "paytmmp://")!)  // Paytm
+> ```
+>
+> iOS has no native UPI app chooser, so show the list of detected apps to the customer. Refer to the [list of supported UPI apps](https://razorpay.com/docs/payments/payment-methods/upi/supported-apps.md#ios-sdk) for the URL scheme of each app.
+
+## Integration Steps
+
+The same journey from your side, as API calls.
+
+1. [Detect the UPI apps](#detect-installed-upi-apps) installed on the customer's device and show them on your payment screen.
+2. [Create an order](#step-1-create-an-order) for the amount you want to collect.
+3. [Initiate the payment](#step-2-initiate-a-payment) with `upi.flow` set to `intent` and take the `link` from the response.
+4. [Get the customer into their UPI app](#redirect-the-customer-to-the-upi-app) using the `link`.
+5. [Verify the payment status](#step-3-verify-the-payment-status) using webhooks.
+
+### Step 1: Create an Order
+
+You should create an order before initiating a payment at your end. Take the `id` from the response and pass it as `order_id` when you create the payment.
+
+`POST /orders`
+
+```bash Request theme={null}
+curl -u [YOUR_KEY_ID]:[YOUR_KEY_SECRET] \
+-X POST https://api.razorpay.com/v1/orders \
+-H "Content-Type: application/json" \
+-d '{
+  "amount": 100,
+  "currency": "INR"
+}'
+```
+
+```json Response theme={null}
+{
+  "id": "order_Ee0biRtLOqzRjP",
+  "entity": "order",
+  "amount": 100,
+  "amount_paid": 0,
+  "amount_due": 100,
+  "currency": "INR",
+  "receipt": null,
+  "offer_id": null,
+  "status": "created",
+  "attempts": 0,
+  "notes": [],
+  "created_at": 1586789358
+}
+```
+
+#### Request Parameters
+
+**amount** `integer` *required*
+
+The amount for which the Order was created, in currency subunits. For example, for an amount of ₹295, enter `29500`.
+
+**currency** `string` *required*
+
+ISO code of the currency associated with the payment amount. Only `INR` is supported.
+
+**receipt** `string`
+
+Receipt number that corresponds to this order, set for your internal reference. Maximum length of 40 characters supported.
+
+**notes** `object`
+
+Key-value pair that can be used to store additional information about the entity. Maximum 15 key-value pairs, 256 characters (maximum) each. For example, `"note_key": "Beam me up Scotty"`.
+
+### Step 2: Initiate a Payment
+
+After creating an order, initiate a payment with the `intent` flow. You do not pass a VPA, unlike the collect flow.
+
+`POST /payments/create/upi`
+
+```bash Request theme={null}
+curl -u [YOUR_KEY_ID]:[YOUR_KEY_SECRET] \
+-X POST https://api.razorpay.com/v1/payments/create/upi \
+-H "Content-Type: application/json" \
+-d '{
+  "amount": 100,
+  "currency": "INR",
+  "order_id": "order_Ee0biRtLOqzRjP",
+  "email": "gaurav.kumar@example.com",
+  "contact": "9090909090",
+  "method": "upi",
+  "ip": "192.168.0.103",
+  "referer": "https://example.com/",
+  "user_agent": "Mozilla/5.0",
+  "description": "Monthly Pro subscription",
+  "notes": {
+    "note_key_1": "value1"
+  },
+  "upi": {
+    "flow": "intent",
+    "expiry_time": 5
+  }
+}'
+```
+
+```json Response theme={null}
+{
+  "razorpay_payment_id": "pay_CMeM6XvOPGFiF",
+  "link": "upi://pay?pa=demotestrzp.rzp@icici&pn=Demo&tr=CMeM6XvOPGFiF&tn=Monthly%20Pro%20subscription&am=1.00&cu=INR&mc=5411"
+}
+```
+
+> [!WARNING]
+>
+> **Do not make changes to the link**
+>
+> The `link` is returned only on the intent flow. Use it as returned. You can prefix it with the app name to target a specific UPI app, but do not change the payment parameters inside it. Making changes to this URL can lead to payment failure or other unexpected errors with the payment.
+
+#### Request Parameters
+
+The parameters needed for constructing the API request are described below:
+
+**amount** `integer` *required*
+
+The amount associated with the payment, in the smallest unit of the supported currency. For example, `2000` means ₹20. This must match the amount on the order.
+
+**currency** `string` *required*
+
+The 3-letter ISO currency code for the payment. Only `INR` is supported.
+
+**order\_id** `string` *required*
+
+The unique identifier of the order created in the previous step.
+
+**email** `string` *required*
+
+The customer's email address. For example, `gaurav.kumar@example.com`.
+
+**contact** `string` *required*
+
+The customer's contact number. For example, `9123456780`.
+
+**method** `string` *required*
+
+The payment method selected by the customer. Here, the value must be `upi`.
+
+**ip** `string` *required*
+
+The client browser's IP address. For example, `117.217.74.98`.
+
+**referer** `string` *required*
+
+Value of the `referer` header passed by the client's browser. For example, `https://example.com/`.
+
+**user\_agent** `string` *required*
+
+Value of the `user_agent` header passed by the client's browser. For example, **Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.130 Safari/537.36**.
+
+**description** `string`
+
+A description of the payment, shown to the customer in their UPI app as part of `tn`. Keep it under 50 characters and avoid special characters. For example, `Monthly Pro subscription`.
+
+**notes** `object`
+
+Key-value pairs that can hold additional information about the payment. Refer to the [Notes](https://razorpay.com/docs/api/understand.md#notes) section of the API Reference Guide.
+
+**upi** `object` *required*
+
+Details of the UPI payment flow.
+
+**upi.flow** `string` *required*
+
+The type of UPI payment flow. For intent, the value is `intent`.
+
+**upi.expiry\_time** `integer`
+
+The time, in minutes, for which the intent link is valid. The minimum value is `5` and the maximum is `5760` (96 hours). The default value is `10`. The same parameter sets the expiry for [UPI Collect](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/payment-methods/upi/collect.md#step-3-initiate-a-payment) requests and [UPI QR](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/payment-methods/upi/qr.md) codes.
+
+#### Response Parameters
+
+**razorpay\_payment\_id** `string`
+
+Unique reference for the payment created. For example, `pay_CMeM6XvOPGFiF`.
+
+**link** `string`
+
+Returned only for the UPI Intent flow. The UPI intent link that takes the customer to their UPI app to approve the payment. Use it as a deeplink on mobile, or convert it to a QR code for desktop.
+
+#### Redirect the Customer to the UPI App
+
+How you redirect the customer with the `link` depends on whether they are on a mobile device or a desktop.
+
+> [tab] mWeb and Mobile App
+>
+> Use the `link` returned in the response as a deeplink to redirect the customer to their preferred UPI app to complete the payment.
+>
+> On S2S and Custom Checkout you own the app picker, so build it to show the UPI apps actually installed on the device. The Smart Intent protocol lets you do this.
+>
+> To pass the payment data to the respective UPI app on Android and to initiate the payment, implement the code given below:
+>
+> ```java Pass data to UPI app theme={null}
+> Intent i = new Intent(Intent.ACTION_VIEW);
+>         i.setData(Uri.parse(url)); //uri from the create S2S payment response
+>         i.setPackage(packageName); //package name from the `upi://pay` intent response
+>
+> activity.startActivityForResult(i,2561); //unique activity code to get the callback
+> ```
+>
+> For the package name, you can check the [list of supported UPI apps](https://razorpay.com/docs/payments/payment-methods/upi/supported-apps.md).
+
+> [tab] Desktop Web
+>
+> UPI Intent is not supported on Desktop Web. Convert the `link` returned in the response into a QR code and display it on your checkout UI for the customer to scan with their preferred UPI app.
+>
+> The QR code is the same intent link in another form, so the customer sees the same pre-filled payment once they scan it. Know more about [UPI QR](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/payment-methods/upi/qr.md).
+
+> [!WARNING]
+>
+> **Do not tamper with the intent URL**
+>
+> Prefixing the link with the app name is common and fine. Editing it any further is not. A modified intent URL is a common cause of the UPI app failing to open, or opening on the wrong screen.
+
+### Step 3: Verify the Payment Status
+
+The customer returning to your app does not mean the payment succeeded. You can verify the status of the payments using any of the following methods:
+
+* [Subscribe to the Webhook events](https://razorpay.com/docs/webhooks/setup-edit-payments.md) created in our system for each of the following entities. Wait for `payment.captured` on success or `payment.failed` on failure.
+
+  * [payments](https://razorpay.com/docs/webhooks/payments.md)
+  * [orders](https://razorpay.com/docs/webhooks/orders.md)
+
+* As a fallback, poll Razorpay servers periodically for the payments made for the order using our [Fetch Payment APIs](https://razorpay.com/docs/api/orders/fetch-payments.md).
+
+#### Test the Integration
+
+Once you've completed the integration, test it using our [test cases for UPI Intent](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/test-s2s/one-time/upi-intent.md).
+
+#### Payment failure and re-initiating payment
+
+If the Order is not marked `paid` within 2-3 minutes, then you can re-initiate payment for the same.
+
+### Related Information
+
+* [UPI QR](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/payment-methods/upi/qr.md)
+* [Identify the UPI Fund Source](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/payment-methods/upi/fund-sources.md)
+* [UPI Transaction Limits](https://razorpay.com/docs/payments/payment-methods/transaction-limits/upi.md)
+* [Error Codes](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/payment-methods/upi/error-codes.md)
+* [Error reasons](https://razorpay.com/docs/errors/payments/list.md)
+
+## Next Steps
+
+Proceed to [testing your UPI Intent integration](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/test-s2s/one-time/upi-intent.md).
+

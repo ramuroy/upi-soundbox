@@ -1,0 +1,300 @@
+# Razorpay docs: Razorpay UPI App (test UPI app; does not decide the outcome)
+# date (UTC): 2026-12-24T23:13:07.668862+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://razorpay.com/docs/payments/payment-gateway/s2s-integration/test-s2s/one-time/upi-intent-test-app.md'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 17510 ; raw body sha256: 1f2886b47bcb967dd00602287459e647221d836c0f648ea01d09c79d886caaa3
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+content-type: text/markdown; charset=utf-8
+date: Thu, 24 Dec 2026 23:13:07 GMT
+x-vercel-id: iad1::iad1::4tq8j-1798153061692-9896d374741e
+x-vercel-project-id: prj_qLbcBKz7xH7FMLPokJgiafgACigN
+cf-ray: a6f34b775d513b10-BOM
+cf-cache-status: HIT
+cache-control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0
+content-disposition: inline
+x-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+expires: 0
+last-modified: Thu, 24 Dec 2026 23:13:07 GMT
+link: </docs/llms.txt>; rel="llms-txt", </docs/llms-full.txt>; rel="llms-full-txt", </docs/.well-known/api-catalog>; rel="api-catalog", </docs/.well-known/mcp/server-card.json>; rel="mcp-server-card", </docs/.well-known/agent-card.json>; rel="agent-card", </docs/.well-known/agent-skills/index.json>; rel="agent-skills"
+server: cloudflare
+strict-transport-security: max-age=63072000
+pragma: no-cache
+x-mint-proxy-version: 1.0.0-prod
+x-served-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+content-security-policy: default-src 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-llms-txt: /docs/llms.txt
+x-mintlify-client-version: 0.0.4615
+x-robots-tag: noindex
+x-vercel-cache: MISS
+vary: accept-encoding
+via: 1.1 6ddbde63d31b2cf04b4e56664ab0a126.cloudfront.net (CloudFront)
+alt-svc: h3=":443"; ma=86400
+age: 926
+x-rzp-docs-variant: mintlify
+set-cookie: rzp_docs_bucket=[REDACTED-session-cookie-value]; Max-Age=15552000; Path=/docs; Secure; SameSite=Lax
+x-cache: Miss from cloudfront
+x-amz-cf-pop: HYD57-P7
+x-amz-cf-id: kD042Yn8FVTrrAVRKdNgcq6CJkeQIOQWH0oCgyEi9RnFN3cKr-nOyw==
+
+# ---- response body ----
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://razorpay.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## Documentation Index
+> Fetch the complete documentation index at: https://razorpay.com/docs/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# UPI Intent: Test App Detection and Redirection with the Razorpay UPI App
+
+> Use the Razorpay UPI App, a test UPI app for Android and iOS, to test UPI app detection and redirection on your S2S UPI Intent integration in Test Mode.
+
+Available in
+🇮🇳 India
+
+The Razorpay UPI App is a test UPI app that you install on an Android emulator or device, or on the iOS Simulator. It stands in for the customer's UPI app, so you can test the two client-side parts of a UPI Intent integration in test mode:
+
+* **App detection:** your checkout lists the UPI apps installed on the device.
+* **Redirection:** your app opens the UPI app with the payment pre-filled, and the customer returns to your app.
+
+You do not change your integration to use it. Your app detects and opens it with the same package names, URL schemes and intent link it uses for real UPI apps.
+
+**UPI Intent testing:** [Payments, errors and webhooks](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/test-s2s/one-time/upi-intent.md) · App detection and redirection
+
+> [!NOTE]
+>
+> **The app is a simulator**
+>
+> The Razorpay UPI App works only with test mode payments. It does not connect to a bank, accepts only the test UPI PIN and moves no money. Its screens give you a feel of the customer's journey. Real UPI apps such as Google Pay and PhonePe have their own screens and word their error messages differently.
+
+## How It Works
+
+| | Android | iOS |
+| - | - | - |
+| **What you install** | Three APK files. Each one appears on the device as a different UPI app: Google Pay, PhonePe and Paytm. | One simulator build that responds to the URL schemes of several UPI apps. |
+| **Where it runs** | Android emulator or a physical Android device. Android 7.0 and above. | iOS Simulator only, on macOS with Xcode. iOS 17.6 and above. It cannot be installed on a physical iPhone. |
+| **What your checkout detects** | Google Pay, PhonePe and Paytm, depending on the APK files you install. | Every app in the [list of supported URL schemes](#url-schemes-supported-on-ios) that your app checks for. |
+| **What opens on redirection** | The Razorpay UPI App, whichever of the three apps the customer picks. | The Razorpay UPI App, whichever app the customer picks. |
+
+Android identifies an app by its package name, and one APK file can carry only one package name. This is why Android has three APK files while iOS has a single build.
+
+## What You Can Test
+
+| Area | What you can test |
+| - | - |
+| App detection | The UPI apps you installed appear on your checkout, and the ones you did not install do not appear. |
+| Redirection to the UPI app | Selecting a UPI app on your checkout opens the Razorpay UPI App with the payee name, UPI ID and amount from your intent link. |
+| Parameters in the intent link | The app shows the details it received, so you can check that your app passed the link without changing it. |
+| Return to your app | On Android, the app returns the customer to your app after they select **Done**. |
+| Handling the final status | Your app shows the result from the webhook or the Fetch a Payment API after the customer returns. |
+
+## What You Cannot Test
+
+| Area | Why |
+| - | - |
+| Deciding the payment outcome from the app | The result you choose in the app changes only the screen shown in the app. The payment status on Razorpay is decided by the amount you send. Know more about [how the amount decides the outcome](#how-the-outcome-is-decided). |
+| Automatic return to your app on iOS | After the customer selects **Done**, the iOS build goes to its own home screen. Switch back to your app manually. |
+| Physical iOS devices | The iOS build runs only on the iOS Simulator. |
+| UPI apps other than the ones listed | On Android, only Google Pay, PhonePe and Paytm are available. On iOS, only the apps in the [list of supported URL schemes](#url-schemes-supported-on-ios). |
+| Screens and error messages of real UPI apps | Each UPI app designs its own screens. Check these on real devices in live mode. |
+| Late authorisation and fund sources | These behave as described in [UPI Intent: How to Test Your Integration](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/test-s2s/one-time/upi-intent.md#3-5-not-available-in-test-mode-yet). |
+
+## Before You Begin
+
+* Complete the [UPI Intent integration](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/accept-payments-json-v2/upi-intent.md), including [app detection](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/accept-payments-json-v2/upi-intent.md#detect-installed-upi-apps) and [redirection](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/accept-payments-json-v2/upi-intent.md#redirect-the-customer-to-the-upi-app).
+* Use your test mode API keys. Keys that start with `rzp_test_` send all requests to test mode.
+* On Android, use an emulator or a test device that does not have the real Google Pay, PhonePe or Paytm apps installed. The test APK files use the same app identities, so they cannot be installed alongside the real apps.
+* On iOS, use a Mac with Xcode and an iOS Simulator running iOS 17.6 or above.
+
+## Install the Razorpay UPI App
+
+> [tab] Android
+>
+> 1. Download the APK files from the [Razorpay UPI App release on GitHub](https://github.com/razorpay/razorpay-android-sample-app/releases/tag/upi-demo-1.0.0). There is one file each for Google Pay, PhonePe and Paytm.
+>
+> 2. Start your emulator or connect your test device.
+>
+> 3. Install the APK files you need. Install all three to see all three apps on your checkout.
+>
+>    ```bash Install with adb theme={null}
+>    adb install -r razorpay-upi-app-gpay-2026-12-16-debug.apk
+>    adb install -r razorpay-upi-app-phonepe-2026-12-16-debug.apk
+>    adb install -r razorpay-upi-app-paytm-2026-12-16-debug.apk
+>    ```
+>
+>    The file names carry the build date. Use the names of the files you downloaded. If more than one device is connected, add `-s <device_serial>` after `adb`.
+>
+> 4. Check the installation. The following command opens the app with a sample payment of ₹1.
+>
+>    ```bash Open a sample payment theme={null}
+>    adb shell 'am start -W -a android.intent.action.VIEW -d "upi://pay?pa=demo%40upi&pn=Demo%20Store&am=1.00&cu=INR"'
+>    ```
+>
+>    If you installed more than one APK file, Android asks you to choose an app.
+>
+> When you open the app from the app drawer and not from a checkout, it shows its home screen.
+>
+> ![Home screen of the Razorpay UPI App on Android with a Start demo button](https://mintcdn.com/razorpay-881012b3/j0f71k8yuPdFnAKA/static/docs-home/assets/razorpay-upi-app-android-home.png?fit=max\&auto=format\&n=j0f71k8yuPdFnAKA\&q=85\&s=2f73d8ff8f62961aa369717e91ff914f)
+
+> [tab] iOS
+>
+> 1. Download the simulator build from the [Razorpay UPI App release on GitHub](https://github.com/razorpay/razorpay-pod/releases/tag/upi-test-app-1.0.0).
+>
+> 2. Unzip the file. It contains a simulator `.app` bundle.
+>
+>    ```bash Unzip the build theme={null}
+>    ditto -x -k razorpay-upi-app-ios-simulator-2026-12-16.zip razorpay-upi-app
+>    ```
+>
+>    The file name carries the build date. Use the name of the file you downloaded.
+>
+> 3. Start your iOS Simulator and install the app. The unzipped folder contains `Razorpay UPI App.app`.
+>
+>    ```bash Install on the booted simulator theme={null}
+>    xcrun simctl install booted "razorpay-upi-app/Razorpay UPI App.app"
+>    ```
+>
+>    If more than one simulator is running, replace `booted` with the UDID of the simulator you want.
+>
+> 4. Check the installation. The following command opens the app with a sample payment of ₹1.
+>
+>    ```bash Open a sample payment theme={null}
+>    xcrun simctl openurl booted 'phonepe://pay?pa=demo%40upi&pn=Demo%20Store&am=1.00&cu=INR'
+>    ```
+>
+> When you open the app from the simulator home screen and not from a checkout, it shows its home screen.
+>
+> ![Home screen of the Razorpay UPI App on the iOS Simulator with a Start demo button](https://mintcdn.com/razorpay-881012b3/j0f71k8yuPdFnAKA/static/docs-home/assets/razorpay-upi-app-ios-home.png?fit=max\&auto=format\&n=j0f71k8yuPdFnAKA\&q=85\&s=45bf2f7f810f8a6b78dbd8c31e81c862)
+
+### URL Schemes Supported on iOS
+
+The iOS build responds to the following URL schemes. Your checkout detects an app only if you check for its scheme with `canOpenURL` and declare the scheme under `LSApplicationQueriesSchemes` in your `Info.plist`. You do not need any other setup.
+
+| UPI app | URL scheme |
+| - | - |
+| Google Pay | `gpay://`, `tez://` |
+| PhonePe | `phonepe://` |
+| Paytm | `paytmmp://` |
+| CRED | `credpay://` |
+| Super.Money | `super://` |
+| POP UPI | `popclubapp://` |
+| BharatPe | `postpe://` |
+| Freecharge | `freecharge://` |
+| Kiwi | `kiwi://` |
+| PayZapp | `payzapp://` |
+| Jupiter | `jupiter://` |
+| YONO SBI | `sbiyono://` |
+
+## Test a Payment
+
+1. Create an order and a payment with `upi.flow: "intent"` using your test mode API keys, as described in the [integration steps](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/accept-payments-json-v2/upi-intent.md#integration-steps). Use `100` (₹1) for a successful payment or a [reserved amount](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/test-s2s/one-time/upi-intent.md#3-3-upi-error-scenarios) for a failure.
+2. Open your checkout on the emulator, device or simulator. Check that it lists the UPI apps you installed.
+3. Select one of the UPI apps. The Razorpay UPI App opens and shows the payee name, UPI ID and amount from your intent link.
+4. Select **Pay**.
+5. Enter the test UPI PIN `0000` and confirm it. The app does not accept any other PIN.
+6. Select **Success** or **Failure**. If the amount is a reserved amount, the app tells you that the amount is configured to simulate a failure.
+7. Check the result screen and select **Done**. On Android, you return to your app. On iOS, switch back to your app.
+8. In your app, confirm the final status from the `payment.captured` or `payment.failed` webhook, or from the [Fetch a Payment API](https://razorpay.com/docs/api/payments/fetch-with-id.md).
+
+> [tab] Android
+>
+> <table>
+>   <thead><tr><th>Review the payment</th><th>Enter the test PIN</th><th>Choose a result</th><th>Success screen</th><th>Failure screen</th></tr></thead>
+>
+>   <tbody>
+>     <tr>
+>       <td>
+>         ![Razorpay UPI App showing the payee name, UPI ID and amount with a Pay button](https://mintcdn.com/razorpay-881012b3/j0f71k8yuPdFnAKA/static/docs-home/assets/razorpay-upi-app-android-review-payment.png?fit=max\&auto=format\&n=j0f71k8yuPdFnAKA\&q=85\&s=b5242e65d874fdf35492f255caad5ecf)
+>       </td>
+>
+>       <td>
+>         ![Razorpay UPI App screen to enter the test UPI PIN 0000](https://mintcdn.com/razorpay-881012b3/j0f71k8yuPdFnAKA/static/docs-home/assets/razorpay-upi-app-android-test-pin.png?fit=max\&auto=format\&n=j0f71k8yuPdFnAKA\&q=85\&s=88fe1d7d693310f135fce447a830cd9e)
+>       </td>
+>
+>       <td>
+>         ![Razorpay UPI App screen with Success and Failure options](https://mintcdn.com/razorpay-881012b3/j0f71k8yuPdFnAKA/static/docs-home/assets/razorpay-upi-app-android-choose-result.png?fit=max\&auto=format\&n=j0f71k8yuPdFnAKA\&q=85\&s=98365952998d91c208f164c401c68735)
+>       </td>
+>
+>       <td>
+>         ![Razorpay UPI App result screen showing a successful test payment and a Done button](https://mintcdn.com/razorpay-881012b3/j0f71k8yuPdFnAKA/static/docs-home/assets/razorpay-upi-app-android-success.png?fit=max\&auto=format\&n=j0f71k8yuPdFnAKA\&q=85\&s=c533d0fe297eb964c33e5543233b496c)
+>       </td>
+>
+>       <td>
+>         ![Razorpay UPI App result screen showing a failed payment with the insufficient funds error and a Done button](https://mintcdn.com/razorpay-881012b3/j0f71k8yuPdFnAKA/static/docs-home/assets/razorpay-upi-app-android-failure.png?fit=max\&auto=format\&n=j0f71k8yuPdFnAKA\&q=85\&s=e78e47f93e2bd6f9f8cf5e0643580496)
+>       </td>
+>     </tr>
+>   </tbody>
+> </table>
+
+> [tab] iOS
+>
+> <table>
+>   <thead><tr><th>Review the payment</th><th>Enter the test PIN</th><th>Choose a result</th></tr></thead>
+>
+>   <tbody>
+>     <tr>
+>       <td>
+>         ![Razorpay UPI App on the iOS Simulator showing the payee name, UPI ID and amount with a Pay button](https://mintcdn.com/razorpay-881012b3/j0f71k8yuPdFnAKA/static/docs-home/assets/razorpay-upi-app-ios-review-payment.png?fit=max\&auto=format\&n=j0f71k8yuPdFnAKA\&q=85\&s=4ccfa4f4f94996d1effdae422672d994)
+>       </td>
+>
+>       <td>
+>         ![Razorpay UPI App on the iOS Simulator with the screen to enter the test UPI PIN 0000](https://mintcdn.com/razorpay-881012b3/j0f71k8yuPdFnAKA/static/docs-home/assets/razorpay-upi-app-ios-test-pin.png?fit=max\&auto=format\&n=j0f71k8yuPdFnAKA\&q=85\&s=87b1cc145fe9050910b753ed8de13273)
+>       </td>
+>
+>       <td>
+>         ![Razorpay UPI App on the iOS Simulator with Success and Failure options and a note that the amount is configured to simulate a failure](https://mintcdn.com/razorpay-881012b3/j0f71k8yuPdFnAKA/static/docs-home/assets/razorpay-upi-app-ios-choose-result.png?fit=max\&auto=format\&n=j0f71k8yuPdFnAKA\&q=85\&s=8c0d68d0fc6618cbd61c7fcf80ad9927)
+>       </td>
+>     </tr>
+>   </tbody>
+> </table>
+>
+> The result screens on iOS match the Android ones.
+
+## How the Outcome Is Decided
+
+The app and Razorpay decide the result separately. The app does not send your choice to Razorpay.
+
+| Amount you send | What the app shows | Payment status on Razorpay |
+| - | - | - |
+| A reserved amount, for example `201` (₹2.01) | The failure mapped to that amount, for example insufficient funds, whether you choose **Success** or **Failure**. | `failed`, with the error mapped to that amount. |
+| Any other amount, for example `100` (₹1) | The result you choose. | `captured`, whether you choose **Success** or **Failure**. |
+
+The app uses the same reserved amounts as test mode. Refer to the [UPI error scenarios](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/test-s2s/one-time/upi-intent.md#3-3-upi-error-scenarios) for the full list.
+
+> [!WARNING]
+>
+> **Watch Out!**
+>
+> Do not use the result the UPI app returns to your app to decide whether a payment succeeded. Always confirm the status from the webhook or the Fetch a Payment API, in test mode and in live mode.
+
+## Test Cases
+
+Run these on the platforms you support.
+
+| # | Test case | Steps | Expected result | Platform |
+| - | - | - | - | - |
+| 1 | Installed UPI apps appear on your checkout | Install the Razorpay UPI App and open your checkout. | Your checkout lists the apps you installed. On Android, these are Google Pay, PhonePe and Paytm. | Android, iOS |
+| 2 | Apps that are not installed do not appear | On Android, install only one or two of the APK files. On iOS, open your checkout on a simulator without the app. | Your checkout lists only the installed apps. With no UPI app installed, it offers QR or another payment method. | Android, iOS |
+| 3 | The UPI app opens with the payment pre-filled | Select a UPI app on your checkout. | The Razorpay UPI App opens and shows the payee name, UPI ID and amount from your intent link. | Android, iOS |
+| 4 | Successful payment | Send `100`, select **Pay**, enter `0000`, select **Success** and then **Done**. | The app shows a successful payment. Your app shows success after it receives `payment.captured`. | Android, iOS |
+| 5 | Failed payment | Send a reserved amount such as `201`, select **Pay**, enter `0000`, select either result and then **Done**. | The app shows the error mapped to the amount. Your app shows the failure after it receives `payment.failed`, with an option to retry. | Android, iOS |
+| 6 | Return to your app | Select **Done** on the result screen. | On Android, your app comes back to the foreground and shows the final status. On iOS, switch back to your app and check that it shows the final status. | Android, iOS |
+| 7 | Customer goes back without completing the payment | Open the UPI app from your checkout, then go back to your app before you select **Pay**. | Your app does not treat the return as a success or a failure. It shows the final status from the webhook or the Fetch a Payment API. | Android, iOS |
+| 8 | App result and payment status differ | Send `100` and select **Failure** in the app. | The app shows a failed payment, while the payment is `captured` on Razorpay. Your app shows success, because it reads the status from Razorpay and not from the UPI app. | Android, iOS |
+
+### Related Information
+
+* [UPI Intent: How to Test Your Integration](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/test-s2s/one-time/upi-intent.md)
+* [UPI Intent integration](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/accept-payments-json-v2/upi-intent.md)
+* [Supported UPI apps](https://razorpay.com/docs/payments/payment-methods/upi/supported-apps.md)
+* [Webhooks and Fetch APIs](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/test-s2s/best-practices/webhooks-and-fetch-apis.md)
+

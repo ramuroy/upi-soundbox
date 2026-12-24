@@ -1,0 +1,114 @@
+# Razorpay docs: QR Codes FAQs (test-mode QR cannot be scanned; BharatQR via support ticket)
+# date (UTC): 2026-12-24T23:13:05.865425+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://razorpay.com/docs/payments/qr-codes/faqs.md'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 3643 ; raw body sha256: 281b67818aad409e538b4d9cca012762dd16c0184587c31e3e73a9f8fd1f33d1
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+content-type: text/markdown; charset=utf-8
+date: Thu, 24 Dec 2026 23:13:05 GMT
+x-vercel-id: iad1::iad1::57ffl-1798149052575-047a60207a15
+x-vercel-project-id: prj_qLbcBKz7xH7FMLPokJgiafgACigN
+cf-ray: a6f34b6be8c858dd-BOM
+cf-cache-status: HIT
+cache-control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0
+content-disposition: inline
+x-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+expires: 0
+last-modified: Thu, 24 Dec 2026 23:13:05 GMT
+link: </docs/llms.txt>; rel="llms-txt", </docs/llms-full.txt>; rel="llms-full-txt", </docs/.well-known/api-catalog>; rel="api-catalog", </docs/.well-known/mcp/server-card.json>; rel="mcp-server-card", </docs/.well-known/agent-card.json>; rel="agent-card", </docs/.well-known/agent-skills/index.json>; rel="agent-skills"
+server: cloudflare
+strict-transport-security: max-age=63072000
+pragma: no-cache
+x-mint-proxy-version: 1.0.0-prod
+x-served-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+content-security-policy: default-src 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-llms-txt: /docs/llms.txt
+x-mintlify-client-version: 0.0.4615
+x-robots-tag: noindex
+x-vercel-cache: MISS
+vary: accept-encoding
+via: 1.1 5aa676d180f8ec0cb55d946055fe096e.cloudfront.net (CloudFront)
+alt-svc: h3=":443"; ma=86400
+age: 4933
+x-rzp-docs-variant: mintlify
+set-cookie: rzp_docs_bucket=[REDACTED-session-cookie-value]; Max-Age=15552000; Path=/docs; Secure; SameSite=Lax
+x-cache: Miss from cloudfront
+x-amz-cf-pop: HYD57-P7
+x-amz-cf-id: lFsRbf2_Nlfa97TxFwUrnbJomYAKUdxTxH8Atk95Zcys6jJBjt7KzQ==
+
+# ---- response body ----
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://razorpay.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## Documentation Index
+> Fetch the complete documentation index at: https://razorpay.com/docs/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# Frequently Asked Questions (FAQs)
+
+> Find answers to frequently asked questions about Razorpay QR Codes.
+
+Available in
+🇮🇳 India
+
+> [accordion] Can I use QR Codes to accept international payments using Razorpay QR Codes?
+>
+> No, you cannot use QR Codes to accept international payments.
+
+> [accordion] I want to set a date by which the customer must make the payment. How do I do that?
+>
+> You can set a Close By Date for the QR Code. The customer should make a payment using the QR Code within this Close By Date. The customer cannot make payments for a closed QR Code. Know more about [setting Close By Date for QR Codes](https://razorpay.com/docs/payments/qr-codes/create.md#create-a-qr-code-from-the-dashboard).
+
+> [accordion] A customer wants to make payments in parts. How do I create such QR Codes?
+>
+> If a customer wants to pay in parts, during QR Code creation, you must ensure that:
+>
+> 1. The full payment amount is entered in the **Total Amount Expected** field.
+> 2. The **Allow Multiple Payments on QR** option is enabled.
+
+> [accordion] What are the payment methods available to customers?
+>
+> Customers can make payments using UPI PSP apps such as PhonePe, GooglePay only. If the QR Code type is `bharat_qr`, customers can also make payments using cards.
+
+> [accordion] Where do I track the QR Code and their states?
+>
+> You get instant notifications about the QR Code. You can also subscribe to webhook events and generate reports. Know more about [tracking QR Code and viewing reports](https://razorpay.com/docs/payments/qr-codes/how-it-works.md#4-track-qr-code-payments-and-reports).
+
+> [accordion] My customer has made payments using Airtel Payments Bank. However, these payments are not getting settled to my account and are instead getting auto-refunded. Why?
+>
+> We do not support payments made using Airtel Payments Bank. Such payments will be auto-refunded to the customers. Please ask your customer to use another bank.
+
+> [accordion] How can I get access to BharatQR?
+>
+> You can raise a support ticket from your Dashboard to activate BharatQR. Once activated, you will see BharatQR as an option while generating a QR Code.
+
+> [accordion] I created a QR Code in Test mode. Why am I not able to scan it?
+>
+> You can scan QR Codes that are created only in **Live Mode**.
+
+> [accordion] How can I create a QR Code to receive multiple payments from different customers?
+>
+> You can create a multiple-use QR Code that accepts unlimited payments from different customers without expiring.
+>
+> **Via Dashboard:**
+>
+> 1. Log in to the Dashboard and navigate to **QR Codes**.
+> 2. Click **+ Create QR Codes**
+> 3. Enable the **Multiple Payments** option under QR Usage.
+> 4. Complete the setup and generate the QR Code.
+>
+> **Via API:**
+> Use the [Create QR Code API](https://razorpay.com/docs/api/qr-codes/create.md) and set the `usage` parameter to `multiple_use`.
+>
+> Know more about [Create a QR Codes from Dashboard](https://razorpay.com/docs/payments/qr-codes/create.md) or [Create a QR Code using API](https://razorpay.com/docs/api/qr-codes/create.md).
+

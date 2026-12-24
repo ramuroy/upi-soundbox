@@ -1,0 +1,116 @@
+# Razorpay docs: About QR Codes (prerequisite: raise a request to enable QR Codes)
+# date (UTC): 2026-12-24T23:13:05.707277+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://razorpay.com/docs/payments/qr-codes.md'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 3328 ; raw body sha256: f4379a679b3df2ceeae7d88a5c44c72ce4410ae305216275087dbea76ec74580
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+content-type: text/markdown; charset=utf-8
+date: Thu, 24 Dec 2026 23:13:05 GMT
+x-vercel-id: iad1::iad1::5khnn-1798142196847-bd30eb108ae0
+x-vercel-project-id: prj_qLbcBKz7xH7FMLPokJgiafgACigN
+cf-ray: a6f34b6b0dcb0e6e-BOM
+cf-cache-status: HIT
+cache-control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0
+content-disposition: inline
+x-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+expires: 0
+last-modified: Thu, 24 Dec 2026 21:50:52 GMT
+link: </docs/llms.txt>; rel="llms-txt", </docs/llms-full.txt>; rel="llms-full-txt", </docs/.well-known/api-catalog>; rel="api-catalog", </docs/.well-known/mcp/server-card.json>; rel="mcp-server-card", </docs/.well-known/agent-card.json>; rel="agent-card", </docs/.well-known/agent-skills/index.json>; rel="agent-skills"
+server: cloudflare
+strict-transport-security: max-age=63072000
+pragma: no-cache
+x-mint-proxy-version: 1.0.0-prod
+x-served-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+content-security-policy: default-src 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-llms-txt: /docs/llms.txt
+x-mintlify-client-version: 0.0.4615
+x-robots-tag: noindex
+x-vercel-cache: MISS
+vary: accept-encoding
+via: 1.1 43e3c69aa153c73686e43d2a95ae9d52.cloudfront.net (CloudFront)
+alt-svc: h3=":443"; ma=86400
+age: 11788
+x-rzp-docs-variant: mintlify
+set-cookie: rzp_docs_bucket=[REDACTED-session-cookie-value]; Max-Age=15552000; Path=/docs; Secure; SameSite=Lax
+x-cache: Miss from cloudfront
+x-amz-cf-pop: HYD57-P7
+x-amz-cf-id: vG6_U6yPRysxM1zEfngBG8TQ_YEkixHSFnl_5Hpwdpn7Jckiva8AFw==
+
+# ---- response body ----
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://razorpay.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## Documentation Index
+> Fetch the complete documentation index at: https://razorpay.com/docs/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# About QR Codes
+
+> Create Razorpay QR Codes from the Razorpay Dashboard or using APIs and start accepting payments from customers.
+
+Available in
+🇮🇳 India
+
+QR Codes are two-dimensional barcodes that can accommodate payment details such as business name, contact, destination bank details and more.
+
+## About Razorpay QR Codes
+
+Use Razorpay QR Codes to receive UPI payments from your customers. Create QR Codes from the Dashboard or using our APIs and share them with your customers. Customers can scan these codes and make payments.
+
+> [accordion] Advantages
+>
+> * **Instant Creation**: Generate QR Codes in **real-time** via the Dashboard and APIs.
+> * **Secure Payments**: QR Code payment is as secure as a UPI payment, as your bank details are not exposed to a third party.
+> * **Dynamic or Static QRs**: Create dynamic and static QR Codes to as per your need.
+> * **Works with a Range of PSPs**: Customers can use a range of UPI PSP apps such as PhonePe, Google Pay and others to make payments.
+> * **Easy Reconciliation**: View and manage every payment received from customers.
+> * **Real-time Notifications**: Get real-time notifications on payments with [QR Code webhooks](https://razorpay.com/docs/payments/qr-codes/subscribe-to-webhooks.md).
+
+Perform all the actions on QR Codes from the Dashboard - create, close or search. Subscribe to webhook events for immediate notifications. You can perform most of these actions [using QR Code APIs](https://razorpay.com/docs/payments/qr-codes/apis.md).
+
+## Get Started
+
+Log in to the Dashboard and click **QR Codes**. [Set up your Razorpay account](https://razorpay.com/docs/payments/set-up) if you do not have one already.
+
+## Prerequisites
+
+* Raise a request through a Point of Contact (POC) or the Dashboard to enable QR Codes for your account.
+* Do check the [Glossary](https://razorpay.com/docs/payments/qr-codes/glossary.md) to understand the terminologies.
+
+## Supported Platforms
+
+Razorpay QR Codes is supported on the following platforms:
+
+> [tab] Standard Checkout
+>
+> | Web | Android | iOS | Webview |
+> | - | - | - | - |
+> | ✓ | ✓ | ✓ | ✓ |
+
+> [tab] Custom Checkout
+>
+> | Web | Android | iOS | Webview |
+> | - | - | - | - |
+> | ✓ | ✓ | ✓ | ✓ |
+
+## What Next
+
+Understand [how you can use Razorpay QR Codes](https://razorpay.com/docs/payments/qr-codes/how-it-works.md) and the various [QR Codes states](https://razorpay.com/docs/payments/qr-codes/states.md).
+
+### Related Information
+
+* [How QR Codes Work](https://razorpay.com/docs/payments/qr-codes/how-it-works.md)
+* [QR Code States](https://razorpay.com/docs/payments/qr-codes/states.md)
+* [Create a QR Code](https://razorpay.com/docs/payments/qr-codes/create.md)
+* [QR Code APIs](https://razorpay.com/docs/payments/qr-codes/apis.md)
+

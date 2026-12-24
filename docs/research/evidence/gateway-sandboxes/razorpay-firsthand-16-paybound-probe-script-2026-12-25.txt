@@ -1,0 +1,195 @@
+# FIRST-HAND third party, Sep 2026: Mukund934/PayBound @b80149d scripts/probe_seed_routes.py (the probe that produced the result in file 15)
+# date (UTC): 2026-12-24T23:13:37.998596+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://raw.githubusercontent.com/Mukund934/PayBound/b80149d39e803f1a2228e250155b263497ec2c45/scripts/probe_seed_routes.py'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 6014 ; raw body sha256: 2dfb6159fae8d557acfe8cb6b6816f896d21fa82bb46da4ce99e02bdbba82059
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+cache-control: max-age=300
+content-security-policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+content-type: text/plain; charset=utf-8
+etag: "964f2d89454fba3736b89dce6e70dc92b4e1b938a04c54c05e87878fb7f4b39b"
+strict-transport-security: max-age=31536000
+x-content-type-options: nosniff
+x-frame-options: deny
+x-xss-protection: 1; mode=block
+x-github-request-id: 34E2:18834B:83FF94:AD19A0:6B2DA2F9
+x-github-edge-region: centralindia
+accept-ranges: bytes
+date: Thu, 24 Dec 2026 23:13:38 GMT
+via: 1.1 varnish
+x-served-by: cache-hyd1500029-HYD
+x-cache: HIT
+x-cache-hits: 0
+x-timer: S1798154018.039360,VS0,VE300
+vary: Authorization,Accept-Encoding
+access-control-allow-origin: *
+cross-origin-resource-policy: cross-origin
+x-fastly-request-id: e2a04552d23030e7f11146b778299bf57e3c1b05
+expires: Thu, 24 Dec 2026 23:18:38 GMT
+source-age: 0
+content-length: 6014
+
+# ---- response body ----
+#!/usr/bin/env python3
+"""Probe every API-only route to a captured test-mode payment.
+
+Standard Checkout could not be driven headless: the contact-details gate rejects
+a valid Indian mobile across four variants of prefill and input technique. Risk
+R5 in the architecture lock, and the lock's instruction is explicit — do not
+spend a day fighting it, spend ten minutes on BharatQR and then take the
+pre-committed branch.
+
+This script is those ten minutes, widened to every documented API-only route,
+because a browserless seeder is worth more than the browser one even if the
+browser one could be made to work: it deletes Playwright from the critical path
+entirely.
+
+Every call is read-only or creates a test-mode object. Nothing here can move
+real money — the mode guard refuses a non-test key before the first socket.
+
+    python scripts/probe_seed_routes.py
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "scripts"))
+
+from seed_one import API, create_env_client, load_env  # noqa: E402
+
+from paybound.rail.modeguard import assert_test_mode  # noqa: E402
+
+OUT = REPO / "spike_out" / "probe"
+RESULTS: dict[str, Any] = {}
+
+
+def show(label: str, r: Any) -> dict[str, Any]:
+    try:
+        body = r.json()
+    except Exception:
+        body = {"_raw": r.text[:400]}
+    desc = ""
+    if isinstance(body, dict) and isinstance(body.get("error"), dict):
+        desc = body["error"].get("description", "")
+    ok = 200 <= r.status_code < 300
+    print(f"  [{r.status_code}] {label}" + (f" -- {desc}" if desc else ""))
+    return {"status": r.status_code, "ok": ok, "error": desc, "body": body}
+
+
+def main() -> int:
+    key_id, secret = load_env()
+    assert_test_mode(key_id, operation="probe_seed_routes")
+    client = create_env_client(key_id, secret)
+    OUT.mkdir(parents=True, exist_ok=True)
+
+    print("\n=== ROUTE 1: QR code + test-pay simulation ===")
+    # A QR code is a first-class payment instrument with a documented test-mode
+    # simulator. If it works it produces a real captured payment with no browser.
+    qr = client.post(
+        f"{API}/payments/qr_codes",
+        json={
+            "type": "upi_qr",
+            "name": "PayBound seed",
+            "usage": "multiple_use",
+            "fixed_amount": False,
+            "description": "PayBound seeding",
+            "notes": {"pb_seed": "1"},
+        },
+    )
+    RESULTS["qr_create"] = show("POST /payments/qr_codes", qr)
+    qr_id = qr.json().get("id") if RESULTS["qr_create"]["ok"] else None
+
+    if qr_id:
+        print(f"  qr_code: {qr_id}")
+        for path, payload in [
+            (f"/payments/qr_codes/{qr_id}/test", {"amount": 249900}),
+            ("/payments/bharatqr/pay/test", {"amount": 249900, "qr_code_id": qr_id}),
+        ]:
+            r = client.post(f"{API}{path}", json=payload)
+            RESULTS[f"qr_pay::{path}"] = show(f"POST {path}", r)
+            if 200 <= r.status_code < 300:
+                print("  *** SIMULATED PAYMENT CREATED ***")
+                break
+
+    print("\n=== ROUTE 2: Payment Links ===")
+    # The lock permits at most two Payment Links burned in the spike. A link is
+    # created by API but still needs a browser to pay, so this probe only
+    # establishes whether the endpoint is available on the account.
+    pl = client.post(
+        f"{API}/payment_links",
+        json={
+            "amount": 249900,
+            "currency": "INR",
+            "accept_partial": False,
+            "description": "PayBound seed link",
+            "customer": {"name": "PayBound Buyer", "email": "buyer@example.com",
+                         "contact": "+919876543210"},
+            "notify": {"sms": False, "email": False},
+            "reminder_enable": False,
+            "notes": {"pb_seed": "1"},
+        },
+    )
+    RESULTS["payment_link"] = show("POST /payment_links", pl)
+    if RESULTS["payment_link"]["ok"]:
+        body = pl.json()
+        print(f"  link: {body.get('short_url')}  id={body.get('id')}")
+        RESULTS["payment_link"]["short_url"] = body.get("short_url")
+
+    print("\n=== ROUTE 3: server-to-server payment creation ===")
+    # Only available on accounts with S2S enabled. Expected to 400 on a fresh
+    # account; probed so the failure is recorded rather than assumed.
+    order = client.post(
+        f"{API}/orders",
+        json={"amount": 249900, "currency": "INR", "receipt": f"pb-probe-{int(time.time())}"},
+    )
+    RESULTS["order"] = show("POST /orders", order)
+    if RESULTS["order"]["ok"]:
+        oid = order.json()["id"]
+        s2s = client.post(
+            f"{API}/payments/create/upi",
+            json={
+                "amount": 249900,
+                "currency": "INR",
+                "order_id": oid,
+                "email": "buyer@example.com",
+                "contact": "+919876543210",
+                "method": "upi",
+                "upi": {"flow": "collect", "vpa": "success@razorpay"},
+            },
+        )
+        RESULTS["s2s_upi"] = show("POST /payments/create/upi", s2s)
+
+    print("\n=== ROUTE 4: what the account actually has ===")
+    for label, path in [
+        ("payments", "/payments?count=3"),
+        ("refunds", "/refunds?count=3"),
+        ("settlements", "/settlements?count=1"),
+    ]:
+        r = client.get(f"{API}{path}")
+        RESULTS[f"read::{label}"] = show(f"GET {path}", r)
+        if 200 <= r.status_code < 300:
+            items = r.json().get("items", [])
+            print(f"       {len(items)} item(s)")
+            if label == "payments" and items:
+                for it in items:
+                    print(f"       - {it.get('id')} {it.get('status')} {it.get('amount')}")
+
+    (OUT / "probe_results.json").write_text(json.dumps(RESULTS, indent=2), encoding="utf-8")
+    print(f"\nresults -> {OUT / 'probe_results.json'}")
+    client.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+

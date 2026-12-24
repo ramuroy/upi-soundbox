@@ -1,0 +1,63 @@
+Date (UTC): 2026-12-24T23:02:09Z   Local: 2026-12-25T04:32:09+0530
+Provider: Zaakpay (MobiKwik) STAGING check-status, shared test merchant published in Zaakpay's own docs
+URL: https://zaakstaging.zaakpay.com/api/payments/v1/status
+Exact command:
+  curl -sS -m 60 -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' -D headers -o body -H 'Content-Type: application/json' -H 'checksum: 4172ed66cf85107d866e4de031b4a4499f55459ed0d11a7166576cd279f93571' -d '{"merchantIdentifier":"b19e8f103bce406cbd3476431b6b7973","orderId":"SBX-ZK-QR-1798153241","version":13}' 'https://zaakstaging.zaakpay.com/api/payments/v1/status'
+checksum = HMAC-SHA256(key=secret, msg=exact JSON body) hex
+curl exit code: 0
+----- RESPONSE HEADERS -----
+HTTP/1.1 200 OK
+Date: Thu, 24 Dec 2026 23:02:09 GMT
+Content-Type: application/json;charset=UTF-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+Content-Security-Policy-Report-Only: script-src 'unsafe-inline' 'unsafe-eval'; connect-src 'none'; report-uri https://csp-reporting.cloudflare.com/cdn-cgi/script_monitor/report?m=zVjsUAzs.o.UXlJekMWUt3rHub6PzvRT4cCih0xyz0s-1798153328.619623-1.0.1.1-z80NTHSJac.HxXqgV3eAm3UmubdsVW8k6PlSsvhVZ1wwDCnICoQoSost3Dh2rsK6A20qf7aRPoAZxE_ocjr4GI1.v.sBdxav7X91iqCnHd45JgoxnZ4fN1KkiWA3pcm9J0yrniAlJeVIonmnaF_xlXpIpv0TLhwKJwKv6QS2PmfdPZo5JuAgsDcJnOvX73SB; report-to cf-csp-endpoint
+x-content-type-options: nosniff
+zaakchecksum: 2bf64e09156797d3ce6b481d699ff906d04dca709e5fbe2e71926aad1f5733ff
+allow-snippet-annotations: true
+compute-full-forwarded-for: true
+enable-real-ip: true
+use-forwarded-headers: true
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: PUT, GET, POST, OPTIONS
+Access-Control-Allow-Headers: Accept, Authorization, Cache-Control, Content-Type,Origin, User-Agent, X-Mclient, x-msource, token, hashId, otpToken, subClientId, ViewConfigId, Sec-Ch-Ua, Sec-Ch-Ua-Mobile, Referer, Sec-Ch-Ua-Platform, X-Forwarded-For
+Access-Control-Max-Age: 1728000
+cf-cache-status: DYNAMIC
+Strict-Transport-Security: max-age=15552000; includeSubDomains; preload
+Set-Cookie: JSESSIONID=[REDACTED-session-cookie-value]; Path=/; HttpOnly
+set-cookie: __cf_bm=[REDACTED-session-cookie-value]; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=zaakpay.com; Expires=Thu, 24 Dec 2026 23:32:09 GMT
+expect-ct: max-age=86400, enforce
+referrer-policy: same-origin
+x-frame-options: SAMEORIGIN
+x-xss-protection: 1; mode=block
+Report-To: {"group":"cf-csp-endpoint","max_age":86400,"endpoints":[{"url":"https://csp-reporting.cloudflare.com/cdn-cgi/script_monitor/report?m=zVjsUAzs.o.UXlJekMWUt3rHub6PzvRT4cCih0xyz0s-1798153328.619623-1.0.1.1-z80NTHSJac.HxXqgV3eAm3UmubdsVW8k6PlSsvhVZ1wwDCnICoQoSost3Dh2rsK6A20qf7aRPoAZxE_ocjr4GI1.v.sBdxav7X91iqCnHd45JgoxnZ4fN1KkiWA3pcm9J0yrniAlJeVIonmnaF_xlXpIpv0TLhwKJwKv6QS2PmfdPZo5JuAgsDcJnOvX73SB"}]}
+Reporting-Endpoints: cf-csp-endpoint="https://csp-reporting.cloudflare.com/cdn-cgi/script_monitor/report?m=zVjsUAzs.o.UXlJekMWUt3rHub6PzvRT4cCih0xyz0s-1798153328.619623-1.0.1.1-z80NTHSJac.HxXqgV3eAm3UmubdsVW8k6PlSsvhVZ1wwDCnICoQoSost3Dh2rsK6A20qf7aRPoAZxE_ocjr4GI1.v.sBdxav7X91iqCnHd45JgoxnZ4fN1KkiWA3pcm9J0yrniAlJeVIonmnaF_xlXpIpv0TLhwKJwKv6QS2PmfdPZo5JuAgsDcJnOvX73SB"
+Server: cloudflare
+CF-RAY: a6f33b5fdcbcfbde-HYD
+
+----- RESPONSE BODY (878 bytes) -----
+{"success":true,"message":{"code":"100","text":"The transaction was completed successfully."},"data":{"success":true,"merchantIdentifier":"b19e8f103bce406cbd3476431b6b7973","orders":[{"orderDetail":{"orderId":"SBX-ZK-QR-1798153241","txnId":"ZP663692d35e1dd","amount":"1000","productDescription":"Sandbox research test","createDate":"2026-12-25 04:30:41","product1Description":"NA","product2Description":"NA","product3Description":"NA","product4Description":"NA","extra1":"NA","extra2":"NA"},"paymentInstrument":{"paymentMode":"UPIQR","netbanking":{"bankid":"@upi","paymentMethod":"UPI003"},"sendOtp":false},"responseCode":"208","responseDescription":"Transaction in Processing state.","txnDate":"2026-12-25 04:30:42","txnStatus":"2","userAccountDebited":false,"bankRefNum":"NA","amountBreakdown":{},"bankErrorCode":"NA","bankErrorReason":"NA","userDetails":{}}],"version":"13"}}
+----- HELPER SCRIPT (zaak_status.sh) -----
+#!/bin/bash
+# Usage: zaak_status.sh <outfile> <orderId>
+# Zaakpay staging Check Status: POST JSON body, header checksum = HMAC-SHA256(body, published staging secret)
+set -u
+OUT="$1"; OID="$2"; URL='https://zaakstaging.zaakpay.com/api/payments/v1/status'
+SECRET='[REDACTED: Zaakpay published staging secret; see gateway-sandboxes.md section 12]'
+BODY='{"merchantIdentifier":"b19e8f103bce406cbd3476431b6b7973","orderId":"'$OID'","version":13}'
+CHK=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$SECRET" -r | cut -d' ' -f1)
+TMP=$(mktemp -d)
+curl -sS -m 60 -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' -D "$TMP/h" -o "$TMP/b" -H 'Content-Type: application/json' -H "checksum: $CHK" -d "$BODY" "$URL"; RC=$?
+{
+  echo "Date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)   Local: $(date +%Y-%m-%dT%H:%M:%S%z)"
+  echo "Provider: Zaakpay (MobiKwik) STAGING check-status, shared test merchant published in Zaakpay's own docs"
+  echo "URL: $URL"
+  echo "Exact command:"
+  echo "  curl -sS -m 60 -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' -D headers -o body -H 'Content-Type: application/json' -H 'checksum: $CHK' -d '$BODY' '$URL'"
+  echo "checksum = HMAC-SHA256(key=secret, msg=exact JSON body) hex"
+  echo "curl exit code: $RC"
+  echo "----- RESPONSE HEADERS -----"; cat "$TMP/h"
+  echo "----- RESPONSE BODY ($(wc -c < "$TMP/b") bytes) -----"; cat "$TMP/b"; echo
+  echo "----- HELPER SCRIPT (zaak_status.sh) -----"; cat "$0"
+} > "$OUT"; rm -rf "$TMP"

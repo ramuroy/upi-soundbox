@@ -1,0 +1,31 @@
+# Cashfree sandbox, late-payment test step 3: Terminate Order upsb_20261224230321_late while its QR payment 1489762265464248832 is still pending
+# date (UTC): 2026-12-24T23:03:24.163552+00:00
+# credentials as in cashfree-01 (Cashfree's published sample-app test keys); dummy customer values; notify_url is the anonymous capture inbox
+# command:
+curl -sS -i --max-time 60 -A curl-research/1.0 -X PATCH https://sandbox.cashfree.com/pg/orders/upsb_20261224230321_late -H 'Content-Type: application/json' -H 'x-api-version: 2025-01-01' -H 'x-client-id: TEST430329ae80e0f32e41a393d78b923034' -H 'x-client-secret: [REDACTED: Cashfree shared test secret; published in Cashfree's pg-samples app, see gateway-sandboxes.md section 12]' --data '{"order_status":"TERMINATED"}'
+
+# ---- response (headers + body, verbatim) ----
+HTTP/2 200 
+content-type: application/json
+content-length: 940
+date: Thu, 24 Dec 2026 23:03:24 GMT
+x-ratelimit-remaining: 19999
+content-security-policy: default-src 'self' https://o330525.ingest.sentry.io *.cashfree.com *.cashfree.net https://use.typekit.net *.cardinalcommerce.com *.modirum.com; script-src 'self' 'sha256-moDZXugPgv0is/+iXJ6gPprJMMhYYTnmr27C11GiA2Q=' 'sha256-v/2IJ060WniS8v+tlk4QomfIrpanLFe2sGUtFabcphA=' 'sha256-3xjAJj++z5Uxm7aMD6Nk4Kg4L52dxcnU6N2uKhWzjgQ=' 'sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=' 'sha256-JFH2VtdwCYoxqwSE5u/bntwX95nxk3Bx53Qi5LbadJY=' 'sha256-2diUMSJnDvRh7e4kBVGmy78TGg6mKonHz6F5gkf/b4Y=' 'sha256-NPlefNsTS+ZGz/OVpBocUV8PR5HbD3nAFF8dRVYqfyQ=' 'sha256-a7j3v6BV6ydq2cvdOmxPWgqNgf9FB3dO6uO7P54W5z0=' 'sha256-fLqd6Ffch3uBx5DLb+szFA856OemuYuOgkZByLMfBMU=' 'sha256-162nxFceSoSHGOQsDadxnu3ixkF7E0xn1xlDL4863jo=' 'sha256-LLAYCsP2TXHEZWy1LT5RbOqIz+KqSp3GykhfAGfnw0Q=' 'sha256-8xLPuylpKSMFT9qIGaEjIJr9lu8mTXcDuVtpHCqGGGE=' *.cashfree.com *.cashfree.net http://localhost:3190 https://code.jquery.com/ https://cdn.jsdelivr.net/ *.sentry-cdn.com; style-src 'unsafe-inline' 'self' https://cdn.jsdelivr.net/ https://fonts.googleapis.com; img-src http: data:; font-src https://fonts.gstatic.com;
+x-api-version: 2025-01-01
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-request-id: f6094451-b0b9-4ffc-8f07-3b22b8a55cb2
+x-robots-tag: none, nosnippet, notranslate
+x-gateway-route: pg_terminate-order
+x-upstream-status: 200
+x-ratelimit-type: app_id
+x-ratelimit-retry: 0
+x-ratelimit-limit: 20000
+x-cache: Miss from cloudfront
+via: 1.1 86b262cbef97f5f1c615094e38443696.cloudfront.net (CloudFront)
+x-amz-cf-pop: HYD57-P3
+x-amz-cf-id: Rshksm7x2kCqJ9bqeYatpDD2bYbvrwegQ9Gkcs7TJeGrQyskKA9RPQ==
+
+{"cart_details":null,"cf_order_id":"1489762263807498752","created_at":"2026-12-25T04:33:22+05:30","customer_details":{"customer_id":"cust_test_001","customer_name":null,"customer_email":null,"customer_phone":"9999999999","customer_uid":null},"entity":"order","order_amount":1.00,"order_currency":"INR","order_expiry_time":"2027-01-24T04:33:22+05:30","order_id":"upsb_20261224230321_late","order_meta":{"notify_url":"https://webhook.site/59c98888-94a9-4db8-914e-3307992d3a1f","payment_methods":null,"payment_methods_filters":null,"return_url":null},"order_note":null,"order_splits":[],"order_status":"TERMINATION_REQUESTED","order_tags":null,"payment_session_id":"session_KVlVV9Ps2v9bBBstJ8npt1afbOCD94v-OOAUBn9lgY_4_zEbCTiCKLaKMCwsQ3PkFwUkoEaUZ6MV5YzeCByYX0FH_ceX5nhd65tMoeNR8A6sky9ApewuGQrHWFwpayment","products":{"one_click_checkout":{"enabled":false,"conditions":[]},"verify_pay":{"enabled":false,"conditions":[]}},"terminal_data":null}
+
+# curl exit code: 0

@@ -1,0 +1,22 @@
+# Clean-up record: the temporary webhook inbox used for the Cashfree sandbox tests was deleted
+# date (UTC): 2026-12-24T23:27Z (25 Dec 2026 IST)
+# what it was: an anonymous request inbox at webhook.site, token 59c98888-94a9-4db8-914e-3307992d3a1f, created without any account,
+#   used only as order_meta.notify_url for the sandbox orders in cashfree-03, cashfree-09 and cashfree-18. It received 6 requests, all from
+#   Cashfree's sandbox IP 52.66.25.127; all 6 are kept in cashfree-32-all-webhooks-captured-raw-2026-12-25.json.
+# why the token still appears in the transcripts: they are verbatim. The token is dead (checks below), so it gives access to nothing.
+
+$ curl -sS -A curl-research/1.0 -X DELETE https://webhook.site/token/59c98888-94a9-4db8-914e-3307992d3a1f
+HTTP 204 (empty body)
+
+$ curl -sS -A curl-research/1.0 -H 'Accept: application/json' https://webhook.site/token/59c98888-94a9-4db8-914e-3307992d3a1f
+HTTP 404 {"success":false,"error":{"message":"Token \"59c98888-94a9-4db8-914e-3307992d3a1f\" not found","id":""}}
+
+$ curl -sS -A curl-research/1.0 -H 'Accept: application/json' https://webhook.site/token/59c98888-94a9-4db8-914e-3307992d3a1f/requests
+HTTP 404 {"success":false,"error":{"message":"Token \"59c98888-94a9-4db8-914e-3307992d3a1f\" not found","id":""}}
+
+$ curl -sS -A curl-research/1.0 -X POST -d 'probe=after-delete' https://webhook.site/59c98888-94a9-4db8-914e-3307992d3a1f
+HTTP 404
+
+# Sandbox orders: the two test orders that were still ACTIVE were terminated (cashfree-42 to cashfree-45); the other two are PAID.
+# A new payment attempt on a terminated or paid order is refused with 400 order_inactive (cashfree-46, cashfree-47),
+# so the payment_session_id values in the transcripts no longer work either.

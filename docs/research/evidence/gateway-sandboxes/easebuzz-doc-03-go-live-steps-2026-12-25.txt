@@ -1,0 +1,23 @@
+# Easebuzz docs (Stoplight node JSON): Go-live Steps (merchant onboarding first; test credentials sent by e-mail)
+# date (UTC): 2026-12-24T23:14:14.072788+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://stoplight.io/api/v1/projects/cHJqOjEyODU1Nw/nodes/hjcp8ib4tgx0s-go-live-steps'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 3189 ; raw body sha256: 209af84a42af755b66aea45302567ff1303532862a5b3454895bed9c1a9f1714
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+date: Thu, 24 Dec 2026 23:14:14 GMT
+content-type: application/json; charset=utf-8
+cf-ray: a6f34d15fee5162a-HYD
+cf-cache-status: DYNAMIC
+etag: W/"c75-mzVdlK11F3yIDiV2vei23vgyd3U"
+server: cloudflare
+set-cookie: GCLB=[REDACTED-session-cookie-value]; path=/; HttpOnly
+vary: accept-encoding
+via: 1.1 google
+alt-svc: h3=":443"; ma=86400
+x-request-id: b2685030-5055-4527-9d5e-0a39460f02bd
+
+# ---- response body ----
+{"id":"hjcp8ib4tgx0s","branch_node_id":853443743,"type":"article","uri":"/docs/Integration-flow.md","slug":"hjcp8ib4tgx0s-go-live-steps","title":"Go-live Steps","summary":"Merchant onboarding: Create your merchant account and complete the merchant onboarding process. <br><br>","project_id":"cHJqOjEyODU1Nw","branch_id":"YnI6MTM4OTU2OTE","branch":"PG_phase_6-Glide Checkout","links":{},"outbound_edges":[{"id":"7zfogdgdwb9c8","type":"article","slug":"7zfogdgdwb9c8-i-frame-integration-ease-checkout","title":"iFrame Integration (EaseCheckout)","uri":"/docs/2.1-iFrame-Integration.md"},{"id":"k3ho860cy66zh","type":"article","slug":"k3ho860cy66zh-seamless-integration-merchant-hosted","title":"Seamless Integration (Merchant Hosted)","uri":"/docs/2.2-Seamless-Integration.md"},{"id":"oqv5ffn0jk4aw","type":"article","slug":"oqv5ffn0jk4aw-integration-types","title":"Integration Types","uri":"/docs/2.3-Hosted-Integrations.md"},{"id":"yzcw38lbwmzfz","type":"article","slug":"yzcw38lbwmzfz-mobile-sdk-integration","title":"Mobile/SDK Integration","uri":"/docs/2.4-Mobile-Integration.md"},{"id":"n3yjobysedeye","type":"article","slug":"n3yjobysedeye-third-party-integration","title":"Third Party Integration","uri":"/docs/2.5-Third-Party.md"}],"inbound_edges":[],"data":"---\nstoplight-id: hjcp8ib4tgx0s\n---\n\n# Go-live Steps\n---\n\n- **Merchant onboarding**: Create your merchant account and complete the merchant onboarding process. <br><br>\n- **Test Integration Kit/Sandbox credentials**: Test credentials will be sent on your registered mail ID.<br><br>\n- **Complete the Integration**: Decide the Payment gateway integration for your business and complete the integration.<br><br>\n- **Execute & Verify Test Cases**: Test the integration with the list of test cases provided on your dashboard in \"Test Mode\". Upload the test case result once test cases are executed for verification.<br><br>\n- [**Click here**](https://easebuzzpub.s3.ap-south-1.amazonaws.com/integration_test_cases_sample.xlsx) to download Test case sheet format. <br></br>\n- [**Click here**](https://easebuzz.stoplight.io/docs/payment-gateway/wlt03odp7gzk5-testing-credentials) for Sandbox test cards and credential details.\n\n![Sandbox.png](https://stoplight.io/api/v1/projects/cHJqOjEyODU1Nw/branches/YnI6MTM4OTU2OTE/images/%2Fassets%2Fimages%2FSandbox.png).\n\n\n- **Live Kit/Credentials**: Live credentials will be shared on your registered mail ID. Replace the Test credentials with the Live credetials and test the transaction on Production. Once production testing is completed start accepting payments from your customers.\n\n![go-liveflow.png](https://stoplight.io/api/v1/projects/cHJqOjEyODU1Nw/branches/YnI6MTM4OTU2OTE/images/%2Fassets%2Fimages%2Fgo-liveflow.png)\n\n\n> **Note:** Configure webhooks on the dashboard once your integration is completed.\n\n---\n\n- #### **[Easebuzz Hosted Checkout](2.3-Hosted-Integrations.md)**\n\n- #### **[IFrame Checkout](2.1-iFrame-Integration.md)**\n\n- #### **[Merchant Seamless Checkout](2.2-Seamless-Integration.md)**\n\n- #### **[Mobile SDK Checkout](2.4-Mobile-Integration.md)**\n\n- #### **[Third Party Plugin Integration](2.5-Third-Party.md)**\n\n---\n"}

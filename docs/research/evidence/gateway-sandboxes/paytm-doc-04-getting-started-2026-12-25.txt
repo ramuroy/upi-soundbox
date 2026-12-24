@@ -1,0 +1,626 @@
+# Paytm (PPSL) docs: Start Building with Paytm (staging credentials generated from the dashboard)
+# date (UTC): 2026-12-24T23:13:34.229124+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://www.paytmpayments.com/docs/getting-started'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 291758 ; raw body sha256: 0a52a30660722908fb9cd2acd043baa1802310c8b41bd3454725d1eb994435fc
+# NOTE: the raw body is a large HTML page; the body below is the text extracted from it (tags, scripts and styles removed) by bin/h2t.py-style regex stripping. The sha256 above is of the raw HTML.
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+content-type: text/html; charset=utf-8
+content-length: 291758
+etag: "473ae-/ArqEHlw+bSMPCEH7CzZZLxnBEM"
+x-envoy-upstream-service-time: 228
+strict-transport-security: max-age=31536000; includeSubDomains
+x-frame-options: DENY
+expires: Thu, 24 Dec 2026 23:13:34 GMT
+cache-control: max-age=0, no-cache, no-store
+pragma: no-cache
+date: Thu, 24 Dec 2026 23:13:34 GMT
+akamai-grn: 0.5f7c4117.1798154014.b441473
+
+# ---- response body ----
+ Start Building with Paytm DeveloperDocumentation
+Search any keyword
+PRODUCTSAccept PaymentsPayment GatewayQR CodePayment LinksPayment InvoiceNewSubscriptionsNewInternational MerchantsNewAI RouterNew
+CORPORATE SOLUTIONSFood WalletPaytm CashPaytm Gold
+RETAIL SOLUTIONSSmart RetailPOS Hardware
+PRICING
+FAQ
+Login
+Create Account
+PRODUCTSAccept PaymentsPayment GatewayQR CodePayment LinksPayment InvoiceNewSubscriptionsNewInternational MerchantsNewAI RouterNew
+CORPORATE SOLUTIONSFood WalletPaytm CashPaytm Gold
+RETAIL SOLUTIONSSmart RetailPOS Hardware
+PRICING
+SUPPORT
+Login
+Create Account
+Home
+Mobile Integration (Android/iOS)
+All-in-One SDK 
+Demo
+Overview
+Integration Steps
+Merchant Integration
+SDK based integration
+Non-SDK based Integration
+Hybrid Apps integration
+Ionic Platform
+Cordova Platform
+React Native Platform
+Xamarin Platform
+Flutter Platform
+Unity Platform
+Integration Queries 
+Custom UI SDK
+Demo
+Overview
+Supported platforms
+Merchant Integration 
+Native Apps Integration
+Integration Steps
+Account Linking
+Transaction processing
+Optional Methods
+Hybrid Apps integration 
+React Native platform
+Ionic Cordova platform
+Integration Queries 
+Ecommerce Plugins
+Ecommerce Plugins and Hosted Platforms
+Plugins
+Payment Gateway Integration in Magento
+Payment Gateway Integration in OpenCart
+Payment Gateway Integration in PrestaShop
+Payment Gateway Integration in Wordpress
+Payment Gateway Integration in Woocommerce
+Payment Gateway Integration in Nopcommerce
+Payment Gateway Integration in Zencart
+Payment Gateway Installation in Moodle
+Payment Gateway Installation Plugin for Joomla
+Hosted Platforms
+Shopify Integration
+Wix Integration
+Shopaccino Integration
+Zoho Integration
+Shopmatic Integration
+Zepo Integration
+Linker.store Integration
+StoreHippo Integration
+Limetray Integration
+Hidden Brains Integration
+Urbanpiper Integration
+Kare4u Healthcare Integration
+Integration Queries 
+FAQs
+API References
+Payments
+Initiate Transaction API
+Update Transaction API
+Fetch Payment Option API
+Fetch PCF Details API
+Fetch Bin Details API
+Fetch Balance Info API
+Fetch NB Payment Channel API
+Fetch EMI Detail API
+Validate VPA API
+Process Transaction API
+Transaction Status API
+Order List API
+Show Payment Page
+Direct Bank Request API
+Access Token API
+OAuth Token API
+Native Fetch User PayMode Status API
+Fetch Bulk Bin List API
+UPI Autopay
+Initiate Subscription API
+Fetch Payment Option API
+Validate VPA API
+Process Transaction API
+Pre-Notify API
+Pre-Notify Check Status API
+Renew Subscription API
+Cancel Subscription API
+Pause/Resume Subscription API
+Fetch Subscription Status API
+Transaction Status API
+List Subscriptions API
+Subscription
+Initiate Subscription API
+Fetch Payment Option API
+Fetch Bin Details API
+Send OTP Checkout API
+Validate OTP Checkout API
+Fetch Balance Info API
+Validate VPA API
+Pre-Notify API
+Pre-Notify Check Status API
+Renew Subscription API
+Cancel Subscription API
+Pause/Resume Subscription API
+Fetch Subscription Status API
+Process Transaction API
+Transaction Status API
+List Subscriptions API
+Subscription Consult API
+Settlement
+Settlement API
+Split Settlement API
+Settlement Summary API
+Settlement Detail API
+Settlement Order Detail API
+Settlement Transaction Detail API
+Refunds
+Refund API
+Refund Status API
+Refund List API
+Refund API (Sync)
+Validate Asset API
+Payment Links
+Create Link API
+Update Link API
+Resend Notification Link API
+Fetch Link API
+Fetch Transaction API
+Expire Link API
+Fetch Suggested Fields API
+Save Template API
+Fetch Template API
+Fetch Template Fields API
+Delete Custom Field API
+Delete Template API
+Bank Offers
+Offer Discovery API
+Apply Offer API
+Fetch All Offers API
+Fetch Bin Details API
+Apply Promo API
+Initiate Transaction API
+Process Transaction API
+Transaction Status API
+EMI Subvention - Zero/No Cost
+Banks API - EMI Subvention
+Tenures API - EMI Subvention
+Validate API - EMI Subvention
+Offer Discovery API
+Apply Offer API
+Initiate Transaction API
+Fetch Payment Option API
+Fetch Bin Details API
+Process Transaction API
+Transaction Status API
+IMEI Validation API
+DC EMI Eligibility API
+Large Payment Collection
+Create VAN API
+Update VAN API
+Query VAN API
+VAN List API
+Order List API
+Transaction Status API
+Refund API
+Downtime Notification
+Fetch current downtime API
+Fetch historical downtime API
+Token Gateway Collection
+ Guest Checkout Token Data API
+Tokenize Card API
+Tokenize Card API (Sync)
+Token Notify Webhook
+Generate Token Data API
+Card to PAR API
+Get Token Info API
+Modify Token Status API
+Delete Card API
+Fetch Bin Details API
+Process Transaction API
+Fetch Payment Option API
+Fetch Saved Cards
+Transaction Status API
+Disputes/Chargeback
+Dispute Status API
+Dispute Action API
+Server SDKs
+Server SDKs Integration
+JAVA SDK Integration
+Node SDK Integration
+PHP SDK Integration
+Python SDK Integration
+Process Payments
+Assist - Auto Capture OTP
+Refunds 
+Refunds
+Instant Refunds
+Enterprise Solutions
+Auto Debit
+Demo
+Overview
+Steps
+FAQs
+International Payments
+Post Facto Split Settlement API
+Large Payment Collection
+Pre-Auth Payments
+Pre-Auth Flows Integration
+Pre-Auth Integration
+Capture Integration
+Release Integration
+Token Gateway
+Token Gateway Solution
+Types of Integration
+Paytm as TG with multiple PAs
+Paytm As TG with only Paytm PA
+Retail Solutions
+Dynamic QR Code
+API Documentation
+Create QR Code API
+Transaction Status API
+Refund API
+Refund Status API
+All-in-One Payment Request
+API Documentation 
+Send Payment Request API
+Resend Payment Request API
+Transaction Status API
+Refund API
+Refund Status API
+Accept Payments
+Paytm Payment Links 
+Demo
+Overview
+Steps
+FAQs
+UPI Solutions
+UPI Solutions Overview
+UPI Intent Integration
+UPI Intent for Android 
+Integration Steps: Android
+Integration with JS Checkout: Android 
+UPI Intent for iOS 
+Integration Steps: iOS
+Integration with JS Checkout: iOS
+UPI FAQs
+Paytm Subscription
+Introduction
+Subscription Checkout solutions
+All-in-One SDK
+QR Code
+Custom Checkout
+JS Checkout
+Best Practices
+Business Scenarios
+Integration Queries 
+FAQs
+Custom Checkout 
+Custom Checkout
+Payment Sources Integration
+Credit/Debit Cards
+Net Banking
+EMI
+UPI
+Integration Queries 
+FAQs
+Callback and Webhook URL
+Introduction
+Payment Status
+Payment ARN Notification
+Subscription Status
+Link Payment Status
+Dispute Status
+Accept Refund
+Success Refund
+Refund ARN Notification
+Subscription Pre-Notify Callback
+Downtime Notification 
+Token Notify Webhook 
+FAQs
+Getting Started 
+Start Building with Paytm
+Standard Checkout
+Introduction
+Deprecated Flow
+Solution Recommendations
+Paytm's Solution Recommendation
+Features for Investments PG
+Introduction
+Other links
+Postman - Setup and Collections
+PG - Test Credentials
+Payout - Test Credentials
+Bank Codes
+Delayed Notification
+Payment Methods
+Downtime Notification
+Checksum
+Checksum Introduction
+Checksum Implementation
+FAQs 
+Mini Apps Platform
+Mini Apps 
+Integration Steps
+Integration Guidelines
+Login Flow
+paytmFetchAuthCode JS API
+getAccessToken API
+getUserInfo API
+Payment Flow
+paytmPayment JS API
+Notification Flow
+sendPartnerNotification API
+Deeplink
+Additional API Integration
+paytmPushWindow JS API
+popWindow JS API
+openInBrowser
+paytmCheckPermission JS API
+paytmRequestPermission JS API
+paytmCaptureImageFromCamera
+paytmOpenGallery JS API
+paytmSelectUserAddress JS API
+createAppShortcut JS API
+Server-SDK
+Java
+Node
+Additional Guidelines
+Guidelines for Aggregators
+Refund Guidelines
+Growing your Audience with Mini Apps
+FAQs on Integration
+FAQs on Integration
+Disputes
+Disputes Introduction
+Demo
+Overview
+Sharing of proofs
+Prerequisites
+Steps
+FAQs
+Payment Source Analytics
+Payment Source Analytics Overview
+Payment Analytics
+Introduction
+JS Checkout
+JS Checkout Introduction
+Getting Started with Integration
+Integration Overview
+Prerequisites
+Configuration & Customization
+Integration Process
+Initiate Payment
+Invoke Payment Page
+Verify Payment Status
+Test Integration & Go Live
+Appendix
+Recommended Integrations with JS Checkout
+Support
+FAQs
+CVV Less Payments
+CVV-less Payments
+Integration Steps 
+Card Network and Issuer Support
+AI Router 
+Introduction to AI Router
+About Paytm AI Router 
+Payment Aggregators & Options
+Supported Payment Options & Checkouts
+Supported Payment Aggregators
+AI Router Configuration
+Gateway Configuration
+Routing Rule Configuration
+Transaction Journey
+Payment flow
+Paytm Instruments
+Paytm Instruments
+UPI 
+Cards
+Netbanking
+DQR
+EMI
+Refund Flow
+Other Supported Flows
+Tokenization Flow
+Bank Offers Flow
+Subscription Flow
+Merchant Onboarding
+Onboarding on Paytm
+Onboarding on Payment Gateways
+API Integration
+Transactional APIs
+Create Order API 
+Access Token Creation API 
+Pay API 
+Fetch Payment Options API 
+Generate OTP API 
+Verify OTP API 
+Fetch Balance API
+Fetch BIN API 
+Fetch NB Channel API 
+Validate VPA API 
+Create Subscription API
+Modify Order API
+Fetch All Payment Offers API
+Apply Promo API 
+Transaction Status APIs
+Transaction Status API (Query by Order ID)
+Transaction Status API (Query by Transaction ID)
+Fetch Subscription Status API 
+Transaction Status via Webhook
+Refund APIs
+Refund API 
+Refund Status API 
+Analytics & Reporting on Dashboard
+Analytics
+Successful Payments Analysis
+Total Collection Analysis
+Success Rate Analysis
+Reports
+Payments Report
+Refunds Report
+Download Reports
+AI Router Support
+Guest Checkout Solution
+Guest Checkout Solution
+Integration Steps 
+Affordability 
+About Affordability 
+Affordability Options
+Bank Offers 
+Bank Offer Introduction
+Create Bank Offer 
+Offer Creation via Dashboard 
+Offer Creation via Email
+Manage Bank Offer 
+Bank Offer - Checkout Integration
+EMI (Equated Monthly Instalment)
+Standard EMI
+EMI Subvention/No Cost EMI
+Brand EMI
+Brand EMI & Offers
+Brand and Category IDs
+Downpayment on EMI
+Offer Discovery Widget
+Offer Discovery Integration
+Apply Offer - Checkout Integration
+Prerequisites
+Custom Checkout 
+Standard Integration
+Express Integration
+JS Checkout 
+Offers on JS Checkout
+All-in-One SDK 
+Offers on All-in-One SDK
+Payment Links 
+Offers on Payment Links
+Plugins 
+Affordability APIs
+Offer Discovery API
+Fetch Payment Option API
+Fetch BIN API 
+Apply Offer API
+Initiate Transaction API
+Process Transaction API
+Transaction Status API
+IMEI Validation API
+Fetch Link API
+Create Link API
+DC EMI Eligibility API
+Webhook Integration
+Affordability FAQs
+POS
+About Paytm POS
+Wireless Connection
+Overview
+Prerequisites for Wireless
+Transaction Flows
+Sale Transaction
+Void / Cancel Transaction
+Post Facto Split Settlement
+Other Supported Flows
+API Reference
+Sale API
+Status Enquiry API
+Void API
+Post Facto API 
+Refund API
+Refund Status API
+Test Integration & Go Live 
+Bluetooth Connection
+Overview 
+POS SDK Setup
+POS SDK Method Details
+Connect Merchant Billing System to POS
+Best Practices 
+Wired Connection [Win. / Linux POS]
+Wired Connection Overview
+Wired ECR SDK
+Wired SDK configuration 
+Wired Connection [Android POS]
+Android to Android ECR
+Connection via App Invoke
+Connection via App Invoke Overview
+App Invoke & Printer SDK Integration
+App Invoke SDK Parameters
+Proxy Solution for accessing URLs on M2M SIM Cards
+Fetch Device Details
+[NCMC] Integration via App Invoke
+[NCMC] All Supported Features
+Connection via Payment Request
+Payment Request Overview
+API Details 
+Payment Request API
+Payment Request Status API
+Void and Cancel API
+FAQs 
+Settlement 
+Introduction to Settlement
+Settlement Processing in Paytm
+Settlement Strategies
+Supported Settlement Plans
+Split Settlement
+Settlement Reports on Dashboard
+Settlement API Details
+Support 
+Paytm MCP Server
+Paytm MCP Server Introduction
+Paytm MCP Server
+Setup Guide
+Setup Guide
+Tools Available
+ Available Tools Reference
+OAuth 2.0 
+OAuth 2.0 Intergration
+Use Case
+Use Case
+Support Channel
+Support and FAQs
+Start Building with Paytm
+Paytm Payment Gateway provides a secure, PCI-compliant way to accept Debit/Credit card, Net-Banking, UPI and Paytm wallet payments from your customers.
+ Create account or login using your existing Paytm account.
+ Generate your staging account credentials from the dashboard. These are required to explore Paytm's integration solutions.
+ When you are ready to go live, activate your account in the dashboard to get production account credentials.
+Understanding account credentials
+Account credentials are available in your dashboard for both staging and production environments. These credentials consist of the following:
+ MID (Merchant ID) - This is a unique identifier provided by Paytm to every merchant. MID is part of your account credentials and is different in staging and production environments. Your staging MID is available here and production MID will be available once your activation is complete.
+ Merchant Key - This is a unique secret key used for secure encryption of every request. This needs to be kept on server-side and should not be shared with anyone.
+Dashboard
+The Paytm Dashboard is a single window to manage your account:
+ Activate account to start accepting payments
+ Generate your staging and production account credentials
+ Switch views between staging and production transaction data
+ Check payments received from your customers
+ Check bank transfers Paytm makes into your account
+ Initiate refunds if you need to
+ Download all kinds of transaction reports
+ Get help
+Fundamentals of collecting payments with Paytm
+ Your customer clicks the Pay button in your web/mobile application.
+ The customer is shown a checkout form where she fills in her payment details and authorizes the payment.
+ After completion of a transaction, Paytm posts the response (success or failed) on a Callback URL defined by you.
+ As a recommended security measure, you validate each transaction response via a server-to-server (S2S) API call. Transaction revalidation protects from request/response tampering possible in-browser calls. This S2S call is not required for Paytm plugins and hosted e-commerce website integration solutions.
+ Based on the response received, you display the order status to the customer.
+ See a real-time summary of payments received and other insights in your dashboard.
+ Receive payments collected from customers in your bank account on the next business day.
+Detailed Payment Flow Explained
+Transaction Creation
+When a transaction request is received at Paytm's server, there are multiple validations carried out like valid source of the request, the structure of request, uniqueness of request etc. Once these validations are passed, a transaction is created.
+Successful Transaction
+The customer fills in basic payment details to authorize the payment. Once the authorization is successful, money is debited from the customer’s account. This transaction is a successful transaction.
+Failed Transaction
+If the customer drops out from the payment process, or in the event of payment authorization failure, money is not deducted from the customer’s account. This is marked as a failed transaction.
+Pending Transaction
+Sometimes Paytm doesn't receive real-time transaction status from the bank. This can be due to many reasons such as network issues, technical errors at customer's/bank's end etc. This is marked as a pending transaction. Refer to this for detailed handling of the pending transaction.
+Settled Transaction
+Payments received against successful transactions are credited into your bank account on T+1, where T is the date of a successful transaction. Once the payment is credited, the corresponding transaction is marked as Settled.
+Refund Transaction
+Sometimes there are use cases where you need to reverse payments for successful or settled transactions. The reversal transaction of a successful or settled payment is called a refund transaction. Refer Refunds for more details.
+Ready to dive in? Select an integration solution to start your journey with Paytm.
+Website
+Mobile
+FeedbackDid you find this page useful?
+YesNo
+Terms of ServicePrivacy Policy© 2026, Paytm Payments Services Limited
+ 
+

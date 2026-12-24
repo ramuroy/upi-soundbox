@@ -1,0 +1,96 @@
+# Razorpay docs: Test UPI ID details
+# date (UTC): 2026-12-24T23:13:08.320442+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://razorpay.com/docs/payments/payments/test-upi-details.md'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 2496 ; raw body sha256: 963a9f23e753c18612e81ebf1bb87dd13d78c9d9918cee6cfe7de7cfb013e722
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+content-type: text/markdown; charset=utf-8
+date: Thu, 24 Dec 2026 23:13:08 GMT
+x-vercel-id: iad1::iad1::jv2mc-1798143471322-3b9a2038fbcd
+x-vercel-project-id: prj_qLbcBKz7xH7FMLPokJgiafgACigN
+cf-ray: a6f34b7b8c1a0e6e-BOM
+cf-cache-status: HIT
+cache-control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0
+content-disposition: inline
+x-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+expires: 0
+last-modified: Thu, 24 Dec 2026 23:13:08 GMT
+link: </docs/llms.txt>; rel="llms-txt", </docs/llms-full.txt>; rel="llms-full-txt", </docs/.well-known/api-catalog>; rel="api-catalog", </docs/.well-known/mcp/server-card.json>; rel="mcp-server-card", </docs/.well-known/agent-card.json>; rel="agent-card", </docs/.well-known/agent-skills/index.json>; rel="agent-skills"
+server: cloudflare
+strict-transport-security: max-age=63072000
+pragma: no-cache
+x-mint-proxy-version: 1.0.0-prod
+x-served-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+content-security-policy: default-src 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-llms-txt: /docs/llms.txt
+x-mintlify-client-version: 0.0.4615
+x-robots-tag: noindex
+x-vercel-cache: MISS
+vary: accept-encoding
+via: 1.1 70d0dc8fbdbb425873629b3f881a749a.cloudfront.net (CloudFront)
+alt-svc: h3=":443"; ma=86400
+age: 10516
+x-rzp-docs-variant: mintlify
+set-cookie: rzp_docs_bucket=[REDACTED-session-cookie-value]; Max-Age=15552000; Path=/docs; Secure; SameSite=Lax
+x-cache: Miss from cloudfront
+x-amz-cf-pop: HYD57-P7
+x-amz-cf-id: yHxJLpNnRRC7FxSe5w8jIVhKsJoOGxNpFGgwHfCPOv_bi8BlFQts-Q==
+
+# ---- response body ----
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://razorpay.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## Documentation Index
+> Fetch the complete documentation index at: https://razorpay.com/docs/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# Test UPI ID Details
+
+> Use test UPI IDs to test domestic (Indian) one-time payments.
+
+Available in
+🇮🇳 India
+
+This page lists the test UPI IDs you can use to test the payment flow for domestic (Indian) one-time payments. Enter `success@razorpay` to make the payment successful and `failure@razorpay` to fail the payment. Use them in test mode, with the API Keys generated in the Test Mode in your Checkout code. No money is deducted as this is a simulated transaction.
+
+## Test UPI IDs
+
+| UPI ID | Expected result |
+| - | - |
+| `success@razorpay` | The payment is successful. |
+| `failure@razorpay` | The payment fails. |
+
+## How to Use the Test UPI IDs
+
+Watch this video to see how to use the test UPI ID details.
+
+[https://www.youtube.com/embed/hcoysDHJfGI](https://www.youtube.com/embed/hcoysDHJfGI)
+
+To use the test UPI ID details:
+
+1. At the Checkout, select UPI as the payment method.
+2. Enter the UPI ID.
+   * Test payment success flow using `success@razorpay`.
+   * Test payment failure flow using `failure@razorpay`.
+
+> [!WARNING]
+>
+> **Watch Out!**
+>
+> In test mode, payment cancellation will result in a successful payment. Use the **live** mode to test payment cancellation on UPI.
+
+## Related Information
+
+* [UPI Collect: How to Test Your Integration](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/test-s2s/one-time/upi-collect.md): Test one-time UPI Collect payments on your S2S integration. On S2S, `failure@razorpay` with a reserved amount fails with the error mapped to that amount. See [UPI error scenarios](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/test-s2s/one-time/upi-collect.md#3-3-upi-error-scenarios).
+* [UPI Intent: How to Test Your Integration](https://razorpay.com/docs/payments/payment-gateway/s2s-integration/test-s2s/one-time/upi-intent.md): Test one-time UPI Intent payments on your S2S integration in Test Mode, including success and failure scenarios.
+

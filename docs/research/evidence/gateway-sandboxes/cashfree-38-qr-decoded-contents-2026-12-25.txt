@@ -1,0 +1,29 @@
+# Cashfree sandbox: contents of the QR images returned by Order Pay (channel qrcode), decoded offline
+# date (UTC): 2026-12-24T23:17:00Z
+# method: the base64 PNG in each transcript's data.payload.qrcode was decoded locally with zxing-cpp (python package zxing-cpp) and Pillow; nothing was sent to any outside service
+# limit for our display (decision UP-014): 192 bytes = QR version 8, level L. Version 9-L holds 230 bytes, version 10-L holds 271 bytes.
+
+## source transcript: cashfree-02-order-pay-qrcode-2026-12-25.txt
+png bytes 4192 sha256 efd269b70d2d9567389305b4f3e232c5f28e6014166053fecbf4afb85ca5337c size (128, 128)
+format QR Code | bytes 249 | ec M | symbology ]Q1
+https://payments-test.cashfree.com/pgbillpayuiapi/simulator/1489761682414049792?txnId=1489761682414049792&amount=1.00&pa=cashfree@testbank&pn=Cashfree&tr=1489761682414049792&am=1.00&cu=INR&mode=00&purpose=00&mc=5732&tn=Cashfree%20Simulator%20Payment
+
+## source transcript: cashfree-04-order-pay-qrcode-2026-12-25.txt
+png bytes 4135 sha256 5b7cafd9ad82cd6daad8176df778ab12905946886df285bc823b7edae4fb1abc size (128, 128)
+format QR Code | bytes 249 | ec M | symbology ]Q1
+https://payments-test.cashfree.com/pgbillpayuiapi/simulator/1489761950920808960?txnId=1489761950920808960&amount=1.00&pa=cashfree@testbank&pn=Cashfree&tr=1489761950920808960&am=1.00&cu=INR&mode=00&purpose=00&mc=5732&tn=Cashfree%20Simulator%20Payment
+
+## source transcript: cashfree-10-late-order-pay-qrcode-2026-12-25.txt
+png bytes 4192 sha256 2e66c665b1e300f0561c7ea45df84360f1a17ab55040da897efa9554cddeac09 size (128, 128)
+format QR Code | bytes 249 | ec M | symbology ]Q1
+https://payments-test.cashfree.com/pgbillpayuiapi/simulator/1489762265464248832?txnId=1489762265464248832&amount=1.00&pa=cashfree@testbank&pn=Cashfree&tr=1489762265464248832&am=1.00&cu=INR&mode=00&purpose=00&mc=5732&tn=Cashfree%20Simulator%20Payment
+
+## source transcript: cashfree-22-expiry-order-pay-qrcode-150s-2026-12-25.txt
+png bytes 4175 sha256 f6fe0f9d0df6232f395fa952af3dfc70c59124fca3d9e4afbc2df3441e34d8b7 size (128, 128)
+format QR Code | bytes 249 | ec M | symbology ]Q1
+https://payments-test.cashfree.com/pgbillpayuiapi/simulator/1489762575177129472?txnId=1489762575177129472&amount=1.00&pa=cashfree@testbank&pn=Cashfree&tr=1489762575177129472&am=1.00&cu=INR&mode=00&purpose=00&mc=5732&tn=Cashfree%20Simulator%20Payment
+
+## source transcript: cashfree-30-fail-order-pay-qrcode-second-attempt-2026-12-25.txt
+png bytes 4169 sha256 52b67d310fda48694310f9478c1a3e1ad2362b77e504faa74b45710b4cedb99e size (128, 128)
+format QR Code | bytes 249 | ec M | symbology ]Q1
+https://payments-test.cashfree.com/pgbillpayuiapi/simulator/1489764858085186048?txnId=1489764858085186048&amount=1.00&pa=cashfree@testbank&pn=Cashfree&tr=1489764858085186048&am=1.00&cu=INR&mode=00&purpose=00&mc=5732&tn=Cashfree%20Simulator%20Payment

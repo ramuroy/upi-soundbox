@@ -1,0 +1,67 @@
+Date (UTC): 2026-12-24T23:00:29Z   Local: 2026-12-25T04:30:29+0530
+Provider: Zaakpay (MobiKwik) STAGING. Credentials: shared test merchant published in Zaakpay's own docs
+  merchantIdentifier b19e8f103bce406cbd3476431b6b7973 (developer.zaakpay.com/docs/seamless-flow)
+  secret [REDACTED: Zaakpay published staging secret; see gateway-sandboxes.md section 12] (developer.zaakpay.com/docs/transactd-flow-card-on-merchant-page)
+URL: https://zaakstaging.zaakpay.com/transactU?v=13
+Exact command:
+  curl -sS -m 60 -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' -D headers -o body -H 'Content-Type: application/x-www-form-urlencoded' --data-urlencode 'data={"merchantIdentifier":"b19e8f103bce406cbd3476431b6b7973","showMobile":"true","mode":"0","returnUrl":"https://zaakstaging.zaakpay.com/api/automation/v1/payment/response","orderDetail":{"orderId":"SBX-ZK-INTENT-1798153228","amount":"1000","currency":"INR","productDescription":"Sandbox research test","email":"test@example.com","phone":"9999999999","firstName":"Test","lastName":"User"},"paymentInstrument":{"paymentMode":"UPIAPP","netbanking":{"bankid":""}},"billingAddress":{"city":"Gurgaon"},"shippingAddress":{"city":"Gurgaon"}}' --data-urlencode 'checksum=222bc0d18b819568f903d21a244992f5e586428da19a28c9f308fb5f2f508f37' 'https://zaakstaging.zaakpay.com/transactU?v=13'
+checksum = HMAC-SHA256(key=secret, msg=exact data JSON string) hex = 222bc0d18b819568f903d21a244992f5e586428da19a28c9f308fb5f2f508f37
+curl exit code: 0
+----- RESPONSE HEADERS -----
+HTTP/1.1 200 OK
+Date: Thu, 24 Dec 2026 23:00:29 GMT
+Content-Type: application/json;charset=utf-8
+Content-Length: 634
+Connection: keep-alive
+x-xss-protection: 1; mode=block
+x-content-type-options: nosniff
+zaakchecksum: 2387a44e1b2a94b7d3b214e394e7006026e958ab09c706205afc72b8c2e16ca2
+allow-snippet-annotations: true
+compute-full-forwarded-for: true
+enable-real-ip: true
+use-forwarded-headers: true
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: PUT, GET, POST, OPTIONS
+Access-Control-Allow-Headers: Accept, Authorization, Cache-Control, Content-Type,Origin, User-Agent, X-Mclient, x-msource, token, hashId, otpToken, subClientId, ViewConfigId, Sec-Ch-Ua, Sec-Ch-Ua-Mobile, Referer, Sec-Ch-Ua-Platform, X-Forwarded-For
+Access-Control-Max-Age: 1728000
+cf-cache-status: DYNAMIC
+Strict-Transport-Security: max-age=15552000; includeSubDomains; preload
+Set-Cookie: JSESSIONID=[REDACTED-session-cookie-value]; Path=/; HttpOnly
+set-cookie: __cf_bm=[REDACTED-session-cookie-value]; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=zaakpay.com; Expires=Thu, 24 Dec 2026 23:30:29 GMT
+expect-ct: max-age=86400, enforce
+referrer-policy: same-origin
+x-frame-options: SAMEORIGIN
+Server: cloudflare
+CF-RAY: a6f338f1887cfbde-HYD
+
+----- RESPONSE BODY (634 bytes) -----
+{"orderDetail":{"orderId":"SBX-ZK-INTENT-1798153228","amount":"1000","currency":"INR","productDescription":"Sandbox research test","email":"test@example.com","phone":"9999999999","firstName":"yjYJIU8RqmMt+DF2rguhgA==","lastName":"rVIcgTWUa9prJUUSsAet5w==","amountBreakdown":{}},"responseCode":"208","responseDescription":"Transaction in Processing state.","doRedirect":"true","paymentInstrument":{"paymentMode":"Credit Card","netbanking":{"bankid":""},"sendOtp":false},"postUrl":"https://zaakstaging.zaakpay.com/bankMockupPage.jsp","bankPostData":{"txnid":"ZP663692c7a077c"},"paymentMode":"Credit Card","supportedBrowser":["WebView"]}
+----- HELPER SCRIPT (zaak_call.sh) -----
+#!/bin/bash
+# Usage: zaak_call.sh <outfile> <url> <data-json>
+# Computes checksum = HMAC-SHA256(data-json, published staging secret), POSTs data+checksum, writes a transcript.
+set -u
+OUT="$1"; URL="$2"; DATA="$3"
+SECRET='[REDACTED: Zaakpay published staging secret; see gateway-sandboxes.md section 12]'   # published: https://developer.zaakpay.com/docs/transactd-flow-card-on-merchant-page ("Secret: ...")
+CHK=$(printf '%s' "$DATA" | openssl dgst -sha256 -hmac "$SECRET" -r | cut -d' ' -f1)
+TMP=$(mktemp -d)
+curl -sS -m 60 -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' -D "$TMP/h" -o "$TMP/b" \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  --data-urlencode "data=$DATA" --data-urlencode "checksum=$CHK" "$URL"
+RC=$?
+{
+  echo "Date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)   Local: $(date +%Y-%m-%dT%H:%M:%S%z)"
+  echo "Provider: Zaakpay (MobiKwik) STAGING. Credentials: shared test merchant published in Zaakpay's own docs"
+  echo "  merchantIdentifier b19e8f103bce406cbd3476431b6b7973 (developer.zaakpay.com/docs/seamless-flow)"
+  echo "  secret [REDACTED: Zaakpay published staging secret; see gateway-sandboxes.md section 12] (developer.zaakpay.com/docs/transactd-flow-card-on-merchant-page)"
+  echo "URL: $URL"
+  echo "Exact command:"
+  echo "  curl -sS -m 60 -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' -D headers -o body -H 'Content-Type: application/x-www-form-urlencoded' --data-urlencode 'data=$DATA' --data-urlencode 'checksum=$CHK' '$URL'"
+  echo "checksum = HMAC-SHA256(key=secret, msg=exact data JSON string) hex = $CHK"
+  echo "curl exit code: $RC"
+  echo "----- RESPONSE HEADERS -----"; cat "$TMP/h"
+  echo "----- RESPONSE BODY ($(wc -c < "$TMP/b") bytes) -----"; cat "$TMP/b"; echo
+  echo "----- HELPER SCRIPT (zaak_call.sh) -----"; cat "$0"
+} > "$OUT"
+rm -rf "$TMP"

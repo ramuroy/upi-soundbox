@@ -1,0 +1,31 @@
+# Cashfree sandbox: Simulate Payment SUCCESS for cf_payment_id 1489761950920808960 (the QR payment from cashfree-04)
+# date (UTC): 2026-12-24T23:02:10.342608+00:00
+# credentials as in cashfree-03
+# command:
+curl -sS -i --max-time 60 -A curl-research/1.0 -X POST https://sandbox.cashfree.com/pg/simulate -H 'Content-Type: application/json' -H 'x-api-version: 2025-01-01' -H 'x-client-id: TEST430329ae80e0f32e41a393d78b923034' -H 'x-client-secret: [REDACTED: Cashfree shared test secret; published in Cashfree's pg-samples app, see gateway-sandboxes.md section 12]' --data '{"entity":"PAYMENTS","entity_id":"1489761950920808960","entity_simulation":{"payment_status":"SUCCESS"}}'
+
+# ---- response (headers + body, verbatim) ----
+HTTP/2 200 
+content-type: application/json
+content-length: 185
+date: Thu, 24 Dec 2026 23:02:10 GMT
+x-ratelimit-remaining: 199
+content-security-policy: default-src 'self' https://o330525.ingest.sentry.io *.cashfree.com *.cashfree.net https://use.typekit.net *.cardinalcommerce.com *.modirum.com; script-src 'self' 'sha256-moDZXugPgv0is/+iXJ6gPprJMMhYYTnmr27C11GiA2Q=' 'sha256-v/2IJ060WniS8v+tlk4QomfIrpanLFe2sGUtFabcphA=' 'sha256-3xjAJj++z5Uxm7aMD6Nk4Kg4L52dxcnU6N2uKhWzjgQ=' 'sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=' 'sha256-JFH2VtdwCYoxqwSE5u/bntwX95nxk3Bx53Qi5LbadJY=' 'sha256-2diUMSJnDvRh7e4kBVGmy78TGg6mKonHz6F5gkf/b4Y=' 'sha256-NPlefNsTS+ZGz/OVpBocUV8PR5HbD3nAFF8dRVYqfyQ=' 'sha256-a7j3v6BV6ydq2cvdOmxPWgqNgf9FB3dO6uO7P54W5z0=' 'sha256-fLqd6Ffch3uBx5DLb+szFA856OemuYuOgkZByLMfBMU=' 'sha256-162nxFceSoSHGOQsDadxnu3ixkF7E0xn1xlDL4863jo=' 'sha256-LLAYCsP2TXHEZWy1LT5RbOqIz+KqSp3GykhfAGfnw0Q=' 'sha256-8xLPuylpKSMFT9qIGaEjIJr9lu8mTXcDuVtpHCqGGGE=' *.cashfree.com *.cashfree.net http://localhost:3190 https://code.jquery.com/ https://cdn.jsdelivr.net/ *.sentry-cdn.com; style-src 'unsafe-inline' 'self' https://cdn.jsdelivr.net/ https://fonts.googleapis.com; img-src http: data:; font-src https://fonts.gstatic.com;
+x-api-version: 2025-01-01
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-request-id: dc5a9355-5ee1-4089-bf79-a8394f3a4bee
+x-robots-tag: none, nosnippet, notranslate
+x-upstream-status: 200
+x-gateway-route: pg_create-simulation
+x-ratelimit-type: app_id
+x-ratelimit-retry: 0
+x-ratelimit-limit: 200
+x-cache: Miss from cloudfront
+via: 1.1 69c0af44eb8200ce6533ab94b4ea6520.cloudfront.net (CloudFront)
+x-amz-cf-pop: HYD57-P3
+x-amz-cf-id: zAcHebYmK8jkxuJZn3QPx36Xg2GQe1BZtq9pNP2M-pofJQoldaFYcg==
+
+{"simulation_id":"sim_4303293NwLl2647GOCVLCiB4f0jTw7twY","entity":"PAYMENTS","entity_id":"1489761950920808960","entity_simulation":{"payment_status":"SUCCESS","payment_error_code":""}}
+
+# curl exit code: 0

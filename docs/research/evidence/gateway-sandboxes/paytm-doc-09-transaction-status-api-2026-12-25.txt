@@ -1,0 +1,1106 @@
+# Paytm (PPSL) docs: Transaction Status API v3
+# date (UTC): 2026-12-24T23:13:36.796411+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://www.paytmpayments.com/docs/api/v3/transaction-status-api'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 416825 ; raw body sha256: 92cbd8f11cdf2f3ce5cb39722603c02c29157cf824311160e49f11a46d46fc63
+# NOTE: the raw body is a large HTML page; the body below is the text extracted from it (tags, scripts and styles removed) by bin/h2t.py-style regex stripping. The sha256 above is of the raw HTML.
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+content-type: text/html; charset=utf-8
+content-length: 416825
+x-envoy-upstream-service-time: 7
+strict-transport-security: max-age=31536000; includeSubDomains
+x-frame-options: DENY
+expires: Thu, 24 Dec 2026 23:13:36 GMT
+cache-control: max-age=0, no-cache, no-store
+pragma: no-cache
+date: Thu, 24 Dec 2026 23:13:36 GMT
+akamai-grn: 0.5f7c4117.1798154016.b443018
+
+# ---- response body ----
+ Transaction Status API DeveloperDocumentation
+Search any keyword
+PRODUCTSAccept PaymentsPayment GatewayQR CodePayment LinksPayment InvoiceNewSubscriptionsNewInternational MerchantsNewAI RouterNew
+CORPORATE SOLUTIONSFood WalletPaytm CashPaytm Gold
+RETAIL SOLUTIONSSmart RetailPOS Hardware
+PRICING
+FAQ
+Login
+Create Account
+PRODUCTSAccept PaymentsPayment GatewayQR CodePayment LinksPayment InvoiceNewSubscriptionsNewInternational MerchantsNewAI RouterNew
+CORPORATE SOLUTIONSFood WalletPaytm CashPaytm Gold
+RETAIL SOLUTIONSSmart RetailPOS Hardware
+PRICING
+SUPPORT
+Login
+Create Account
+Home
+Mobile Integration (Android/iOS)
+All-in-One SDK 
+Demo
+Overview
+Integration Steps
+Merchant Integration
+SDK based integration
+Non-SDK based Integration
+Hybrid Apps integration
+Ionic Platform
+Cordova Platform
+React Native Platform
+Xamarin Platform
+Flutter Platform
+Unity Platform
+Integration Queries 
+Custom UI SDK
+Demo
+Overview
+Supported platforms
+Merchant Integration 
+Native Apps Integration
+Integration Steps
+Account Linking
+Transaction processing
+Optional Methods
+Hybrid Apps integration 
+React Native platform
+Ionic Cordova platform
+Integration Queries 
+Ecommerce Plugins
+Ecommerce Plugins and Hosted Platforms
+Plugins
+Payment Gateway Integration in Magento
+Payment Gateway Integration in OpenCart
+Payment Gateway Integration in PrestaShop
+Payment Gateway Integration in Wordpress
+Payment Gateway Integration in Woocommerce
+Payment Gateway Integration in Nopcommerce
+Payment Gateway Integration in Zencart
+Payment Gateway Installation in Moodle
+Payment Gateway Installation Plugin for Joomla
+Hosted Platforms
+Shopify Integration
+Wix Integration
+Shopaccino Integration
+Zoho Integration
+Shopmatic Integration
+Zepo Integration
+Linker.store Integration
+StoreHippo Integration
+Limetray Integration
+Hidden Brains Integration
+Urbanpiper Integration
+Kare4u Healthcare Integration
+Integration Queries 
+FAQs
+API References
+Payments
+Initiate Transaction API
+Update Transaction API
+Fetch Payment Option API
+Fetch PCF Details API
+Fetch Bin Details API
+Fetch Balance Info API
+Fetch NB Payment Channel API
+Fetch EMI Detail API
+Validate VPA API
+Process Transaction API
+Transaction Status API
+Order List API
+Show Payment Page
+Direct Bank Request API
+Access Token API
+OAuth Token API
+Native Fetch User PayMode Status API
+Fetch Bulk Bin List API
+UPI Autopay
+Initiate Subscription API
+Fetch Payment Option API
+Validate VPA API
+Process Transaction API
+Pre-Notify API
+Pre-Notify Check Status API
+Renew Subscription API
+Cancel Subscription API
+Pause/Resume Subscription API
+Fetch Subscription Status API
+Transaction Status API
+List Subscriptions API
+Subscription
+Initiate Subscription API
+Fetch Payment Option API
+Fetch Bin Details API
+Send OTP Checkout API
+Validate OTP Checkout API
+Fetch Balance Info API
+Validate VPA API
+Pre-Notify API
+Pre-Notify Check Status API
+Renew Subscription API
+Cancel Subscription API
+Pause/Resume Subscription API
+Fetch Subscription Status API
+Process Transaction API
+Transaction Status API
+List Subscriptions API
+Subscription Consult API
+Settlement
+Settlement API
+Split Settlement API
+Settlement Summary API
+Settlement Detail API
+Settlement Order Detail API
+Settlement Transaction Detail API
+Refunds
+Refund API
+Refund Status API
+Refund List API
+Refund API (Sync)
+Validate Asset API
+Payment Links
+Create Link API
+Update Link API
+Resend Notification Link API
+Fetch Link API
+Fetch Transaction API
+Expire Link API
+Fetch Suggested Fields API
+Save Template API
+Fetch Template API
+Fetch Template Fields API
+Delete Custom Field API
+Delete Template API
+Bank Offers
+Offer Discovery API
+Apply Offer API
+Fetch All Offers API
+Fetch Bin Details API
+Apply Promo API
+Initiate Transaction API
+Process Transaction API
+Transaction Status API
+EMI Subvention - Zero/No Cost
+Banks API - EMI Subvention
+Tenures API - EMI Subvention
+Validate API - EMI Subvention
+Offer Discovery API
+Apply Offer API
+Initiate Transaction API
+Fetch Payment Option API
+Fetch Bin Details API
+Process Transaction API
+Transaction Status API
+IMEI Validation API
+DC EMI Eligibility API
+Large Payment Collection
+Create VAN API
+Update VAN API
+Query VAN API
+VAN List API
+Order List API
+Transaction Status API
+Refund API
+Downtime Notification
+Fetch current downtime API
+Fetch historical downtime API
+Token Gateway Collection
+ Guest Checkout Token Data API
+Tokenize Card API
+Tokenize Card API (Sync)
+Token Notify Webhook
+Generate Token Data API
+Card to PAR API
+Get Token Info API
+Modify Token Status API
+Delete Card API
+Fetch Bin Details API
+Process Transaction API
+Fetch Payment Option API
+Fetch Saved Cards
+Transaction Status API
+Disputes/Chargeback
+Dispute Status API
+Dispute Action API
+Server SDKs
+Server SDKs Integration
+JAVA SDK Integration
+Node SDK Integration
+PHP SDK Integration
+Python SDK Integration
+Process Payments
+Assist - Auto Capture OTP
+Refunds 
+Refunds
+Instant Refunds
+Enterprise Solutions
+Auto Debit
+Demo
+Overview
+Steps
+FAQs
+International Payments
+Post Facto Split Settlement API
+Large Payment Collection
+Pre-Auth Payments
+Pre-Auth Flows Integration
+Pre-Auth Integration
+Capture Integration
+Release Integration
+Token Gateway
+Token Gateway Solution
+Types of Integration
+Paytm as TG with multiple PAs
+Paytm As TG with only Paytm PA
+Retail Solutions
+Dynamic QR Code
+API Documentation
+Create QR Code API
+Transaction Status API
+Refund API
+Refund Status API
+All-in-One Payment Request
+API Documentation 
+Send Payment Request API
+Resend Payment Request API
+Transaction Status API
+Refund API
+Refund Status API
+Accept Payments
+Paytm Payment Links 
+Demo
+Overview
+Steps
+FAQs
+UPI Solutions
+UPI Solutions Overview
+UPI Intent Integration
+UPI Intent for Android 
+Integration Steps: Android
+Integration with JS Checkout: Android 
+UPI Intent for iOS 
+Integration Steps: iOS
+Integration with JS Checkout: iOS
+UPI FAQs
+Paytm Subscription
+Introduction
+Subscription Checkout solutions
+All-in-One SDK
+QR Code
+Custom Checkout
+JS Checkout
+Best Practices
+Business Scenarios
+Integration Queries 
+FAQs
+Custom Checkout 
+Custom Checkout
+Payment Sources Integration
+Credit/Debit Cards
+Net Banking
+EMI
+UPI
+Integration Queries 
+FAQs
+Callback and Webhook URL
+Introduction
+Payment Status
+Payment ARN Notification
+Subscription Status
+Link Payment Status
+Dispute Status
+Accept Refund
+Success Refund
+Refund ARN Notification
+Subscription Pre-Notify Callback
+Downtime Notification 
+Token Notify Webhook 
+FAQs
+Getting Started 
+Start Building with Paytm
+Standard Checkout
+Introduction
+Deprecated Flow
+Solution Recommendations
+Paytm's Solution Recommendation
+Features for Investments PG
+Introduction
+Other links
+Postman - Setup and Collections
+PG - Test Credentials
+Payout - Test Credentials
+Bank Codes
+Delayed Notification
+Payment Methods
+Downtime Notification
+Checksum
+Checksum Introduction
+Checksum Implementation
+FAQs 
+Mini Apps Platform
+Mini Apps 
+Integration Steps
+Integration Guidelines
+Login Flow
+paytmFetchAuthCode JS API
+getAccessToken API
+getUserInfo API
+Payment Flow
+paytmPayment JS API
+Notification Flow
+sendPartnerNotification API
+Deeplink
+Additional API Integration
+paytmPushWindow JS API
+popWindow JS API
+openInBrowser
+paytmCheckPermission JS API
+paytmRequestPermission JS API
+paytmCaptureImageFromCamera
+paytmOpenGallery JS API
+paytmSelectUserAddress JS API
+createAppShortcut JS API
+Server-SDK
+Java
+Node
+Additional Guidelines
+Guidelines for Aggregators
+Refund Guidelines
+Growing your Audience with Mini Apps
+FAQs on Integration
+FAQs on Integration
+Disputes
+Disputes Introduction
+Demo
+Overview
+Sharing of proofs
+Prerequisites
+Steps
+FAQs
+Payment Source Analytics
+Payment Source Analytics Overview
+Payment Analytics
+Introduction
+JS Checkout
+JS Checkout Introduction
+Getting Started with Integration
+Integration Overview
+Prerequisites
+Configuration & Customization
+Integration Process
+Initiate Payment
+Invoke Payment Page
+Verify Payment Status
+Test Integration & Go Live
+Appendix
+Recommended Integrations with JS Checkout
+Support
+FAQs
+CVV Less Payments
+CVV-less Payments
+Integration Steps 
+Card Network and Issuer Support
+AI Router 
+Introduction to AI Router
+About Paytm AI Router 
+Payment Aggregators & Options
+Supported Payment Options & Checkouts
+Supported Payment Aggregators
+AI Router Configuration
+Gateway Configuration
+Routing Rule Configuration
+Transaction Journey
+Payment flow
+Paytm Instruments
+Paytm Instruments
+UPI 
+Cards
+Netbanking
+DQR
+EMI
+Refund Flow
+Other Supported Flows
+Tokenization Flow
+Bank Offers Flow
+Subscription Flow
+Merchant Onboarding
+Onboarding on Paytm
+Onboarding on Payment Gateways
+API Integration
+Transactional APIs
+Create Order API 
+Access Token Creation API 
+Pay API 
+Fetch Payment Options API 
+Generate OTP API 
+Verify OTP API 
+Fetch Balance API
+Fetch BIN API 
+Fetch NB Channel API 
+Validate VPA API 
+Create Subscription API
+Modify Order API
+Fetch All Payment Offers API
+Apply Promo API 
+Transaction Status APIs
+Transaction Status API (Query by Order ID)
+Transaction Status API (Query by Transaction ID)
+Fetch Subscription Status API 
+Transaction Status via Webhook
+Refund APIs
+Refund API 
+Refund Status API 
+Analytics & Reporting on Dashboard
+Analytics
+Successful Payments Analysis
+Total Collection Analysis
+Success Rate Analysis
+Reports
+Payments Report
+Refunds Report
+Download Reports
+AI Router Support
+Guest Checkout Solution
+Guest Checkout Solution
+Integration Steps 
+Affordability 
+About Affordability 
+Affordability Options
+Bank Offers 
+Bank Offer Introduction
+Create Bank Offer 
+Offer Creation via Dashboard 
+Offer Creation via Email
+Manage Bank Offer 
+Bank Offer - Checkout Integration
+EMI (Equated Monthly Instalment)
+Standard EMI
+EMI Subvention/No Cost EMI
+Brand EMI
+Brand EMI & Offers
+Brand and Category IDs
+Downpayment on EMI
+Offer Discovery Widget
+Offer Discovery Integration
+Apply Offer - Checkout Integration
+Prerequisites
+Custom Checkout 
+Standard Integration
+Express Integration
+JS Checkout 
+Offers on JS Checkout
+All-in-One SDK 
+Offers on All-in-One SDK
+Payment Links 
+Offers on Payment Links
+Plugins 
+Affordability APIs
+Offer Discovery API
+Fetch Payment Option API
+Fetch BIN API 
+Apply Offer API
+Initiate Transaction API
+Process Transaction API
+Transaction Status API
+IMEI Validation API
+Fetch Link API
+Create Link API
+DC EMI Eligibility API
+Webhook Integration
+Affordability FAQs
+POS
+About Paytm POS
+Wireless Connection
+Overview
+Prerequisites for Wireless
+Transaction Flows
+Sale Transaction
+Void / Cancel Transaction
+Post Facto Split Settlement
+Other Supported Flows
+API Reference
+Sale API
+Status Enquiry API
+Void API
+Post Facto API 
+Refund API
+Refund Status API
+Test Integration & Go Live 
+Bluetooth Connection
+Overview 
+POS SDK Setup
+POS SDK Method Details
+Connect Merchant Billing System to POS
+Best Practices 
+Wired Connection [Win. / Linux POS]
+Wired Connection Overview
+Wired ECR SDK
+Wired SDK configuration 
+Wired Connection [Android POS]
+Android to Android ECR
+Connection via App Invoke
+Connection via App Invoke Overview
+App Invoke & Printer SDK Integration
+App Invoke SDK Parameters
+Proxy Solution for accessing URLs on M2M SIM Cards
+Fetch Device Details
+[NCMC] Integration via App Invoke
+[NCMC] All Supported Features
+Connection via Payment Request
+Payment Request Overview
+API Details 
+Payment Request API
+Payment Request Status API
+Void and Cancel API
+FAQs 
+Settlement 
+Introduction to Settlement
+Settlement Processing in Paytm
+Settlement Strategies
+Supported Settlement Plans
+Split Settlement
+Settlement Reports on Dashboard
+Settlement API Details
+Support 
+Paytm MCP Server
+Paytm MCP Server Introduction
+Paytm MCP Server
+Setup Guide
+Setup Guide
+Tools Available
+ Available Tools Reference
+OAuth 2.0 
+OAuth 2.0 Intergration
+Use Case
+Use Case
+Support Channel
+Support and FAQs
+ POSTTransaction Status API
+Use Case
+This API gets the transaction status corresponding to requested OrderId for specific merchant.
+Request Attributes
+Content Type : JSON
+Head
+Attribute | Description | 
+version
+string
+optional
+ | Version of the API.
+Example: v1
+ | 
+channelId
+string
+optional
+ | The parameter value identifies the Channel for which API call is initiated.
+Possible values:
+WEB
+For websites, the value to be passed should be "WEB"
+,
+WAP
+For Mobile websites/App, the value to be passed should be "WAP"
+ | 
+requestTimestamp
+string
+optional
+ | EPOCH timestamp of the time at which request is being sent.
+Example: 1588402269
+ | 
+clientId
+string
+optional
+ | Paytm use the merchant key on the basis of clientId parameter value. It requires only if the merchant has more than one key.
+Example: C11
+ | 
+signature
+string
+mandatory
+ | Paytm validates the request and ensures that parameters are not tempered by verifying the signature in the request. For creating the checksum (signature) refer to the steps given in Checksum Logic.
+Note: Create the signature using the body parameter of the request.
+ | 
+Body
+Attribute | Description | 
+mid
+string
+mandatory
+ | Paytm provides MID as a unique identifier to each merchant. For your staging MID, click here. You get the production MID post the account activation.
+Example: INTEGR7769XXXXXX9383
+ | 
+orderId
+string
+mandatory
+ | The Unique reference ID of the Order. It is alphanumeric and special characters allowed are “@” “-” “_” “.”.
+Example: OREDRID_98765
+ | 
+txnType
+string
+optional
+ | Transaction type of the payment
+The parameter that would define which status will be presented in the response. 
+If value = PREAUTH the status and  amount in response would be that of pre-auth 
+If value = CAPTURE the status and  amount in response would be that of capture
+If value = RELEASE the status and  amount in response would be that of release
+If value is blank then order amount and status will be provided in response
+Possible Values: PREAUTH, RELEASE, CAPTURE, WITHDRAW
+ | 
+Response Attributes
+Content Type : JSON
+Head
+Attribute | Description | 
+version
+string
+ | Version of the API passed in the request.
+Example: v1
+ | 
+responseTimestamp
+string
+ | EPOCH timestamp of the time at which response is being sent.
+Example: 1588402269
+ | 
+channelId
+string
+ | The parameter value identifies the Channel for which API call is initiated.
+Possible values:
+WEB
+For websites, the value to be passed should be "WEB"
+,
+WAP
+For Mobile websites/App, the value to be passed should be "WAP"
+ | 
+clientId
+string
+ | Paytm use the merchant key on the basis of clientId parameter value. It requires only if the merchant has more than one key.
+Example: C11
+ | 
+signature
+string
+ | Paytm validates the request and ensures that parameters are not tempered by verifying the signature in the request. For creating the checksum (signature) refer to the steps given in Checksum Logic.
+Note: Create the signature using the body parameter of the request.
+ | 
+Body
+Attribute | Description | 
+resultInfo
+object
+ | This parameter gives the information about the result of the API response
+ | 
+ResultInfo 
++
+Attribute | Description | 
+resultCode
+string
+ | This is the resultCode corresponding to a particular message and is returned to the merchant. It's maximum length is 64. The different result codes corresponding to this API are mentioned below.
+ | 
+resultStatus
+string
+ | This parameter is the result specific to the phase of the transaction mentioned in the txnType field  
+Possible Values: TXN_SUCCESS, TXN_FAILURE, PENDING, NO_RECORD_FOUND
+ | 
+resultMsg
+string
+ | This parameter is the result message which contains information about the result.The different result messages corresponding to this API are mentioned below.
+ | 
+ | 
+txnId
+string
+ | Transaction Id of the payment
+Example: 202005081112128XXXXXX68470101509706
+ | 
+bankTxnId
+string
+ | Bank transaction Id from the bank
+Example: 77700XXXX215242
+ | 
+orderId
+string
+ | Unique reference ID for an Order request generated by merchant for payment.
+Example: OREDRID_98765
+ | 
+txnAmount
+string
+ | Payment transaction amount
+Possible Values: 1.00
+ | 
+txnType
+string
+ | Transaction type of the payment
+ | 
+gatewayName
+string
+ | Name of the gateway used to process the transaction. In case of Super Router, this is the payment aggregator chosen to process the transaction.
+ | 
+gatewayInfo
+string
+ | Response provided by the gateway during payment or transaction. This is available for Super Router product only.
+ | 
+bankName
+string
+ | Bank Name used in payment
+Example: Paytm Payments Bank
+Example: ICICI Bank
+ | 
+mid
+string
+ | Paytm provides MID as a unique identifier to each merchant. For your staging MID, click here. You get the production MID post the account activation.
+Example: INTEGR7769XXXXXX9383
+ | 
+paymentMode
+string
+ | Payment Mode used in payment
+Possible values:
+PPI
+For Paytm Wallet
+,
+UPI
+For Bhim Upi
+,
+CC
+For Credit Card
+,
+DC
+For Debit Card
+,
+NB
+For Net Banking
+ | 
+refundAmt
+string
+ | refund amount of the payment
+Example: 1.00
+ | 
+txnDate
+string
+ | Date on which the pre-auth/capture/release/order was created (depending on the value of txnType)
+Example: 2020-05-05 14:00:28
+ | 
+subsId
+string
+ | Subscription ID - Only Subscription flow
+ | 
+payableAmount
+string
+ | Original order value before offer was applied.
+Only for SimplifiedPaymentOffers (Bank Offers).
+ | 
+paymentPromoCheckoutData
+string
+ | Only for SimplifiedPaymentOffers (Bank Offers).
+promocode: Actual promocode which got applied
+promotext: Promo message
+savings: Benefit amount
+redemptionType: discount/cashback
+ | 
+vanInfo
+object
+ | VAN account details. This is only provided for bank account transfer paymode.
+ | 
+vanInfo
++
+Attribute | Description | 
+van
+string
+ | Virtual Account Number. This is the 16 alphanumeric account number to which customer has initiated the transfer.
+Example: PY2222K735789128.
+ | 
+beneficiaryName
+string
+ | Beneficiary name of the VAN
+ | 
+ifscCode
+string
+ | Ifsc code of van account
+Example: PYTM0123456
+ | 
+bankName
+string
+ | Bank in which VAN is created
+ | 
+purpose
+string
+ | Purpose of the txn
+Example: Dont
+ | 
+userDefinedFields
+object
+ | Object containing five types of udf passed at the time of VAN creation. This is only provided for bank account transfer.
+ | 
+userDefinedFields
++
+Attribute | Description | 
+udf1
+string
+ | User define parameter 1
+ | 
+udf2
+string
+ | User define parameter 2
+ | 
+udf3
+string
+ | User define parameter 3
+ | 
+udf4
+string
+ | User define parameter 4
+ | 
+udf5
+string
+ | User define parameter 5
+ | 
+ | 
+customerDetails
+object
+ | Contains details of customer like name/email/mobile passed at the time of VAN creation. This is only provided for bank account transfer.
+ | 
+customerDetails
++
+Attribute | Description | 
+name
+string
+ | Name of the person who initiated refund
+Example: Test
+ | 
+email
+string
+ | Valid email of the user.
+Example: [REDACTED-personal-email-in-doc-example]
+ | 
+phone
+string
+ | Phone number of end user
+ | 
+ | 
+ | 
+sourceAccountDetails
+object
+ | Remitter/Source account detail information from where the money has been received. This is only provided for bank account transfer.
+ | 
+sourceAccountDetails
++
+Attribute | Description | 
+maskedAccountNumber
+string
+ | Account number of customer
+Example: 915555**0164
+ | 
+accountHolderName
+string
+ | Account holder name
+Example: Srivastava Kumar Prateek1597233845332
+ | 
+ifscCode
+string
+ | Ifsc code of bank
+Example: BACB0000003
+ | 
+ | 
+transferMode
+string
+ | Mode by which remitter has made the transfer. Possible values are IMPS, NEFT, RTGS, and XFER. This is only provided for bank account transfer.
+ | 
+utr
+string
+ | Unique transaction reference number from bank. This is only provided for bank account transfer.
+Example: 5R01IY000V27.
+ | 
+bankTransactionDate
+string
+ | Timestamp at which partner bank received the payment. This is only provided for bank account transfer.
+Example: 2020-09-25 11:35:07.0.
+ | 
+rrnCode
+string
+ | Reference number which is also generated by the bank
+Example: 777001344756752
+ | 
+arnCode
+string
+ | Unique Reference Number generated by the Acquirer Bank for Visa, Master and Rupay networks that indicates the settlement between the acquirer and card issuing bank is complete.
+Please note ARN is 23 digit number typically starting with 3, 7 or 8 and is not the same as RRN (Retrieval Reference Number).
+Example: 74056633031820896327619
+ | 
+arnAvailable
+boolean
+ | Indicates the eligibility of ARN for card transactions. 
+Possible Values: false
+ | 
+authCode
+string
+ | Authentication code which comes from the bank
+Example: 123456
+ | 
+merchantUniqueReference
+string
+ | Merchant's reference text which is sent in the order's request
+ | 
+cardScheme
+string
+ | Card Scheme
+Example: VISA, MASTER
+ | 
+lastFourDigit
+string
+ | Last four digit of the card
+Example: 0208
+ | 
+dccPaymentDetail
+object
+ | Details of the payment done through dcc
+Note: For currency conversion flow only
+ | 
+DccPaymentDetails
++
+Attribute | Description | 
+dccId
+string
+ | There is an ID generated corresponding to each request by the bank.
+Example: 79755374
+ | 
+amountPerUnitForeignAmount
+string
+ | Exchange Rate = FC/INR
+Example: 10471.2
+ | 
+foreignCurrencyCode
+string
+ | 3 letter currency code corresponding to a currency
+Example: EUR
+ | 
+foreignCurrencySymbol
+string
+ | Currency symbol corresponding to the selected currency
+Example: €
+ | 
+foreignPayableAmount
+string
+ | Total Amount paid in Foreign Currency (including markup)
+Example: 2.00
+ | 
+foreignPaymentAmount
+string
+ | Total Amount paid in Foreign Currency(excluding markup)
+Example: 1.91
+ | 
+foreignMarkupAmount
+string
+ | Markup amount charged by a gateway from the user calculated by PG
+Example: 0.09
+ | 
+foreignMarkupRatePercentage
+string
+ | Markup % charged by a gateway from the user
+Example: 4.5
+ | 
+expirationTimestamp
+string
+ | Standard format timestamp for foreign exchange rate validity
+Example: 2021-06-29T06:36:38.000+02:00
+ | 
+isoForeignCurrencyCode
+string
+ | 3 digit ISO Currency code corresponding to the selected currency
+Example: 978
+ | 
+dccOffered
+string
+ | The flag indicates if the currency conversion option was selected by the customer
+Possible Values: true, false
+ | 
+foreignCurrencyName
+string
+ | Currency name corresponding to the selected currency
+Example: EURO
+ | 
+exchangeRateSourceName
+string
+ | Name of the source providing the currency exchange rate
+Example: REUTERS WHOLESALE INTERBANK
+ | 
+ | 
+internationalCardPayment
+boolean
+ | Indicates if the transaction was completed using an international card (issued by a non-indian bank)
+Note: For currency conversion flow only
+Possible Values: true
+ | 
+baseCurrency
+string
+ | Base currency used for currency conversion and is always INR.
+Note: For currency conversion flow only
+Example: INR
+ | 
+feeRateFactors
+object
+ | The fee factor DCC indicates that DCC fee/commission is applicable for the given international card transaction.
+Note: For currency conversion flow only
+ | 
+FeeRateFactors
++
+Attribute | Description | 
+internationalCardPayment
+string
+ | Indicates if the transaction was completed using an international card (issued by a non-indian bank)
+Possible Values: TRUE
+ | 
+dcc
+string
+ | Indicates if the transaction was completed using the dcc flow
+Possible Values: TRUE, FALSE
+ | 
+ | 
+preAuthId
+string
+ | In case of pre-auth transactions this parameter will provide the pre-authId specific to the transaction
+ | 
+blockedAmount
+string
+ | This field will have the value of the amount blocked in the customer’s account in case the txnType = PREAUTH
+ | 
+cardPreAuthType
+string
+ | The type of Pre-Auth flow - Standard/Delayed that is to be used for the pr-auth transaction
+Example : STANDARD_AUTH, DELAYED_AUTH
+STANDARD_AUTH : This pre-auth flow involves blocking of amount in the customer’s account to be captured/released at a later stage.
+DELAYED_AUTH : This flow involves no blocking of amount but only the authorization for this transaction is done at a later stage.
+ | 
+authRefId
+string
+ | Authentication ID for the 2FA transaction generated as received from the acquirer.
+Condition: To be provided mandatory for RupayCards.
+ | 
+Response Codes & Messages
+resultCode | resultStatus | resultMsg | 
+ 01 | TXN_SUCCESS | Txn Success | 
+227 | TXN_FAILURE | Your payment has been declined by your bank. Please contact your bank for any queries. If money has been deducted from your account, your bank will inform us within 48 hrs and we will refund the same. | 
+235 | TXN_FAILURE | Wallet balance Insufficient, bankName=WALLET | 
+295 | TXN_FAILURE | Your payment failed as the UPI ID entered is incorrect. Please try again by entering a valid VPA or use a different method to complete the payment. | 
+331 | NO_RECORD_FOUND | No Record Found | 
+334 | TXN_FAILURE | Invalid Order ID | 
+335 | TXN_FAILURE | Mid is invalid | 
+400 | PENDING | Transaction status not confirmed yet. | 
+401 | TXN_FAILURE | Your payment has been declined by your bank. Please contact your bank for any queries. If money has been deducted from your account, your bank will inform us within 48 hrs and we will refund the same. | 
+402 | PENDING | Looks like the payment is not complete. Please wait while we confirm the status with your bank. | 
+501 | TXN_FAILURE | Server Down | 
+810 | TXN_FAILURE | Txn Failed | 
+843 | TXN_FAILURE | Your transaction has been declined by the bank. Remitting account is blocked or frozen.
+ | 
+820 | TXN_FAILURE | Mobile number linked to your bank account has changed. Please contact your bank and use different payment method to complete the payment | 
+267 | TXN_FAILURE | Your payment has been declined by your bank since at least a 24 hours gap is not maintained between successful pre-notify and mandate execution. Please try again later. | 
+ ⇾ 
+Staging
+Production
+https://securegw-stage.paytmpayments.in/v3/order/status
+REQUEST
+RESPONSE
+CURL
+JAVA
+NODE
+PHP
+PYTHON
+DOTNET
+curl -X POST 'https://securegw-stage.paytmpayments.in/v3/order/status' \
+--header 'Content-Type: application/json' \
+--data '{"body":{"mid":"{mid}","orderId":"{order-id}"},"head":{"signature":"{signature}"}}'
+FeedbackDid you find this page useful?
+YesNo
+Terms of ServicePrivacy Policy© 2026, Paytm Payments Services Limited
+ 
+

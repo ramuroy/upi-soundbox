@@ -1,0 +1,31 @@
+# Cashfree sandbox, failure test step 5: Simulate Payment FAILED (no payment_error_code) for 1489764858085186048
+# date (UTC): 2026-12-24T23:14:22.896199+00:00
+# credentials as in cashfree-01 (Cashfree's published sample-app test keys)
+# command:
+curl -sS -i --max-time 60 -A curl-research/1.0 -X POST https://sandbox.cashfree.com/pg/simulate -H 'Content-Type: application/json' -H 'x-api-version: 2025-01-01' -H 'x-client-id: TEST430329ae80e0f32e41a393d78b923034' -H 'x-client-secret: [REDACTED: Cashfree shared test secret; published in Cashfree's pg-samples app, see gateway-sandboxes.md section 12]' --data '{"entity":"PAYMENTS","entity_id":"1489764858085186048","entity_simulation":{"payment_status":"FAILED"}}'
+
+# ---- response (headers + body, verbatim) ----
+HTTP/2 400 
+content-type: application/json
+content-length: 318
+date: Thu, 24 Dec 2026 23:14:22 GMT
+x-ratelimit-remaining: 198
+content-security-policy: default-src 'self' https://o330525.ingest.sentry.io *.cashfree.com *.cashfree.net https://use.typekit.net *.cardinalcommerce.com *.modirum.com; script-src 'self' 'sha256-moDZXugPgv0is/+iXJ6gPprJMMhYYTnmr27C11GiA2Q=' 'sha256-v/2IJ060WniS8v+tlk4QomfIrpanLFe2sGUtFabcphA=' 'sha256-3xjAJj++z5Uxm7aMD6Nk4Kg4L52dxcnU6N2uKhWzjgQ=' 'sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=' 'sha256-JFH2VtdwCYoxqwSE5u/bntwX95nxk3Bx53Qi5LbadJY=' 'sha256-2diUMSJnDvRh7e4kBVGmy78TGg6mKonHz6F5gkf/b4Y=' 'sha256-NPlefNsTS+ZGz/OVpBocUV8PR5HbD3nAFF8dRVYqfyQ=' 'sha256-a7j3v6BV6ydq2cvdOmxPWgqNgf9FB3dO6uO7P54W5z0=' 'sha256-fLqd6Ffch3uBx5DLb+szFA856OemuYuOgkZByLMfBMU=' 'sha256-162nxFceSoSHGOQsDadxnu3ixkF7E0xn1xlDL4863jo=' 'sha256-LLAYCsP2TXHEZWy1LT5RbOqIz+KqSp3GykhfAGfnw0Q=' 'sha256-8xLPuylpKSMFT9qIGaEjIJr9lu8mTXcDuVtpHCqGGGE=' *.cashfree.com *.cashfree.net http://localhost:3190 https://code.jquery.com/ https://cdn.jsdelivr.net/ *.sentry-cdn.com; style-src 'unsafe-inline' 'self' https://cdn.jsdelivr.net/ https://fonts.googleapis.com; img-src http: data:; font-src https://fonts.gstatic.com;
+x-api-version: 2025-01-01
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-request-id: 4d2df6ef-c363-4fa8-8e47-4c3dd9ee2a56
+x-robots-tag: none, nosnippet, notranslate
+x-upstream-status: 400
+x-gateway-route: pg_create-simulation
+x-ratelimit-type: app_id
+x-ratelimit-retry: 0
+x-ratelimit-limit: 200
+x-cache: Error from cloudfront
+via: 1.1 d14b0290c265cf3c73b5b9851f639698.cloudfront.net (CloudFront)
+x-amz-cf-pop: HYD57-P3
+x-amz-cf-id: 0Kx8uRZ4AqAUNZKwuKz5wmG-zIpIMny0yaOV1M39TSoqHehOU13NaQ==
+
+{"code":"entity_simulation_payment_error_code_failed","help":"Check latest errors and resolution from Merchant Dashboard API logs: https://bit.ly/4glEd0W Help Document: https://bit.ly/4eeZYO9","message":"entity_simulation.payment_error_code : is missing in the request.Value received:","type":"invalid_request_error"}
+
+# curl exit code: 0

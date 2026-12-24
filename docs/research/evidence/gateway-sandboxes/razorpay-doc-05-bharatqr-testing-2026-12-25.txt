@@ -1,0 +1,94 @@
+# Razorpay docs: BharatQR testing (POST /v1/bharatqr/pay/test)
+# date (UTC): 2026-12-24T23:13:06.299104+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://razorpay.com/docs/payments/payment-methods/bharatqr/testing.md'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 1665 ; raw body sha256: 23ef3446ddeea304f9fd13883a1648779eb83fb7654a3a67137a24e5698962c2
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+content-type: text/markdown; charset=utf-8
+date: Thu, 24 Dec 2026 23:13:06 GMT
+x-vercel-id: iad1::iad1::pqf5b-1798152936214-6d044adb2fa9
+x-vercel-project-id: prj_qLbcBKz7xH7FMLPokJgiafgACigN
+cf-ray: a6f34b6eaed2c03d-BOM
+cf-cache-status: HIT
+cache-control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0
+content-disposition: inline
+x-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+expires: 0
+last-modified: Thu, 24 Dec 2026 23:13:06 GMT
+link: </docs/llms.txt>; rel="llms-txt", </docs/llms-full.txt>; rel="llms-full-txt", </docs/.well-known/api-catalog>; rel="api-catalog", </docs/.well-known/mcp/server-card.json>; rel="mcp-server-card", </docs/.well-known/agent-card.json>; rel="agent-card", </docs/.well-known/agent-skills/index.json>; rel="agent-skills"
+server: cloudflare
+strict-transport-security: max-age=63072000
+pragma: no-cache
+x-mint-proxy-version: 1.0.0-prod
+x-served-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+content-security-policy: default-src 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-llms-txt: /docs/llms.txt
+x-mintlify-client-version: 0.0.4615
+x-robots-tag: noindex
+x-vercel-cache: MISS
+vary: accept-encoding
+via: 1.1 237dba22eb585be861956a19538fb8d2.cloudfront.net (CloudFront)
+alt-svc: h3=":443"; ma=86400
+age: 1050
+x-rzp-docs-variant: mintlify
+set-cookie: rzp_docs_bucket=[REDACTED-session-cookie-value]; Max-Age=15552000; Path=/docs; Secure; SameSite=Lax
+x-cache: Miss from cloudfront
+x-amz-cf-pop: HYD57-P7
+x-amz-cf-id: WDcW1P9-lzCFuOpEdhJBWwGGHzUEPCRMjVf14sixNBNcgGsH9WUBew==
+
+# ---- response body ----
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://razorpay.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## Documentation Index
+> Fetch the complete documentation index at: https://razorpay.com/docs/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# Testing
+
+> Create and manage your Razorpay Customer Identifiers in test mode before you start making and receiving actual payments.
+
+Available in
+🇮🇳 India
+
+You can create and manage your BQR code in test mode before you start receiving actual transactions.
+
+## Test Payments
+
+Test payments can be initiated towards any BQR code created in test mode, using the BharatQR test payment route.
+
+### Request Parameters
+
+`reference`
+: `string` The unique identifier of the QR code that receives the test payment. Length should be 17. For example, `qr_4lsdkfldlteskf`.
+
+`amount`
+: `integer` Amount of the payment in Paise.
+
+`method`
+: `string` Payment method for the test payment. Can have the following values: `card` or `upi`.
+
+```bash Test Payment theme={null}
+curl -u <YOUR_KEY>:<YOUR_SECRET> \
+   -X POST https://api.razorpay.com/v1/bharatqr/pay/test \
+   -H "Content-Type: application/json" \
+   -d '
+    {
+      "reference": "qr_4lsdkfldlteskf",
+      "amount": 500,
+      "method": "card"
+    }'
+```
+
+This will trigger the same webhook notifications that a live payment made via BharatQR code would.
+

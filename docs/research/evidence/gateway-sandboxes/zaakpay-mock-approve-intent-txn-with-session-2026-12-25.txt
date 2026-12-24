@@ -1,0 +1,59 @@
+Date (UTC): 2026-12-24T23:02:30Z   Local: 2026-12-25T04:32:30+0530
+Provider: Zaakpay STAGING mock-acquirer simulator, second attempt with a cookie session and form body, txnid ZP663692d5fb662 (order SBX-ZK-INTENT14-1798153244)
+### 1: curl -sS -m 30 -A UA -c jar -b jar -o /dev/null -w '%{http_code}' 'https://zaakstaging.zaakpay.com/bankMockupPage.jsp?txnid=ZP663692d5fb662'
+200
+### 2: curl -sS -m 30 -A UA -c jar -b jar -i 'https://zaakstaging.zaakpay.com/api/verify/1234/ZP663692d5fb662'
+HTTP/1.1 200 OK
+Date: Thu, 24 Dec 2026 23:02:30 GMT
+Content-Type: application/json;charset=UTF-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+x-xss-protection: 1; mode=block
+allow-snippet-annotations: true
+compute-full-forwarded-for: true
+enable-real-ip: true
+use-forwarded-headers: true
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: PUT, GET, POST, OPTIONS
+Access-Control-Allow-Headers: Accept, Authorization, Cache-Control, Content-Type,Origin, User-Agent, X-Mclient, x-msource, token, hashId, otpToken, subClientId, ViewConfigId, Sec-Ch-Ua, Sec-Ch-Ua-Mobile, Referer, Sec-Ch-Ua-Platform, X-Forwarded-For
+Access-Control-Max-Age: 1728000
+cf-cache-status: DYNAMIC
+Strict-Transport-Security: max-age=15552000; includeSubDomains; preload
+x-content-type-options: nosniff
+expect-ct: max-age=86400, enforce
+referrer-policy: same-origin
+x-frame-options: SAMEORIGIN
+Server: cloudflare
+CF-RAY: a6f33be70d3b87fe-HYD
+
+true
+### 3: curl -sS -m 30 -A UA -c jar -b jar -i -H 'Content-Type: application/x-www-form-urlencoded' -H 'Referer: https://zaakstaging.zaakpay.com/bankMockupPage.jsp?txnid=ZP663692d5fb662' --data '' 'https://zaakstaging.zaakpay.com/api/mock/payment/response/ZP663692d5fb662?result=true'
+HTTP/1.1 302 Found
+Date: Thu, 24 Dec 2026 23:02:30 GMT
+Content-Length: 0
+Connection: keep-alive
+Location: /WEB-INF/views/error.jsp
+allow-snippet-annotations: true
+compute-full-forwarded-for: true
+enable-real-ip: true
+use-forwarded-headers: true
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: PUT, GET, POST, OPTIONS
+Access-Control-Allow-Headers: Accept, Authorization, Cache-Control, Content-Type,Origin, User-Agent, X-Mclient, x-msource, token, hashId, otpToken, subClientId, ViewConfigId, Sec-Ch-Ua, Sec-Ch-Ua-Mobile, Referer, Sec-Ch-Ua-Platform, X-Forwarded-For
+Access-Control-Max-Age: 1728000
+cf-cache-status: DYNAMIC
+Strict-Transport-Security: max-age=15552000; includeSubDomains; preload
+x-content-type-options: nosniff
+expect-ct: max-age=86400, enforce
+referrer-policy: same-origin
+x-frame-options: SAMEORIGIN
+x-xss-protection: 1; mode=block
+Report-To: {"group":"cf-csp-endpoint","max_age":86400,"endpoints":[{"url":"https://csp-reporting.cloudflare.com/cdn-cgi/script_monitor/report?m=A6dfh5lYoEw2__QizTWZtra3AUxXSmt7roDi838U5I4-1798153350.2941303-1.0.1.1-og1U4UhcEU0apygRz1x4OEyv1LgPyHmCJURdZQzMyqAoawNaGnbEQGeV7N6th.EVYE5KS9zFfVcLDZUCLod6PI1xU.hHxe2gP9gWcT6KDYZNpILDRdqiMSpS.DWx5quqFjeVywdEYQrvs57C2sbSGGBF9j.L67nQmeGLHI4wdtBAEhnBGbQbwNFdewjZZW.m"}]}
+Reporting-Endpoints: cf-csp-endpoint="https://csp-reporting.cloudflare.com/cdn-cgi/script_monitor/report?m=A6dfh5lYoEw2__QizTWZtra3AUxXSmt7roDi838U5I4-1798153350.2941303-1.0.1.1-og1U4UhcEU0apygRz1x4OEyv1LgPyHmCJURdZQzMyqAoawNaGnbEQGeV7N6th.EVYE5KS9zFfVcLDZUCLod6PI1xU.hHxe2gP9gWcT6KDYZNpILDRdqiMSpS.DWx5quqFjeVywdEYQrvs57C2sbSGGBF9j.L67nQmeGLHI4wdtBAEhnBGbQbwNFdewjZZW.m"
+Content-Security-Policy-Report-Only: script-src 'unsafe-inline' 'unsafe-eval'; connect-src 'none'; report-uri https://csp-reporting.cloudflare.com/cdn-cgi/script_monitor/report?m=A6dfh5lYoEw2__QizTWZtra3AUxXSmt7roDi838U5I4-1798153350.2941303-1.0.1.1-og1U4UhcEU0apygRz1x4OEyv1LgPyHmCJURdZQzMyqAoawNaGnbEQGeV7N6th.EVYE5KS9zFfVcLDZUCLod6PI1xU.hHxe2gP9gWcT6KDYZNpILDRdqiMSpS.DWx5quqFjeVywdEYQrvs57C2sbSGGBF9j.L67nQmeGLHI4wdtBAEhnBGbQbwNFdewjZZW.m; report-to cf-csp-endpoint
+Server: cloudflare
+CF-RAY: a6f33be75db687fe-HYD
+
+

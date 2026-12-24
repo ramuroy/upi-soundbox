@@ -1,0 +1,707 @@
+# Paytm (PPSL) docs: Dynamic QR Code Payments (enterprise-only; staging credentials provided by Paytm team; webhook URL configured by Paytm)
+# date (UTC): 2026-12-24T23:13:33.351372+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://www.paytmpayments.com/docs/dynamic-qr-code-payments'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 316572 ; raw body sha256: 1fc0e6c2a520f480dbeaadde0db09c05a32d2b49d59df93c2c91944d8bef65b7
+# NOTE: the raw body is a large HTML page; the body below is the text extracted from it (tags, scripts and styles removed) by bin/h2t.py-style regex stripping. The sha256 above is of the raw HTML.
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+content-type: text/html; charset=utf-8
+content-length: 316572
+etag: "4d49c-/dwlBxlzeQ8k/ctm8MQ2BpoLE/c"
+x-envoy-upstream-service-time: 222
+strict-transport-security: max-age=31536000; includeSubDomains
+x-frame-options: DENY
+expires: Thu, 24 Dec 2026 23:13:33 GMT
+cache-control: max-age=0, no-cache, no-store
+pragma: no-cache
+date: Thu, 24 Dec 2026 23:13:33 GMT
+akamai-grn: 0.5f7c4117.1798154013.b440ab1
+
+# ---- response body ----
+ Paytm Dynamic QR Code Payments DeveloperDocumentation
+Search any keyword
+PRODUCTSAccept PaymentsPayment GatewayQR CodePayment LinksPayment InvoiceNewSubscriptionsNewInternational MerchantsNewAI RouterNew
+CORPORATE SOLUTIONSFood WalletPaytm CashPaytm Gold
+RETAIL SOLUTIONSSmart RetailPOS Hardware
+PRICING
+FAQ
+Login
+Create Account
+PRODUCTSAccept PaymentsPayment GatewayQR CodePayment LinksPayment InvoiceNewSubscriptionsNewInternational MerchantsNewAI RouterNew
+CORPORATE SOLUTIONSFood WalletPaytm CashPaytm Gold
+RETAIL SOLUTIONSSmart RetailPOS Hardware
+PRICING
+SUPPORT
+Login
+Create Account
+Home
+Mobile Integration (Android/iOS)
+All-in-One SDK 
+Demo
+Overview
+Integration Steps
+Merchant Integration
+SDK based integration
+Non-SDK based Integration
+Hybrid Apps integration
+Ionic Platform
+Cordova Platform
+React Native Platform
+Xamarin Platform
+Flutter Platform
+Unity Platform
+Integration Queries 
+Custom UI SDK
+Demo
+Overview
+Supported platforms
+Merchant Integration 
+Native Apps Integration
+Integration Steps
+Account Linking
+Transaction processing
+Optional Methods
+Hybrid Apps integration 
+React Native platform
+Ionic Cordova platform
+Integration Queries 
+Ecommerce Plugins
+Ecommerce Plugins and Hosted Platforms
+Plugins
+Payment Gateway Integration in Magento
+Payment Gateway Integration in OpenCart
+Payment Gateway Integration in PrestaShop
+Payment Gateway Integration in Wordpress
+Payment Gateway Integration in Woocommerce
+Payment Gateway Integration in Nopcommerce
+Payment Gateway Integration in Zencart
+Payment Gateway Installation in Moodle
+Payment Gateway Installation Plugin for Joomla
+Hosted Platforms
+Shopify Integration
+Wix Integration
+Shopaccino Integration
+Zoho Integration
+Shopmatic Integration
+Zepo Integration
+Linker.store Integration
+StoreHippo Integration
+Limetray Integration
+Hidden Brains Integration
+Urbanpiper Integration
+Kare4u Healthcare Integration
+Integration Queries 
+FAQs
+API References
+Payments
+Initiate Transaction API
+Update Transaction API
+Fetch Payment Option API
+Fetch PCF Details API
+Fetch Bin Details API
+Fetch Balance Info API
+Fetch NB Payment Channel API
+Fetch EMI Detail API
+Validate VPA API
+Process Transaction API
+Transaction Status API
+Order List API
+Show Payment Page
+Direct Bank Request API
+Access Token API
+OAuth Token API
+Native Fetch User PayMode Status API
+Fetch Bulk Bin List API
+UPI Autopay
+Initiate Subscription API
+Fetch Payment Option API
+Validate VPA API
+Process Transaction API
+Pre-Notify API
+Pre-Notify Check Status API
+Renew Subscription API
+Cancel Subscription API
+Pause/Resume Subscription API
+Fetch Subscription Status API
+Transaction Status API
+List Subscriptions API
+Subscription
+Initiate Subscription API
+Fetch Payment Option API
+Fetch Bin Details API
+Send OTP Checkout API
+Validate OTP Checkout API
+Fetch Balance Info API
+Validate VPA API
+Pre-Notify API
+Pre-Notify Check Status API
+Renew Subscription API
+Cancel Subscription API
+Pause/Resume Subscription API
+Fetch Subscription Status API
+Process Transaction API
+Transaction Status API
+List Subscriptions API
+Subscription Consult API
+Settlement
+Settlement API
+Split Settlement API
+Settlement Summary API
+Settlement Detail API
+Settlement Order Detail API
+Settlement Transaction Detail API
+Refunds
+Refund API
+Refund Status API
+Refund List API
+Refund API (Sync)
+Validate Asset API
+Payment Links
+Create Link API
+Update Link API
+Resend Notification Link API
+Fetch Link API
+Fetch Transaction API
+Expire Link API
+Fetch Suggested Fields API
+Save Template API
+Fetch Template API
+Fetch Template Fields API
+Delete Custom Field API
+Delete Template API
+Bank Offers
+Offer Discovery API
+Apply Offer API
+Fetch All Offers API
+Fetch Bin Details API
+Apply Promo API
+Initiate Transaction API
+Process Transaction API
+Transaction Status API
+EMI Subvention - Zero/No Cost
+Banks API - EMI Subvention
+Tenures API - EMI Subvention
+Validate API - EMI Subvention
+Offer Discovery API
+Apply Offer API
+Initiate Transaction API
+Fetch Payment Option API
+Fetch Bin Details API
+Process Transaction API
+Transaction Status API
+IMEI Validation API
+DC EMI Eligibility API
+Large Payment Collection
+Create VAN API
+Update VAN API
+Query VAN API
+VAN List API
+Order List API
+Transaction Status API
+Refund API
+Downtime Notification
+Fetch current downtime API
+Fetch historical downtime API
+Token Gateway Collection
+ Guest Checkout Token Data API
+Tokenize Card API
+Tokenize Card API (Sync)
+Token Notify Webhook
+Generate Token Data API
+Card to PAR API
+Get Token Info API
+Modify Token Status API
+Delete Card API
+Fetch Bin Details API
+Process Transaction API
+Fetch Payment Option API
+Fetch Saved Cards
+Transaction Status API
+Disputes/Chargeback
+Dispute Status API
+Dispute Action API
+Server SDKs
+Server SDKs Integration
+JAVA SDK Integration
+Node SDK Integration
+PHP SDK Integration
+Python SDK Integration
+Process Payments
+Assist - Auto Capture OTP
+Refunds 
+Refunds
+Instant Refunds
+Enterprise Solutions
+Auto Debit
+Demo
+Overview
+Steps
+FAQs
+International Payments
+Post Facto Split Settlement API
+Large Payment Collection
+Pre-Auth Payments
+Pre-Auth Flows Integration
+Pre-Auth Integration
+Capture Integration
+Release Integration
+Token Gateway
+Token Gateway Solution
+Types of Integration
+Paytm as TG with multiple PAs
+Paytm As TG with only Paytm PA
+Retail Solutions
+Dynamic QR Code
+API Documentation
+Create QR Code API
+Transaction Status API
+Refund API
+Refund Status API
+All-in-One Payment Request
+API Documentation 
+Send Payment Request API
+Resend Payment Request API
+Transaction Status API
+Refund API
+Refund Status API
+Accept Payments
+Paytm Payment Links 
+Demo
+Overview
+Steps
+FAQs
+UPI Solutions
+UPI Solutions Overview
+UPI Intent Integration
+UPI Intent for Android 
+Integration Steps: Android
+Integration with JS Checkout: Android 
+UPI Intent for iOS 
+Integration Steps: iOS
+Integration with JS Checkout: iOS
+UPI FAQs
+Paytm Subscription
+Introduction
+Subscription Checkout solutions
+All-in-One SDK
+QR Code
+Custom Checkout
+JS Checkout
+Best Practices
+Business Scenarios
+Integration Queries 
+FAQs
+Custom Checkout 
+Custom Checkout
+Payment Sources Integration
+Credit/Debit Cards
+Net Banking
+EMI
+UPI
+Integration Queries 
+FAQs
+Callback and Webhook URL
+Introduction
+Payment Status
+Payment ARN Notification
+Subscription Status
+Link Payment Status
+Dispute Status
+Accept Refund
+Success Refund
+Refund ARN Notification
+Subscription Pre-Notify Callback
+Downtime Notification 
+Token Notify Webhook 
+FAQs
+Getting Started 
+Start Building with Paytm
+Standard Checkout
+Introduction
+Deprecated Flow
+Solution Recommendations
+Paytm's Solution Recommendation
+Features for Investments PG
+Introduction
+Other links
+Postman - Setup and Collections
+PG - Test Credentials
+Payout - Test Credentials
+Bank Codes
+Delayed Notification
+Payment Methods
+Downtime Notification
+Checksum
+Checksum Introduction
+Checksum Implementation
+FAQs 
+Mini Apps Platform
+Mini Apps 
+Integration Steps
+Integration Guidelines
+Login Flow
+paytmFetchAuthCode JS API
+getAccessToken API
+getUserInfo API
+Payment Flow
+paytmPayment JS API
+Notification Flow
+sendPartnerNotification API
+Deeplink
+Additional API Integration
+paytmPushWindow JS API
+popWindow JS API
+openInBrowser
+paytmCheckPermission JS API
+paytmRequestPermission JS API
+paytmCaptureImageFromCamera
+paytmOpenGallery JS API
+paytmSelectUserAddress JS API
+createAppShortcut JS API
+Server-SDK
+Java
+Node
+Additional Guidelines
+Guidelines for Aggregators
+Refund Guidelines
+Growing your Audience with Mini Apps
+FAQs on Integration
+FAQs on Integration
+Disputes
+Disputes Introduction
+Demo
+Overview
+Sharing of proofs
+Prerequisites
+Steps
+FAQs
+Payment Source Analytics
+Payment Source Analytics Overview
+Payment Analytics
+Introduction
+JS Checkout
+JS Checkout Introduction
+Getting Started with Integration
+Integration Overview
+Prerequisites
+Configuration & Customization
+Integration Process
+Initiate Payment
+Invoke Payment Page
+Verify Payment Status
+Test Integration & Go Live
+Appendix
+Recommended Integrations with JS Checkout
+Support
+FAQs
+CVV Less Payments
+CVV-less Payments
+Integration Steps 
+Card Network and Issuer Support
+AI Router 
+Introduction to AI Router
+About Paytm AI Router 
+Payment Aggregators & Options
+Supported Payment Options & Checkouts
+Supported Payment Aggregators
+AI Router Configuration
+Gateway Configuration
+Routing Rule Configuration
+Transaction Journey
+Payment flow
+Paytm Instruments
+Paytm Instruments
+UPI 
+Cards
+Netbanking
+DQR
+EMI
+Refund Flow
+Other Supported Flows
+Tokenization Flow
+Bank Offers Flow
+Subscription Flow
+Merchant Onboarding
+Onboarding on Paytm
+Onboarding on Payment Gateways
+API Integration
+Transactional APIs
+Create Order API 
+Access Token Creation API 
+Pay API 
+Fetch Payment Options API 
+Generate OTP API 
+Verify OTP API 
+Fetch Balance API
+Fetch BIN API 
+Fetch NB Channel API 
+Validate VPA API 
+Create Subscription API
+Modify Order API
+Fetch All Payment Offers API
+Apply Promo API 
+Transaction Status APIs
+Transaction Status API (Query by Order ID)
+Transaction Status API (Query by Transaction ID)
+Fetch Subscription Status API 
+Transaction Status via Webhook
+Refund APIs
+Refund API 
+Refund Status API 
+Analytics & Reporting on Dashboard
+Analytics
+Successful Payments Analysis
+Total Collection Analysis
+Success Rate Analysis
+Reports
+Payments Report
+Refunds Report
+Download Reports
+AI Router Support
+Guest Checkout Solution
+Guest Checkout Solution
+Integration Steps 
+Affordability 
+About Affordability 
+Affordability Options
+Bank Offers 
+Bank Offer Introduction
+Create Bank Offer 
+Offer Creation via Dashboard 
+Offer Creation via Email
+Manage Bank Offer 
+Bank Offer - Checkout Integration
+EMI (Equated Monthly Instalment)
+Standard EMI
+EMI Subvention/No Cost EMI
+Brand EMI
+Brand EMI & Offers
+Brand and Category IDs
+Downpayment on EMI
+Offer Discovery Widget
+Offer Discovery Integration
+Apply Offer - Checkout Integration
+Prerequisites
+Custom Checkout 
+Standard Integration
+Express Integration
+JS Checkout 
+Offers on JS Checkout
+All-in-One SDK 
+Offers on All-in-One SDK
+Payment Links 
+Offers on Payment Links
+Plugins 
+Affordability APIs
+Offer Discovery API
+Fetch Payment Option API
+Fetch BIN API 
+Apply Offer API
+Initiate Transaction API
+Process Transaction API
+Transaction Status API
+IMEI Validation API
+Fetch Link API
+Create Link API
+DC EMI Eligibility API
+Webhook Integration
+Affordability FAQs
+POS
+About Paytm POS
+Wireless Connection
+Overview
+Prerequisites for Wireless
+Transaction Flows
+Sale Transaction
+Void / Cancel Transaction
+Post Facto Split Settlement
+Other Supported Flows
+API Reference
+Sale API
+Status Enquiry API
+Void API
+Post Facto API 
+Refund API
+Refund Status API
+Test Integration & Go Live 
+Bluetooth Connection
+Overview 
+POS SDK Setup
+POS SDK Method Details
+Connect Merchant Billing System to POS
+Best Practices 
+Wired Connection [Win. / Linux POS]
+Wired Connection Overview
+Wired ECR SDK
+Wired SDK configuration 
+Wired Connection [Android POS]
+Android to Android ECR
+Connection via App Invoke
+Connection via App Invoke Overview
+App Invoke & Printer SDK Integration
+App Invoke SDK Parameters
+Proxy Solution for accessing URLs on M2M SIM Cards
+Fetch Device Details
+[NCMC] Integration via App Invoke
+[NCMC] All Supported Features
+Connection via Payment Request
+Payment Request Overview
+API Details 
+Payment Request API
+Payment Request Status API
+Void and Cancel API
+FAQs 
+Settlement 
+Introduction to Settlement
+Settlement Processing in Paytm
+Settlement Strategies
+Supported Settlement Plans
+Split Settlement
+Settlement Reports on Dashboard
+Settlement API Details
+Support 
+Paytm MCP Server
+Paytm MCP Server Introduction
+Paytm MCP Server
+Setup Guide
+Setup Guide
+Tools Available
+ Available Tools Reference
+OAuth 2.0 
+OAuth 2.0 Intergration
+Use Case
+Use Case
+Support Channel
+Support and FAQs
+Paytm Dynamic QR Code Payments
+What is a Dynamic QR Code?
+Paytm Dynamic QR code helps enterprises accept contactless and error-free in-store payments from customers using Paytm app or any UPI app. The Static Paytm QR code, that can be seen across different merchants, is something that identifies the merchant. Unlike Dynamic QR Code, customers are needed to enter the amount while paying through Paytm/UPI app. Paytm Dynamic QR offers a solution where the merchant is in control of the amount paid through QR code.
+A merchant can generate the dynamic QR code from their Billing POS/System for a specific order/bill and must pass the order-specific information such as Order ID, Order Amount, etc. while generating the code. The customer can scan this QR to make a payment and the merchant can check the transaction status with Paytm using the Order ID and accordingly close the order/bill.
+Note: A Customer-Facing Display (CFD) is required for Billing POS integration. In case, you don’t have a CFD, please Get in Touch for the same.
+Benefits of Dynamic QR Code
+ Each QR code generated by a merchant for an order is unique
+ The merchant has the control on the order amount and the user cannot change it while scanning the QR code from any app
+ It can be easily displayed to a customer on a mobile device
+ It facilitates payment through Paytm or any UPI app
+Overview of Dynamic QR Code
+ Customer chooses the goods/service in a store and shows the intent to the cashier for Paytm/UPI payment.
+ Cashier creates an order with the bill amount and a unique Order ID in the POS system.
+ Merchant’s backend server calls Create QR Code API and displays the QR Code to the Customer on the consumer-facing screen.
+ Customer scans QR code via Paytm or any UPI app.
+ Customer enters the UPI pin in the respective UPI app to complete the payment or can use any payment sources i.e. UPI, Wallet, Debit/Credit Cards, or Netbanking account in the Paytm app.
+ Merchant's server receives the transaction confirmation from Paytm via an S2S Callback or calls the Transaction Status API to get the transaction confirmation against the order.
+ Merchant's POS system closes the bill/order and shares the payment response with the customer.
+Demo of Dynamic QR Code
+Flow diagram of Dynamic QR Code
+Use Cases
+1. Paytm e-COD/Contactless Payment
+Delivery Apps/Delivery Receipts/Invoices
+Below are the typical use cases where Paytm Dynamic QR code can be used for payment collection at door-step deliveries:
+ Delivery receipts/invoices for goods
+ Delivery Apps for food/goods delivery by e-commerce websites
+ Utility bills (e.g. electricity bills, gas bills etc.)
+When a customer orders the product/service's home delivery either online or over a call, then the merchant can generate the QR code for the order and print it on the invoice with a text “Scan this QR to pay”. At the time of delivery, the customer scans the QR code using the Paytm or any UPI app and completes the payment. The customer receives the payment confirmation on his UPI app and the delivery agent receives the transaction status on his delivery app and/or through an SMS.
+2. In Store Payments
+Pay at Counter (for retail shops) and Pay at Table (for fine dining restaurants)
+The cashier generates the QR code for an order through the POS system and prints it on the invoice with a text "Scan this QR to pay". Customer scans the QR code using the Paytm or any UPI app and completes the payment. The customer receives the payment successful confirmation on his app and the cashier will get the confirmation on his billing POS. Once the payment confirmation is received on billing POS, the order can be closed by the operator.
+3. Self Ordering Kiosks/Vending Machines
+You can see below the typical use cases where Dynamic QR code can be used on kiosks/vending machines:
+ Self ordering kiosks in quick-service restaurants
+ Vending machines in office spaces, airports, parking, etc.
+When a customer selects a product/service through a self ordering kiosk or vending machine and chooses pay using Paytm/UPI option, a QR code can be generated and displayed with text "Scan this QR to pay" to the customer on the screen of the vending machine/kiosk. The customer completes payment by scanning the QR code through Paytm or any UPI app. The vending machine/kiosk can process the order after getting the payment confirmation.
+4. Websites/Smart TV apps
+When a customer selects a product/service from the merchant's website/smart TV app and proceeds for payment, a QR code can be generated and displayed with text “Scan this QR to pay” to the customer on the shopping website/smart TV app. The customer completes the payment by scanning the QR code through Paytm or any UPI app. The payment confirmation can be sent to the merchant's server which can subsequently be displayed on websites/smart TV app.
+Steps in processing payment
+The section describes the integration steps required to integrate Paytm's Dynamic QR code with billing POS to accept contactless payment from your customer using the Paytm app or any UPI app.
+STEP 1: Get your authentication keys
+Paytm Dynamic QR is only available to the select enterprise customers with high transaction volumes and established businesses.
+Get in touch to request access to Paytm Dynamic QR code payment flow.
+ MID: A unique merchant identifier issued by Paytm for your account.
+ Merchant Key: A unique secret key used to secure encryption of every request. This needs to be kept on server-side and should not be shared with anyone.
+Note: Never share your secret Merchant Key with anyone.
+STEP 2: Create Dynamic QR Code
+To create a dynamic QR code for an order, refer to the Create QR Code API.
+Rendering QR Code Image
+After you send a create QR code request, you need to render a QR code image. Paytm returns the QR Code Data/UPI QR Data in Create QR Code API that needs to be converted into the QR image. This QR image can be displayed on a customer-facing screen or printed on a bill for the user to scan and complete payment. There are open libraries available online which can be used to convert the QR Code ID/UPI QR Data string into the QR image.
+You need to take care of the following points while generating and displaying/printing QR image:
+ qrData param’s value should be used for generating QR
+ The QR image must be displayed on white background
+ The size of the UPI QR image must be at least 1.5"x1.5" for faster scan
+ Leave a white space of 0.5" width around the QR image
+STEP 3: Customer scans Dynamic QR code
+When the QR code is generated for an specific order, the customer scans that QR code and pays using the Paytm/UPI app from their prefered payment method. The customer is notified about the payment status on their Paytm/UPI app after the successful completion of payment.
+Note: Customers cannot change the order amount in their app on scanning the particular order QR code.
+STEP 4: Confirm the Transaction Status
+Once the payment is completed by a customer, the merchant can confirm the transaction status by using S2S Webhook or the Transaction Status API.
+The merchant can get the transaction status using the following ways:
+ Webhook - Paytm sends a server to server (S2S) response in a key value pair on the configured URL. The S2S response is sent only when the transaction has reached a terminal state (success/fail). To configure the URL, please connect with Paytm.
+ Polling - Setup a polling process after regular intervals using the Transaction Status API. To get the best results out of a status query, you should check the status 8 times/minute by following the schedule given here.
+Henceforth, there should be a check status tender on the POS to help the cashier check the transaction status if the payment has been completed post 1 minute of QR generation.
+STEP 5: Manage Refunds
+If you need to cancel or refund a successful transaction, send the Refund API request and ensure success using the Refund Status API.
+REFID - It is necessary to send the REFID parameter as a unique ID in every refund request sent to Paytm. The refund request may fail due to insufficient funds in MPA (Merchant Payable Account) and for Failure refund status, the merchant can retry refunds. However, for Pending refund status, the merchant should not retry refunds.
+Integration Checklist
+Post completion of integration in your staging environment, it is mandatory to test the integration before moving into the live environment with production account details (received from Paytm team). Paytm will provide the test account credentials for testing the flow on our staging environment. You can view the staging transaction details in  the “Test Data” mode on your dashboard. Below points should be taken care of during the integration of the flow:
+ The transaction status should be verified through the Transaction Status API in the payment flow and should be used to code the bill/order.
+ The order ID passed to Paytm should be unique for your MID across all POS IDs.
+ The amount must not contain more than 2 decimal points, comma, or any special characters.
+ POS ID parameter is mandatory for creating QR.
+ Paytm Transaction ID must be recorded against your Order ID for reconciliation.
+ Make sure Create QR, Refund & Transaction/Refund Status are implemented & tested for positive & negative scenarios.
+ API timeouts should be configured as per your business needs & architecture (e.g. if you have multiple hops before the transaction reaches Paytm Servers, API timeouts should be higher).
+ Integration should handle scenarios where the status of a transaction can not be captured due to intermittent issues. E.g. If debit has happened but the bill has been marked with Unknown status, then you can refund the transaction through Paytm Dashboard or Refund API.
+ For any local errors implemented in POS, user-friendly messages should be displayed to the cashier.
+ The error codes and logs should be maintained to help in debugging issues during integration and post making it live.
+For any issues regarding Dynamic QR Code integration, please Get in touch.
+Key attributes for Dynamic QR Code Integration
+ S.No. | 
+ Attributes | 
+ Description | 
+ 1 | 
+ Order_ID | 
+ A unique reference ID for a transaction passed in the transaction request. Order ID should be passed to check the actual status of the transaction.
+ Example: OREDRID98765. | 
+ 2 | 
+ Transaction Amount | 
+ Its an object and should contain the value of transaction i.e. amount and currency type.
+ Example: { "value" : "1303.00", "currency" : "INR" } | 
+ 3 | 
+ POS_ID | 
+ There should be a unique, alphanumeric values for each POS. The format of POS ID should be as: “Store ID_POS ID”.
+ Example: “S12_123” | 
+ 4 | 
+ Paytm Transaction ID | 
+ Its string length should capable of storing 64 digits. | 
+ 5 | 
+ Transport Layer Security (TLS) 1.2 | 
+ Paytm receives all the API requests with TLS 1.2 version. | 
+Demo for Billing POS
+You can see below a sample UI for billing POS.
+Your browser does not support the video tag.
+ STATUS QUERY | 
+ STATUS QUERY INTERVAL
+ (SINCE THE TRANSACTION WAS SENT TO PAYTM) | 
+ 1st | 
+ 15 seconds | 
+ 2nd | 
+ 25 seconds | 
+ 3rd | 
+ 30 seconds | 
+ 4th | 
+ 35 seconds | 
+ 5th | 
+ 40 seconds | 
+ 6th | 
+ 45 seconds | 
+ 7th | 
+ 50 seconds | 
+ 8th | 
+ 55 seconds | 
+FeedbackDid you find this page useful?
+YesNo
+Terms of ServicePrivacy Policy© 2026, Paytm Payments Services Limited
+ 
+

@@ -1,0 +1,49 @@
+Date (UTC): 2026-12-24 23:15:25
+Provider: Eko (STAGING / UAT, not production)
+URL: https://staging.eko.in/ekoapi/v2/customer/createcustomer
+Credentials: shared UAT credentials published by Eko in its own docs (platform-credentials page)
+Command:
+curl -sS -i --max-time 40 -X POST 'https://staging.eko.in/ekoapi/v2/customer/createcustomer' -H 'developer_key: [REDACTED: Eko published UAT developer key; see gateway-sandboxes.md section 12]' -H 'secret-key: Pr3xmagTM9XzY9y8EcXoNBf8Y7qD56QreNgmW+KyxHU=' -H 'secret-key-timestamp: 1798154125253' -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' '-H' 'Content-Type: application/json' '--data-raw' '{"name":"Test User","initiator_id":"9962981729","sender_id":"9999999999","email":"test@example.com","amount":5}' 
+
+---- helper script (eko_call.sh) ----
+#!/bin/bash
+# Eko STAGING (sandbox) call with the credentials Eko itself published at
+# https://developers.eko.in/docs/platform-credentials (archived copy:
+# https://web.archive.org/web/20260809190132/https://developers.eko.in/docs/platform-credentials)
+# Auth recipe (developers.eko.in/docs/authentication): secret-key = base64(HMAC-SHA256(key=base64(Key), msg=timestamp_ms))
+# usage: eko_call.sh <outfile> <METHOD> <URL> [curl data args...]
+out="$1"; method="$2"; url="$3"; shift 3
+DEVKEY='[REDACTED: Eko published UAT developer key; see gateway-sandboxes.md section 12]'
+KEY='d2fe1d99-6298-4af2-8cc5-d97dcf46df30'
+ts=$(($(date +%s%N)/1000000))
+enc=$(printf '%s' "$KEY" | base64 -w0)
+sk=$(printf '%s' "$ts" | openssl dgst -sha256 -hmac "$enc" -binary | base64 -w0)
+{
+echo "Date (UTC): $(date -u '+%Y-%m-%d %H:%M:%S')"
+echo "Provider: Eko (STAGING / UAT, not production)"
+echo "URL: $url"
+echo "Credentials: shared UAT credentials published by Eko in its own docs (platform-credentials page)"
+echo "Command:"
+echo "curl -sS -i --max-time 40 -X $method '$url' -H 'developer_key: $DEVKEY' -H 'secret-key: $sk' -H 'secret-key-timestamp: $ts' -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' $(printf "'%s' " "$@")"
+echo
+echo "---- helper script (eko_call.sh) ----"
+cat "$0"
+echo "---- response (headers + body) ----"
+curl -sS -i --max-time 40 -X "$method" "$url" -H "developer_key: $DEVKEY" -H "secret-key: $sk" -H "secret-key-timestamp: $ts" -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' "$@" 2>&1
+echo
+echo "---- curl exit: $? ----"
+} > "$out"
+---- response (headers + body) ----
+HTTP/1.1 401 Unauthorized
+Server: nginx
+Date: Thu, 24 Dec 2026 23:15:25 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+X-XSS-Protection: 1; mode=block
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+{"status":1,"status_desc":"Fail","response_code":"401","response_code_desc":"Unauthorized","error":{"reason":"Unauthorized"},"statusId":0,"response_status_id":0}
+---- curl exit: 0 ----
+
+NOTE (added by researcher): the "curl exit" line above is not reliable (the helper printed the exit status of a later echo, not of curl). File date in the name is local time (IST, 25 Dec 2026); the Date line above is UTC.

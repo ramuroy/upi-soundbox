@@ -1,0 +1,61 @@
+Date (UTC): 2026-12-24T23:01:57Z   Local: 2026-12-25T04:31:57+0530
+Provider: Zaakpay STAGING mock-acquirer simulator (the endpoints used by https://zaakstaging.zaakpay.com/bankMockupPage.jsp, sandbox OTP 1234 per developer.zaakpay.com/docs/sandbox-environment-for-testing)
+Target: UPI QR order SBX-ZK-QR-1798153241 (txnid ZP663692d35e1dd)
+
+### Step 1
+Command: curl -sS -m 30 -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' -i 'https://zaakstaging.zaakpay.com/api/verify/1234/ZP663692d35e1dd'
+HTTP/1.1 200 OK
+Date: Thu, 24 Dec 2026 23:01:57 GMT
+Content-Type: application/json;charset=UTF-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+x-xss-protection: 1; mode=block
+allow-snippet-annotations: true
+compute-full-forwarded-for: true
+enable-real-ip: true
+use-forwarded-headers: true
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: PUT, GET, POST, OPTIONS
+Access-Control-Allow-Headers: Accept, Authorization, Cache-Control, Content-Type,Origin, User-Agent, X-Mclient, x-msource, token, hashId, otpToken, subClientId, ViewConfigId, Sec-Ch-Ua, Sec-Ch-Ua-Mobile, Referer, Sec-Ch-Ua-Platform, X-Forwarded-For
+Access-Control-Max-Age: 1728000
+cf-cache-status: DYNAMIC
+Strict-Transport-Security: max-age=15552000; includeSubDomains; preload
+x-content-type-options: nosniff
+set-cookie: __cf_bm=[REDACTED-session-cookie-value]; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=zaakpay.com; Expires=Thu, 24 Dec 2026 23:31:57 GMT
+expect-ct: max-age=86400, enforce
+referrer-policy: same-origin
+x-frame-options: SAMEORIGIN
+Server: cloudflare
+CF-RAY: a6f33b191e077c75-HYD
+
+true
+
+### Step 2
+Command: curl -sS -m 30 -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' -i -X POST 'https://zaakstaging.zaakpay.com/api/mock/payment/response/ZP663692d35e1dd?result=true'
+HTTP/1.1 302 Found
+Date: Thu, 24 Dec 2026 23:01:57 GMT
+Content-Length: 0
+Connection: keep-alive
+Location: /WEB-INF/views/error.jsp
+allow-snippet-annotations: true
+compute-full-forwarded-for: true
+enable-real-ip: true
+use-forwarded-headers: true
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: PUT, GET, POST, OPTIONS
+Access-Control-Allow-Headers: Accept, Authorization, Cache-Control, Content-Type,Origin, User-Agent, X-Mclient, x-msource, token, hashId, otpToken, subClientId, ViewConfigId, Sec-Ch-Ua, Sec-Ch-Ua-Mobile, Referer, Sec-Ch-Ua-Platform, X-Forwarded-For
+Access-Control-Max-Age: 1728000
+cf-cache-status: DYNAMIC
+Strict-Transport-Security: max-age=15552000; includeSubDomains; preload
+x-content-type-options: nosniff
+set-cookie: __cf_bm=[REDACTED-session-cookie-value]; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=zaakpay.com; Expires=Thu, 24 Dec 2026 23:31:57 GMT
+expect-ct: max-age=86400, enforce
+referrer-policy: same-origin
+x-frame-options: SAMEORIGIN
+x-xss-protection: 1; mode=block
+Server: cloudflare
+CF-RAY: a6f33b197fedc508-HYD
+
+

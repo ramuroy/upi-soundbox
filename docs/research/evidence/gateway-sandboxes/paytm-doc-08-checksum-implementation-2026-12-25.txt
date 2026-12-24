@@ -1,0 +1,1215 @@
+# Paytm (PPSL) docs: Checksum implementation
+# date (UTC): 2026-12-24T23:13:36.056800+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://www.paytmpayments.com/docs/checksum-implementation'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 370339 ; raw body sha256: d6032945ed5b6207c61ef8ff4123eafb7924fbd6b4dcbdac982798a3d5bb8aa9
+# NOTE: the raw body is a large HTML page; the body below is the text extracted from it (tags, scripts and styles removed) by bin/h2t.py-style regex stripping. The sha256 above is of the raw HTML.
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+content-type: text/html; charset=utf-8
+content-length: 370339
+etag: "5a6a3-JWOnAsXxF+ktu60H8ruq7lVuJ2Y"
+x-envoy-upstream-service-time: 372
+strict-transport-security: max-age=31536000; includeSubDomains
+x-frame-options: DENY
+expires: Thu, 24 Dec 2026 23:13:36 GMT
+cache-control: max-age=0, no-cache, no-store
+pragma: no-cache
+date: Thu, 24 Dec 2026 23:13:36 GMT
+akamai-grn: 0.5f7c4117.1798154016.b442849
+
+# ---- response body ----
+ Checksum Implementation DeveloperDocumentation
+Search any keyword
+PRODUCTSAccept PaymentsPayment GatewayQR CodePayment LinksPayment InvoiceNewSubscriptionsNewInternational MerchantsNewAI RouterNew
+CORPORATE SOLUTIONSFood WalletPaytm CashPaytm Gold
+RETAIL SOLUTIONSSmart RetailPOS Hardware
+PRICING
+FAQ
+Login
+Create Account
+PRODUCTSAccept PaymentsPayment GatewayQR CodePayment LinksPayment InvoiceNewSubscriptionsNewInternational MerchantsNewAI RouterNew
+CORPORATE SOLUTIONSFood WalletPaytm CashPaytm Gold
+RETAIL SOLUTIONSSmart RetailPOS Hardware
+PRICING
+SUPPORT
+Login
+Create Account
+Home
+Mobile Integration (Android/iOS)
+All-in-One SDK 
+Demo
+Overview
+Integration Steps
+Merchant Integration
+SDK based integration
+Non-SDK based Integration
+Hybrid Apps integration
+Ionic Platform
+Cordova Platform
+React Native Platform
+Xamarin Platform
+Flutter Platform
+Unity Platform
+Integration Queries 
+Custom UI SDK
+Demo
+Overview
+Supported platforms
+Merchant Integration 
+Native Apps Integration
+Integration Steps
+Account Linking
+Transaction processing
+Optional Methods
+Hybrid Apps integration 
+React Native platform
+Ionic Cordova platform
+Integration Queries 
+Ecommerce Plugins
+Ecommerce Plugins and Hosted Platforms
+Plugins
+Payment Gateway Integration in Magento
+Payment Gateway Integration in OpenCart
+Payment Gateway Integration in PrestaShop
+Payment Gateway Integration in Wordpress
+Payment Gateway Integration in Woocommerce
+Payment Gateway Integration in Nopcommerce
+Payment Gateway Integration in Zencart
+Payment Gateway Installation in Moodle
+Payment Gateway Installation Plugin for Joomla
+Hosted Platforms
+Shopify Integration
+Wix Integration
+Shopaccino Integration
+Zoho Integration
+Shopmatic Integration
+Zepo Integration
+Linker.store Integration
+StoreHippo Integration
+Limetray Integration
+Hidden Brains Integration
+Urbanpiper Integration
+Kare4u Healthcare Integration
+Integration Queries 
+FAQs
+API References
+Payments
+Initiate Transaction API
+Update Transaction API
+Fetch Payment Option API
+Fetch PCF Details API
+Fetch Bin Details API
+Fetch Balance Info API
+Fetch NB Payment Channel API
+Fetch EMI Detail API
+Validate VPA API
+Process Transaction API
+Transaction Status API
+Order List API
+Show Payment Page
+Direct Bank Request API
+Access Token API
+OAuth Token API
+Native Fetch User PayMode Status API
+Fetch Bulk Bin List API
+UPI Autopay
+Initiate Subscription API
+Fetch Payment Option API
+Validate VPA API
+Process Transaction API
+Pre-Notify API
+Pre-Notify Check Status API
+Renew Subscription API
+Cancel Subscription API
+Pause/Resume Subscription API
+Fetch Subscription Status API
+Transaction Status API
+List Subscriptions API
+Subscription
+Initiate Subscription API
+Fetch Payment Option API
+Fetch Bin Details API
+Send OTP Checkout API
+Validate OTP Checkout API
+Fetch Balance Info API
+Validate VPA API
+Pre-Notify API
+Pre-Notify Check Status API
+Renew Subscription API
+Cancel Subscription API
+Pause/Resume Subscription API
+Fetch Subscription Status API
+Process Transaction API
+Transaction Status API
+List Subscriptions API
+Subscription Consult API
+Settlement
+Settlement API
+Split Settlement API
+Settlement Summary API
+Settlement Detail API
+Settlement Order Detail API
+Settlement Transaction Detail API
+Refunds
+Refund API
+Refund Status API
+Refund List API
+Refund API (Sync)
+Validate Asset API
+Payment Links
+Create Link API
+Update Link API
+Resend Notification Link API
+Fetch Link API
+Fetch Transaction API
+Expire Link API
+Fetch Suggested Fields API
+Save Template API
+Fetch Template API
+Fetch Template Fields API
+Delete Custom Field API
+Delete Template API
+Bank Offers
+Offer Discovery API
+Apply Offer API
+Fetch All Offers API
+Fetch Bin Details API
+Apply Promo API
+Initiate Transaction API
+Process Transaction API
+Transaction Status API
+EMI Subvention - Zero/No Cost
+Banks API - EMI Subvention
+Tenures API - EMI Subvention
+Validate API - EMI Subvention
+Offer Discovery API
+Apply Offer API
+Initiate Transaction API
+Fetch Payment Option API
+Fetch Bin Details API
+Process Transaction API
+Transaction Status API
+IMEI Validation API
+DC EMI Eligibility API
+Large Payment Collection
+Create VAN API
+Update VAN API
+Query VAN API
+VAN List API
+Order List API
+Transaction Status API
+Refund API
+Downtime Notification
+Fetch current downtime API
+Fetch historical downtime API
+Token Gateway Collection
+ Guest Checkout Token Data API
+Tokenize Card API
+Tokenize Card API (Sync)
+Token Notify Webhook
+Generate Token Data API
+Card to PAR API
+Get Token Info API
+Modify Token Status API
+Delete Card API
+Fetch Bin Details API
+Process Transaction API
+Fetch Payment Option API
+Fetch Saved Cards
+Transaction Status API
+Disputes/Chargeback
+Dispute Status API
+Dispute Action API
+Server SDKs
+Server SDKs Integration
+JAVA SDK Integration
+Node SDK Integration
+PHP SDK Integration
+Python SDK Integration
+Process Payments
+Assist - Auto Capture OTP
+Refunds 
+Refunds
+Instant Refunds
+Enterprise Solutions
+Auto Debit
+Demo
+Overview
+Steps
+FAQs
+International Payments
+Post Facto Split Settlement API
+Large Payment Collection
+Pre-Auth Payments
+Pre-Auth Flows Integration
+Pre-Auth Integration
+Capture Integration
+Release Integration
+Token Gateway
+Token Gateway Solution
+Types of Integration
+Paytm as TG with multiple PAs
+Paytm As TG with only Paytm PA
+Retail Solutions
+Dynamic QR Code
+API Documentation
+Create QR Code API
+Transaction Status API
+Refund API
+Refund Status API
+All-in-One Payment Request
+API Documentation 
+Send Payment Request API
+Resend Payment Request API
+Transaction Status API
+Refund API
+Refund Status API
+Accept Payments
+Paytm Payment Links 
+Demo
+Overview
+Steps
+FAQs
+UPI Solutions
+UPI Solutions Overview
+UPI Intent Integration
+UPI Intent for Android 
+Integration Steps: Android
+Integration with JS Checkout: Android 
+UPI Intent for iOS 
+Integration Steps: iOS
+Integration with JS Checkout: iOS
+UPI FAQs
+Paytm Subscription
+Introduction
+Subscription Checkout solutions
+All-in-One SDK
+QR Code
+Custom Checkout
+JS Checkout
+Best Practices
+Business Scenarios
+Integration Queries 
+FAQs
+Custom Checkout 
+Custom Checkout
+Payment Sources Integration
+Credit/Debit Cards
+Net Banking
+EMI
+UPI
+Integration Queries 
+FAQs
+Callback and Webhook URL
+Introduction
+Payment Status
+Payment ARN Notification
+Subscription Status
+Link Payment Status
+Dispute Status
+Accept Refund
+Success Refund
+Refund ARN Notification
+Subscription Pre-Notify Callback
+Downtime Notification 
+Token Notify Webhook 
+FAQs
+Getting Started 
+Start Building with Paytm
+Standard Checkout
+Introduction
+Deprecated Flow
+Solution Recommendations
+Paytm's Solution Recommendation
+Features for Investments PG
+Introduction
+Other links
+Postman - Setup and Collections
+PG - Test Credentials
+Payout - Test Credentials
+Bank Codes
+Delayed Notification
+Payment Methods
+Downtime Notification
+Checksum
+Checksum Introduction
+Checksum Implementation
+FAQs 
+Mini Apps Platform
+Mini Apps 
+Integration Steps
+Integration Guidelines
+Login Flow
+paytmFetchAuthCode JS API
+getAccessToken API
+getUserInfo API
+Payment Flow
+paytmPayment JS API
+Notification Flow
+sendPartnerNotification API
+Deeplink
+Additional API Integration
+paytmPushWindow JS API
+popWindow JS API
+openInBrowser
+paytmCheckPermission JS API
+paytmRequestPermission JS API
+paytmCaptureImageFromCamera
+paytmOpenGallery JS API
+paytmSelectUserAddress JS API
+createAppShortcut JS API
+Server-SDK
+Java
+Node
+Additional Guidelines
+Guidelines for Aggregators
+Refund Guidelines
+Growing your Audience with Mini Apps
+FAQs on Integration
+FAQs on Integration
+Disputes
+Disputes Introduction
+Demo
+Overview
+Sharing of proofs
+Prerequisites
+Steps
+FAQs
+Payment Source Analytics
+Payment Source Analytics Overview
+Payment Analytics
+Introduction
+JS Checkout
+JS Checkout Introduction
+Getting Started with Integration
+Integration Overview
+Prerequisites
+Configuration & Customization
+Integration Process
+Initiate Payment
+Invoke Payment Page
+Verify Payment Status
+Test Integration & Go Live
+Appendix
+Recommended Integrations with JS Checkout
+Support
+FAQs
+CVV Less Payments
+CVV-less Payments
+Integration Steps 
+Card Network and Issuer Support
+AI Router 
+Introduction to AI Router
+About Paytm AI Router 
+Payment Aggregators & Options
+Supported Payment Options & Checkouts
+Supported Payment Aggregators
+AI Router Configuration
+Gateway Configuration
+Routing Rule Configuration
+Transaction Journey
+Payment flow
+Paytm Instruments
+Paytm Instruments
+UPI 
+Cards
+Netbanking
+DQR
+EMI
+Refund Flow
+Other Supported Flows
+Tokenization Flow
+Bank Offers Flow
+Subscription Flow
+Merchant Onboarding
+Onboarding on Paytm
+Onboarding on Payment Gateways
+API Integration
+Transactional APIs
+Create Order API 
+Access Token Creation API 
+Pay API 
+Fetch Payment Options API 
+Generate OTP API 
+Verify OTP API 
+Fetch Balance API
+Fetch BIN API 
+Fetch NB Channel API 
+Validate VPA API 
+Create Subscription API
+Modify Order API
+Fetch All Payment Offers API
+Apply Promo API 
+Transaction Status APIs
+Transaction Status API (Query by Order ID)
+Transaction Status API (Query by Transaction ID)
+Fetch Subscription Status API 
+Transaction Status via Webhook
+Refund APIs
+Refund API 
+Refund Status API 
+Analytics & Reporting on Dashboard
+Analytics
+Successful Payments Analysis
+Total Collection Analysis
+Success Rate Analysis
+Reports
+Payments Report
+Refunds Report
+Download Reports
+AI Router Support
+Guest Checkout Solution
+Guest Checkout Solution
+Integration Steps 
+Affordability 
+About Affordability 
+Affordability Options
+Bank Offers 
+Bank Offer Introduction
+Create Bank Offer 
+Offer Creation via Dashboard 
+Offer Creation via Email
+Manage Bank Offer 
+Bank Offer - Checkout Integration
+EMI (Equated Monthly Instalment)
+Standard EMI
+EMI Subvention/No Cost EMI
+Brand EMI
+Brand EMI & Offers
+Brand and Category IDs
+Downpayment on EMI
+Offer Discovery Widget
+Offer Discovery Integration
+Apply Offer - Checkout Integration
+Prerequisites
+Custom Checkout 
+Standard Integration
+Express Integration
+JS Checkout 
+Offers on JS Checkout
+All-in-One SDK 
+Offers on All-in-One SDK
+Payment Links 
+Offers on Payment Links
+Plugins 
+Affordability APIs
+Offer Discovery API
+Fetch Payment Option API
+Fetch BIN API 
+Apply Offer API
+Initiate Transaction API
+Process Transaction API
+Transaction Status API
+IMEI Validation API
+Fetch Link API
+Create Link API
+DC EMI Eligibility API
+Webhook Integration
+Affordability FAQs
+POS
+About Paytm POS
+Wireless Connection
+Overview
+Prerequisites for Wireless
+Transaction Flows
+Sale Transaction
+Void / Cancel Transaction
+Post Facto Split Settlement
+Other Supported Flows
+API Reference
+Sale API
+Status Enquiry API
+Void API
+Post Facto API 
+Refund API
+Refund Status API
+Test Integration & Go Live 
+Bluetooth Connection
+Overview 
+POS SDK Setup
+POS SDK Method Details
+Connect Merchant Billing System to POS
+Best Practices 
+Wired Connection [Win. / Linux POS]
+Wired Connection Overview
+Wired ECR SDK
+Wired SDK configuration 
+Wired Connection [Android POS]
+Android to Android ECR
+Connection via App Invoke
+Connection via App Invoke Overview
+App Invoke & Printer SDK Integration
+App Invoke SDK Parameters
+Proxy Solution for accessing URLs on M2M SIM Cards
+Fetch Device Details
+[NCMC] Integration via App Invoke
+[NCMC] All Supported Features
+Connection via Payment Request
+Payment Request Overview
+API Details 
+Payment Request API
+Payment Request Status API
+Void and Cancel API
+FAQs 
+Settlement 
+Introduction to Settlement
+Settlement Processing in Paytm
+Settlement Strategies
+Supported Settlement Plans
+Split Settlement
+Settlement Reports on Dashboard
+Settlement API Details
+Support 
+Paytm MCP Server
+Paytm MCP Server Introduction
+Paytm MCP Server
+Setup Guide
+Setup Guide
+Tools Available
+ Available Tools Reference
+OAuth 2.0 
+OAuth 2.0 Intergration
+Use Case
+Use Case
+Support Channel
+Support and FAQs
+Checksum Implementation
+Installing Checksum Utility
+First, you need to install the checksum utility in your application. There are two ways to install the checksum utility and you can follow either of them.
+Option 1: Installing Checksum Utility via GitHub
+Paytm supports the Checksum generation and validation utility for all the major languages. 
+To add the Checksum utility to your application, follow the steps mentioned below:
+Step 1: Click the icon below to get the GitHub link for each language.
+Java
+Node
+PHP
+Python
+ASP.NET
+Ruby on Rails
+Perl
+Go
+Step 2: Download the Paytm checksum utility through GitHub for your application platform and include it in your server-side module.
+Option 2: Installing Checksum Utility via a Package Manager
+Paytm also facilitates you to install the Checksum utility via a package installer. To do so, follow the below steps:
+Languages
+JAVA
+Node
+PHP
+Python
+ Installing Paytm Checksum utility with Maven
+Prerequisites: Make sure that you have Java SDK installed in your system. The JDK version should be 1.7 or later.
+To install the Paytm Checksum utility with Maven, follow these steps:
+ Add the below maven dependency to your Project Object Model.
+<dependency>
+ <groupId>com.paytm.pg</groupId>
+ <artifactId>paytm-checksum</artifactId>
+ <version>1.2.1</version>
+</dependency>
+ Build and install locally by executing the below command:
+mvn install
+ Installing Paytm Checksum utility with npm
+npm is a package manager for the JavaScript programming language maintained by npm. It is the default package manager for the JavaScript runtime environment Node.js. To install the Paytm Checksum utility with npm, follow these steps:
+Prerequisite: Make sure that you have node packages installed in your system. The Node Paytm Checksum utility is available on npmjs.com.
+To install the Paytm Checksum utility with Composer, follow these steps:
+ Choose one of the two options to install the Checksum utility for Node:
+ Option 1: Run the below command.
+npm install paytmchecksum
+ Option 2: Alternatively, you can also add the below lines to the package.json of your project.
+"dependencies": {
+ ...
+ "paytmchecksum": "^1.5.0"
+ ...
+}
+ Run the below command on the command line to install dependencies to your project.
+npm install
+ Add the following lines in your project to start using the Checksum functions.
+const Paytm = require('paytmchecksum');
+ Installing Paytm Checksum utility with Composer
+Composer is an application-level dependency manager for the PHP programming language that provides a standard format for managing dependencies of PHP software and required libraries.
+ Note: Paytm Checksum Utility is available on packagist.org
+To install the Paytm Checksum utility with Composer, follow these steps:
+ Choose one of the two options to install the Checksum utility for PHP:
+ Option 1: Run the below command: 
+Composer require paytm/paytmchecksum
+ Option 2: Alternatively, you can also add the below lines to the composer.json of your project.
+"require": {
+ ...
+ "paytm/paytmchecksum": "*"
+ ...
+}
+ Add the following code to the composer.json of your project. 
+"autoload": {
+ "psr-4": {
+ "paytm\\paytmchecksum\\": "paytmchecksum/"
+ }
+} 
+ This enables autoloading. 
+ Run the below command on the command line to install the dependencies to your project.
+Composer install
+ Run the below command on the command line to autoload files in your project.
+Composer dumpautoload -o
+ Add the below code lines to your project. 
+require_once('vendor/autoload.php');
+use paytm\checksum\PaytmChecksumLibrary;
+ This enables you to start using the Checksum functions.
+  Installing Paytm Checksum utility with pip
+pip is the package installer for Python. You can use pip to install packages from the Python Package Index and other indexes.
+To install the Paytm Checksum utility package using the pip, use the command below:
+pip install paytmchecksum
+Creating Checksum Hash
+Each API call needs a new checksum created for that API having all the attributes used for that particular API call. Paytm will validate this checksum against the requested API body. After the successful validation, the checksum hash token is generated.
+Sample of Generated Token
+The sample of a generated token looks like the combination of alphabet and characters, such as: 267c18bf5bb34fc38d222e108d3ec3551665730257646
+After installing the Paytm Checksum utility using the steps mentioned above, you need to create the checksum for relevant APIs before sending the request. You can do that either through JSON Request or For Post Request. You need to create the checksum hash while sending the request for the API where the authentication mechanism is the checksum e.g. Initiate Transaction API.
+ Caution: To create the checksum, you must use the parameters mentioned in the API. If there’s an optional parameter present in the API request, it must be included in the checksum creation logic.
+JSON Request
+In the JSON Post Request, you need to create the checksum hash using the Merchant Key of your account and the complete body request. In this, you need to pass the request body as a String. 
+Sample Checksumhash codes for common languages are mentioned below:
+JAVA
+Node
+PHP
+Python
+.NET
+Ruby
+Perl
+Go
+/* import checksum generation utility */
+import com.paytm.pg.merchant.*;
+/* initialize JSON String */
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For example: \mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\*/
+/**
+ * Generate checksum by parameters we have in the body
+ * Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys
+ */
+paytmChecksum = PaytmChecksum.generateSignature(body, "YOUR_MERCHANT_KEY");
+System.out.println("generateSignature Returns: " + paytmChecksum);
+/* import checksum generation utility */
+const PaytmChecksum = require("./PaytmChecksum");
+/* string we need to verify against checksum */
+var body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+/* checksum that we need to verify */
+var paytmChecksum = "CHECKSUM_VALUE";
+var isVerifySignature = PaytmChecksum.verifySignature(body, config.PAYTM_MERCHANT_KEY, paytmChecksum);
+if (isVerifySignature) {
+ console.log("Checksum Matched");
+} else {
+ console.log("Checksum Mismatched");
+}
+/* import checksum generation utility */
+require_once("PaytmChecksum.php");
+/* string we need to verify against checksum */ 
+$body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+/* checksum that we need to verify */
+$paytmChecksum = "CHECKSUM_VALUE";
+/**
+* Verify checksum
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+$isVerifySignature = PaytmChecksum::verifySignature($body, 'YOUR_MERCHANT_KEY', $paytmChecksum);
+if($isVerifySignature) {
+ echo "Checksum Matched";
+} else {
+ echo "Checksum Mismatched";
+}
+# import checksum generation utility
+import PaytmChecksum 
+# string we need to verify against checksum
+body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+# For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}
+#checksum that we need to verify
+paytmChecksum = "CHECKSUM_VALUE"
+# Verify checksum
+# Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+isVerifySignature = PaytmChecksum.verifySignature(body, "YOUR_MERCHANT_KEY", paytmChecksum)
+if isVerifySignature:
+ print("Checksum Matched")
+else:
+ print("Checksum Mismatched")
+/* string we need to verify against checksum */
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+/* checksum that we need to verify */
+string paytmChecksum = "CHECKSUM_VALUE";
+/**
+* Verify checksum
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+bool isVerifySignature = Paytm.Checksum.verifySignature(paytmParams, "YOUR_MERCHANT_KEY", paytmChecksum);
+if (isVerifySignature) {
+ Response.Write("Checksum Matched");
+} else {
+ Response.Write("Checksum Mismatched");
+}
+# import checksum generation utility
+require './PaytmChecksum.rb'
+# string we need to verify against checksum
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+# For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}
+# checksum that we need to verify
+paytmChecksum = "CHECKSUM_VALUE"
+# Verify checksum
+# Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys
+isVerifySignature = PaytmChecksum.new.verifySignature(request.request_parameters, "YOUR_MERCHANT_KEY", paytmChecksum)
+if isVerifySignature
+ puts "Checksum Matched"
+else
+ puts "Checksum Mismatched"
+#!/usr/bin/perl 
+# import checksum generation utility
+use PaytmChecksum;
+# string we need to verify against checksum
+$body = "{"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}";
+# YOUR_COMPLETE_REQUEST_BODY_HERE
+# checksum that we need to verify
+$paytmChecksum = "CHECKSUM_VALUE";
+# Verify checksum
+# Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+my $isVerifySignature = PaytmChecksum::verifySignature($paytmParams, "YOUR_MERCHANT_KEY", $paytmchecksum);
+if($isVerifySignature){
+ printf("Checksum Matched");
+}else{
+ printf("Checksum Mismatched");
+}
+/* import checksum generation utility */
+import ("./paytm")
+/* string we need to verify against checksum */
+body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+/* checksum that we need to verify */
+paytmChecksum := "CHECKSUM_VALUE";
+/**
+* Verify checksum
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+isVerifySignature := PaytmChecksum.VerifySignature(paytmParams, "YOUR_MERCHANT_KEY", paytmChecksum)
+if isVerifySignature {
+ fmt.Println("Checksum Matched")
+} else {
+ fmt.Println("Checksum Mismatched")
+}
+Form Post Request
+You can also use the Form Post Request for creating checksum hash. If you are using the Form Post Request, then you need to create the checksum hash using the Merchant Key of your account and all the API Request parameters. 
+Sample checksum hash codes for common languages are mentioned below:
+JAVA
+Node
+PHP
+Python
+.NET
+Ruby
+Perl
+Go
+/* import checksum generation utility */
+import com.paytm.pg.merchant.*;
+/* initialize an hash */
+TreeMap<String, String> paytmParams = new TreeMap<String, String>();
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+paytmParams.put("MID", "YOUR_MID_HERE");
+paytmParams.put("ORDERID", "YOUR_ORDERID_HERE");
+/**
+ * Generate checksum by parameters we have
+ * Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys
+ */
+String paytmChecksum = PaytmChecksum.generateSignature(paytmParams, "YOUR_MERCHANT_KEY");
+System.out.println("generateSignature Returns: " + paytmChecksum);
+/* import checksum generation utility */
+const PaytmChecksum = require("./PaytmChecksum");
+var paytmParams = {};
+/* initialize an array */
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For example: \mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\*/
+paytmParams["MID"] = "YOUR_MID_HERE";
+paytmParams["ORDERID"] = "YOUR_ORDER_ID_HERE";
+/**
+* Generate checksum by parameters we have
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+var paytmChecksum = PaytmChecksum.generateSignature(paytmParams, "YOUR_MERCHANT_KEY");
+paytmChecksum.then(function(checksum){
+ console.log("generateSignature Returns: " + checksum);
+}).catch(function(error){
+ console.log(error);
+});
+/* import checksum generation utility */
+require_once("./PaytmChecksum.php");
+/* initialize an array */
+$paytmParams = array();
+/* add parameters in Array */
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For example: \mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\*/
+$paytmParams["MID"] = "YOUR_MID_HERE";
+$paytmParams["ORDERID"] = "YOUR_ORDERID_HERE";
+/**
+* Generate checksum by parameters we have
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+$paytmChecksum = PaytmChecksum::generateSignature($paytmParams, 'YOUR_MERCHANT_KEY');
+echo sprintf("generateSignature Returns: %s\n", $paytmChecksum);
+# import checksum generation utility
+import PaytmChecksum
+# initialize a Hash/Array
+paytmParams = {}
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+# For example: \mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\
+paytmParams["MID"] = "YOUR_MID_HERE"
+paytmParams["ORDERID"] = "YOUR_ORDER_ID_HERE"
+# Generate checksum by parameters we have
+# Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys
+paytmChecksum = PaytmChecksum.generateSignature(paytmParams, "YOUR_MERCHANT_KEY")
+print("generateSignature Returns:" + str(paytmChecksum))
+/* initialize an array */
+Dictionary<string, string> paytmParams = new Dictionary<string, string>();
+/* add parameters in Array */
+paytmParams.Add("MID", "YOUR_MID_HERE");
+paytmParams.Add("ORDER_ID", "YOUR_ORDER_ID_HERE");
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For example: \mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\*/
+/**
+* Generate checksum by parameters we have
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+String paytmChecksum = Paytm.Checksum.generateSignature(paytmParams, "YOUR_MERCHANT_KEY");
+Response.Write("generateSignature Returns: " + paytmChecksum);
+# import checksum generation utility
+require './PaytmChecksum.rb'
+# initialize an array
+paytmParams = Hash.new
+paytmParams["MID"] = "YOUR_MID_HERE"
+paytmParams["ORDERID"] = "YOUR_ORDER_ID_HERE"
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+# For example: \mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\
+# Generate checksum by parameters we have
+# Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys
+paytmChecksum = PaytmChecksum.new.generateSignature(paytmParams, "YOUR_MERCHANT_KEY")
+puts "generateSignature Returns: %s\n" %[paytmChecksum]
+#!/usr/bin/perl 
+# import checksum generation utility
+use PaytmChecksum;
+# initialize an hash
+my $paytmParams = {
+ "MID" => "YOUR_MID_HERE",
+ "ORDER_ID" => "YOUR_ORDER_ID_HERE"
+ };
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+# For example: \mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\
+# Generate checksum by parameters we have
+# Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys
+my $paytmChecksum = PaytmChecksum::generateSignature($paytmParams,'YOUR_MERCHANT_KEY');
+printf("generateSignature Returns: %s\n", $paytmChecksum);
+/* import checksum generation utility */
+import ("./paytm")
+/* initialize an map */ 
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For example: \mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\*/
+paytmParams := make(map[string]string)
+paytmParams = map[string]string{
+ "MID": "YOUR_MID_HERE",
+ "ORDER_ID": "YOUR_ORDER_ID_HERE",
+}
+/**
+* Generate checksum by parameters we have
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+paytmChecksum := PaytmChecksum.GenerateSignature(paytmParams, "YOUR_MERCHANT_KEY")
+fmt.Printf("generateSignature Returns: %s\n", paytmChecksum)
+Validating Checksum Hash
+Paytm Checksum Utility also validates the checksum hash and returns the validation success or fail response. The validation of the checksum is required to be done in the callback and webhook responses. 
+To validate the checksum in the response, use the function as explained below:
+JSON Request
+In the JSON Post Request, you need to create the checksum hash using the Merchant Key of your account and the complete body request. In this, you need to pass the request body as a String. Sample checksum hash validation code snippets for some programming languages are mentioned below:
+JAVA
+Node
+PHP
+Python
+.NET
+Ruby
+Perl
+Go
+/* import checksum generation utility */
+import com.paytm.pg.merchant.*; 
+/* string we need to verify against checksum */
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+/* checksum that we need to verify */
+String paytmChecksum = "CHECKSUM_VALUE";
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For example: \mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\*/
+/**
+* Verify checksum
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+boolean isVerifySignature = PaytmChecksum.verifySignature(body, "YOUR_MERCHANT_KEY", paytmChecksum);
+if (isVerifySignature) {
+ System.out.append("Checksum Matched");
+} else {
+ System.out.append("Checksum Mismatched");
+}
+/* import checksum generation utility */
+const PaytmChecksum = require("./PaytmChecksum");
+/* string we need to verify against checksum */
+var body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+/* checksum that we need to verify */
+var paytmChecksum = "CHECKSUM_VALUE";
+var isVerifySignature = PaytmChecksum.verifySignature(body, config.PAYTM_MERCHANT_KEY, paytmChecksum);
+if (isVerifySignature) {
+ console.log("Checksum Matched");
+} else {
+ console.log("Checksum Mismatched");
+}
+/* import checksum generation utility */
+require_once("PaytmChecksum.php");
+/* string we need to verify against checksum */ 
+$body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+/* checksum that we need to verify */
+$paytmChecksum = "CHECKSUM_VALUE";
+/**
+* Verify checksum
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+$isVerifySignature = PaytmChecksum::verifySignature($body, 'YOUR_MERCHANT_KEY', $paytmChecksum);
+if($isVerifySignature) {
+ echo "Checksum Matched";
+} else {
+ echo "Checksum Mismatched";
+}
+# import checksum generation utility
+import PaytmChecksum 
+# string we need to verify against checksum
+body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+# For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}
+#checksum that we need to verify
+paytmChecksum = "CHECKSUM_VALUE"
+# Verify checksum
+# Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+isVerifySignature = PaytmChecksum.verifySignature(body, "YOUR_MERCHANT_KEY", paytmChecksum)
+if isVerifySignature:
+ print("Checksum Matched")
+else:
+ print("Checksum Mismatched")
+/* string we need to verify against checksum */
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+/* checksum that we need to verify */
+string paytmChecksum = "CHECKSUM_VALUE";
+/**
+* Verify checksum
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+bool isVerifySignature = Paytm.Checksum.verifySignature(paytmParams, "YOUR_MERCHANT_KEY", paytmChecksum);
+if (isVerifySignature) {
+ Response.Write("Checksum Matched");
+} else {
+ Response.Write("Checksum Mismatched");
+}
+# import checksum generation utility
+require './PaytmChecksum.rb'
+# string we need to verify against checksum
+body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+# For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}
+# checksum that we need to verify
+paytmChecksum = "CHECKSUM_VALUE"
+# Verify checksum
+# Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys
+isVerifySignature = PaytmChecksum.new.verifySignature(request.request_parameters, "YOUR_MERCHANT_KEY", paytmChecksum)
+if isVerifySignature
+ puts "Checksum Matched"
+else
+ puts "Checksum Mismatched"
+#!/usr/bin/perl 
+# import checksum generation utility
+use PaytmChecksum;
+# string we need to verify against checksum
+$body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+# For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}
+# checksum that we need to verify
+$paytmChecksum = "CHECKSUM_VALUE";
+# Verify checksum
+# Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+my $isVerifySignature = PaytmChecksum::verifySignature($paytmParams, "YOUR_MERCHANT_KEY", $paytmchecksum);
+if($isVerifySignature){
+ printf("Checksum Matched");
+}else{
+ printf("Checksum Mismatched");
+}
+/* import checksum generation utility */
+import ("./paytm")
+/* string we need to verify against checksum */
+body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+/* checksum that we need to verify */
+paytmChecksum := "CHECKSUM_VALUE";
+/**
+* Verify checksum
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+isVerifySignature := PaytmChecksum.VerifySignature(paytmParams, "YOUR_MERCHANT_KEY", paytmChecksum)
+if isVerifySignature {
+ fmt.Println("Checksum Matched")
+} else {
+ fmt.Println("Checksum Mismatched")
+}
+Form Post Request
+In the Form Post Request, you need to validate checksumhash using the merchant key of your account and all the API request parameters. Sample checksumhash validation codes for common languages are mentioned below:
+ Note: This is used for validation of checksum in the callback response of the transaction.
+JAVA
+Node
+PHP
+Python
+.NET
+Ruby
+Perl
+Go
+/* import checksum generation utility */
+import com.paytm.pg.merchant.*;
+String paytmChecksum = null;
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+/* Create a TreeMap from the parameters received in POST */
+TreeMap<String, String> paytmParams = new TreeMap<String, String>();
+for (Entry<String, String[]> requestParamsEntry : request.getParameterMap().entrySet()) {
+ if ("CHECKSUMHASH".equalsIgnoreCase(requestParamsEntry.getKey())){
+ paytmChecksum = requestParamsEntry.getValue()[0];
+ } else {
+ paytmParams.put(requestParamsEntry.getKey(), requestParamsEntry.getValue()[0]);
+ }
+}
+/**
+* Verify checksum
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+boolean isVerifySignature = PaytmChecksum.verifySignature(paytmParams, "YOUR_MERCHANT_KEY", paytmChecksum);
+if (isVerifySignature) {
+ System.out.append("Checksum Matched");
+} else {
+ System.out.append("Checksum Mismatched");
+}
+/* import checksum generation utility */
+const PaytmChecksum = require("./PaytmChecksum");
+paytmChecksum = request.body.CHECKSUMHASH;
+delete request.body.CHECKSUMHASH;
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+var isVerifySignature = PaytmChecksum.verifySignature(request.body, config.PAYTM_MERCHANT_KEY, paytmChecksum);
+if (isVerifySignature) {
+ console.log("Checksum Matched");
+} else {
+ console.log("Checksum Mismatched");
+}
+/* import checksum generation utility */
+require_once("PaytmChecksum.php");
+$paytmParams = $_POST;
+$paytmChecksum = $_POST['paytmChecksum'];
+unset($paytmParams['paytmChecksum']);
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+/**
+* Verify checksum
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+$isVerifySignature = PaytmChecksum::verifySignature($paytmParams, 'YOUR_MERCHANT_KEY', $paytmChecksum);
+if($isVerifySignature) {
+ echo "Checksum Matched";
+} else {
+ echo "Checksum Mismatched";
+}
+# import checksum generation utility
+import PaytmChecksum
+paytmParams = dict()
+paytmParams = request.form.to_dict()
+paytmChecksum = paytmChecksum
+paytmChecksum = paytmParams['CHECKSUMHASH']
+paytmParams.pop('CHECKSUMHASH', None)
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+# For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}
+# Verify checksum
+# Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+isVerifySignature = PaytmChecksum.verifySignature(paytmParams, "YOUR_MERCHANT_KEY",paytmChecksum)
+if isVerifySignature:
+ print("Checksum Matched")
+else:
+ print("Checksum Mismatched")
+String paytmChecksum = "";
+/* Create a Dictionary from the parameters received in POST */
+Dictionary<String, String> paytmParams = new Dictionary<String, String>();
+foreach (string key in Request.Form.Keys) {
+ if (key.Equals("CHECKSUMHASH")) {
+ paytmChecksum = Request.Form[key];
+ } else {
+ paytmParams.Add(key.Trim(), Request.Form[key].Trim());
+ }
+}
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+/*For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}*/
+/**
+* Verify checksum
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+bool isVerifySignature = Paytm.Checksum.verifySignature(paytmParams, "YOUR_MERCHANT_KEY", paytmChecksum);
+if (isVerifySignature) {
+ Response.Write("Checksum Matched");
+} else {
+ Response.Write("Checksum Mismatched");
+}
+# import checksum generation utility
+require './PaytmChecksum.rb'
+paytmChecksum = request.request_parameters['CHECKSUMHASH']
+request.request_parameters.delete(:CHECKSUMHASH)
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+# For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}
+# Verify checksum
+# Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys
+isVerifySignature = PaytmChecksum.new.verifySignature(request.request_parameters, "YOUR_MERCHANT_KEY", paytmChecksum)
+if isVerifySignature
+ puts "Checksum Matched"
+else
+ puts "Checksum Mismatched"
+#!/usr/bin/perl 
+# import checksum generation utility
+use PaytmChecksum; 
+my $paytmParams = params;
+my $paytmchecksum= $paytmParams->{CHECKSUMHASH};
+delete $paytmParams->{'CHECKSUMHASH'};
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+# For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}
+# Verify checksum
+# Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+my $isVerifySignature = PaytmChecksum::verifySignature($paytmParams, "YOUR_MERCHANT_KEY", $paytmchecksum);
+if($isVerifySignature){
+ printf("Checksum Matched");
+}else{
+ printf("Checksum Mismatched");
+}
+/* import checksum generation utility */
+import ("./paytm")
+/* r := *http.Request */
+r.ParseForm()
+paytmParams := r.Form
+paytmChecksum := paytmParams["CHECKSUMHASH"]
+if _, ok := paytmParams["CHECKSUMHASH"]; ok {
+ delete(paytmParams, "CHECKSUMHASH")
+}
+String body = "{/*YOUR_COMPLETE_REQUEST_BODY_HERE*/}";
+# For Example: {"\mid\":"\YOUR_MID_HERE\","\orderId\":"\YOUR_ORDER_ID_HERE\"}
+/**
+* Verify checksum
+* Find your Merchant Key in your Paytm Dashboard at https://dashboard.paytmpayments.com/next/apikeys 
+*/
+isVerifySignature := PaytmChecksum.VerifySignature(paytmParams, "YOUR_MERCHANT_KEY", paytmChecksum)
+if isVerifySignature {
+ fmt.Println("Checksum Matched")
+} else {
+ fmt.Println("Checksum Mismatched")
+}
+FeedbackDid you find this page useful?
+YesNo
+Terms of ServicePrivacy Policy© 2026, Paytm Payments Services Limited
+ 
+

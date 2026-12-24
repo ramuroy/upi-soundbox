@@ -1,0 +1,130 @@
+# Paytm official GitHub repo paytm/Paytm_Node_Checksum @8a4fb81: PaytmChecksum.js (exact checksum algorithm)
+# date (UTC): 2026-12-24T23:13:37.131610+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://raw.githubusercontent.com/paytm/Paytm_Node_Checksum/8a4fb810ef9c1333932d2d594090155107497371/PaytmChecksum.js'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 2891 ; raw body sha256: d59f38ef72ccc6cded9b00c8835be96ccefee246c4c2e8465e82cf3087eed60e
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+cache-control: max-age=300
+content-security-policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+content-type: text/plain; charset=utf-8
+etag: "de6fc8a6c8b17c8245e2895254101d219343ab6e6f6c354f0b93333640a7db7e"
+strict-transport-security: max-age=31536000
+x-content-type-options: nosniff
+x-frame-options: deny
+x-xss-protection: 1; mode=block
+x-github-request-id: 4234:36ECA0:5D9F9:836CD:6B2DA6BA
+x-github-edge-region: iad
+accept-ranges: bytes
+date: Thu, 24 Dec 2026 23:13:37 GMT
+via: 1.1 varnish
+x-served-by: cache-hyd1500034-HYD
+x-cache: HIT
+x-cache-hits: 0
+x-timer: S1798154017.148716,VS0,VE1
+vary: Authorization,Accept-Encoding
+access-control-allow-origin: *
+cross-origin-resource-policy: cross-origin
+x-fastly-request-id: 91e36ae4b570a01ad2b40ddf8eda2e18170b94ca
+expires: Thu, 24 Dec 2026 23:18:37 GMT
+source-age: 102
+content-length: 2891
+
+# ---- response body ----
+"use strict";
+
+var crypto = require('crypto');
+
+class PaytmChecksum {
+
+	static encrypt(input, key) {
+		var cipher = crypto.createCipheriv('AES-128-CBC', key, PaytmChecksum.iv);
+		var encrypted = cipher.update(input, 'binary', 'base64');
+		encrypted += cipher.final('base64');
+		return encrypted;
+	}
+	static decrypt(encrypted, key) {
+		var decipher = crypto.createDecipheriv('AES-128-CBC', key, PaytmChecksum.iv);
+		var decrypted = decipher.update(encrypted, 'base64', 'binary');
+		try {
+			decrypted += decipher.final('binary');
+		}
+		catch (e) {
+			console.log(e);
+		}
+		return decrypted;
+	}
+	static generateSignature(params, key) {
+		if (typeof params !== "object" && typeof params !== "string") {
+			var error = "string or object expected, " + (typeof params) + " given.";
+			return Promise.reject(error);
+		}
+		if (typeof params !== "string"){
+			params = PaytmChecksum.getStringByParams(params);
+		}
+		return PaytmChecksum.generateSignatureByString(params, key);
+	}
+	
+
+	static verifySignature(params, key, checksum) {
+		if (typeof params !== "object" && typeof params !== "string") {
+		   	var error = "string or object expected, " + (typeof params) + " given.";
+			return Promise.reject(error);
+		}
+		if(params.hasOwnProperty("CHECKSUMHASH")){
+			delete params.CHECKSUMHASH
+		}
+		if (typeof params !== "string"){
+			params = PaytmChecksum.getStringByParams(params);
+		}
+		return PaytmChecksum.verifySignatureByString(params, key, checksum);
+	}
+
+	static async generateSignatureByString(params, key) {
+		var salt = await PaytmChecksum.generateRandomString(4);
+		return PaytmChecksum.calculateChecksum(params, key, salt);
+	}
+
+	static verifySignatureByString(params, key, checksum) {		
+		var paytm_hash = PaytmChecksum.decrypt(checksum, key);
+		var salt = paytm_hash.substr(paytm_hash.length - 4);
+		return (paytm_hash === PaytmChecksum.calculateHash(params, salt));
+	}
+
+	static generateRandomString(length) {
+		return new Promise(function (resolve, reject) {
+			crypto.randomBytes((length * 3.0) / 4.0, function (err, buf) {
+				if (!err) {
+					var salt = buf.toString("base64");
+					resolve(salt);					
+				}
+				else {
+					console.log("error occurred in generateRandomString: " + err);
+					reject(err);
+				}
+			});
+		});
+	}
+
+	static getStringByParams(params) {
+		var data = {};
+		Object.keys(params).sort().forEach(function(key,value) {
+			data[key] = (params[key] !== null && params[key].toLowerCase() !== null) ? params[key] : "";
+		});
+		return Object.values(data).join('|');
+	}
+
+	static calculateHash(params, salt) {		
+		var finalString = params + "|" + salt;
+		return crypto.createHash('sha256').update(finalString).digest('hex') + salt;
+	}
+	static calculateChecksum(params, key, salt) {		
+		var hashString = PaytmChecksum.calculateHash(params, salt);
+		return PaytmChecksum.encrypt(hashString,key);
+	}
+}
+PaytmChecksum.iv = '@@@@&&&&####$$$$';
+module.exports = PaytmChecksum;
+

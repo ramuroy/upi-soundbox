@@ -1,0 +1,25 @@
+# PhonePe offline UAT: status
+# date (UTC): 2026-12-24T22:58:14.219362+00:00
+# URL: https://mercury-uat.phonepe.com/enterprise-sandbox/v3/transaction/M2306160483220675579140/UPSB20261224225800/status
+# credentials: the UAT merchant id and salt key printed in PhonePe's own sample code on
+#   https://developer.phonepe.com/offline-integration/dynamic-qr-solution/dqr-init-api (read 2026-12-25)
+# merchantId=M2306160483220675579140 saltKey=[REDACTED: PhonePe doc-sample salt key; see gateway-sandboxes.md section 12] saltIndex=1
+# X-VERIFY recipe: sha256hex(base64(payload) + path + saltKey) + '###' + saltIndex (POST); sha256hex(path + saltKey) + '###' + saltIndex (GET / no body)
+# command:
+curl -sS -i -A curl-research/1.0 -X GET https://mercury-uat.phonepe.com/enterprise-sandbox/v3/transaction/M2306160483220675579140/UPSB20261224225800/status -H 'Content-Type: application/json' -H 'X-VERIFY: 0dc621331fd66b528888ce9e8b20524fd28befb06deb48be90bffacaedf8e19e###1'
+
+# ---- response (headers + body, verbatim) ----
+HTTP/2 500 
+date: Thu, 24 Dec 2026 22:58:14 GMT
+content-type: application/json
+content-length: 217
+server: cloudflare
+x-frame-options: DENY
+x-content-type-options: nosniff
+x-xss-protection: 1; mode=block
+strict-transport-security: max-age=0; includeSubDomains; preload
+cf-cache-status: DYNAMIC
+cf-ray: a6f335a6ca437c75-HYD
+
+{"success":false,"code":"INTERNAL_SERVER_ERROR","message":"There is an error trying to process your transaction at the moment. Please try again in a while., errorId = 495bbf2c-71d9-44d9-9c4f-0ca82b3e896e","data":null}
+# curl exit code: 0

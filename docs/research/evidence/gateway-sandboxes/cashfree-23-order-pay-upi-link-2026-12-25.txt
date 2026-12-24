@@ -1,0 +1,37 @@
+# Cashfree sandbox: Order Pay, UPI channel link (intent), for the order created in cashfree-01
+# date (UTC): 2026-12-24T23:04:42.215021+00:00
+# authenticated by payment_session_id only
+# command:
+curl -sS -i --max-time 60 -A curl-research/1.0 -X POST https://sandbox.cashfree.com/pg/orders/sessions -H 'Content-Type: application/json' -H 'x-api-version: 2025-01-01' --data '{"payment_session_id":"session_lmwyt-Eiz12D8Sj3-NW8374VV6Iypp334YzBXVSLuB2dbBartS32rTGVRDe2HB1gh5d_Vcjcr0sDTJm8LgEP3bboLJVh4pjyJWtYNRGq-aKI12FT0jvr8U79h34payment","payment_method":{"upi":{"channel":"link"}}}'
+
+# ---- response (headers + body, verbatim) ----
+HTTP/2 200 
+content-type: application/json
+content-length: 1977
+date: Thu, 24 Dec 2026 23:04:42 GMT
+x-ratelimit-remaining: 996
+ratelimit-reset: 17.741999912262
+content-security-policy: default-src 'self' https://o330525.ingest.sentry.io *.cashfree.com *.cashfree.net https://use.typekit.net *.cardinalcommerce.com *.modirum.com; script-src 'self' 'sha256-moDZXugPgv0is/+iXJ6gPprJMMhYYTnmr27C11GiA2Q=' 'sha256-v/2IJ060WniS8v+tlk4QomfIrpanLFe2sGUtFabcphA=' 'sha256-3xjAJj++z5Uxm7aMD6Nk4Kg4L52dxcnU6N2uKhWzjgQ=' 'sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=' 'sha256-JFH2VtdwCYoxqwSE5u/bntwX95nxk3Bx53Qi5LbadJY=' 'sha256-2diUMSJnDvRh7e4kBVGmy78TGg6mKonHz6F5gkf/b4Y=' 'sha256-NPlefNsTS+ZGz/OVpBocUV8PR5HbD3nAFF8dRVYqfyQ=' 'sha256-a7j3v6BV6ydq2cvdOmxPWgqNgf9FB3dO6uO7P54W5z0=' 'sha256-fLqd6Ffch3uBx5DLb+szFA856OemuYuOgkZByLMfBMU=' 'sha256-162nxFceSoSHGOQsDadxnu3ixkF7E0xn1xlDL4863jo=' 'sha256-LLAYCsP2TXHEZWy1LT5RbOqIz+KqSp3GykhfAGfnw0Q=' 'sha256-8xLPuylpKSMFT9qIGaEjIJr9lu8mTXcDuVtpHCqGGGE=' *.cashfree.com *.cashfree.net http://localhost:3190 https://code.jquery.com/ https://cdn.jsdelivr.net/ *.sentry-cdn.com; style-src 'unsafe-inline' 'self' https://cdn.jsdelivr.net/ https://fonts.googleapis.com; img-src http: data:; font-src https://fonts.gstatic.com;
+vary: Origin
+x-api-version: 2025-01-01
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-request-id: 373f847d-c952-4aae-93c7-6fa34cb51d4e
+x-robots-tag: none, nosnippet, notranslate
+x-upstream-status: 200
+x-gateway-route: pg_order-pay-session-no-auth
+access-control-allow-origin: *
+access-control-allow-methods: GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS
+access-control-max-age: 3600
+access-control-allow-headers: Content-Type,Authorization,x-api-version,x-request-id,x-document-referrer,Access-Control-Allow-Origin,Priority,Sec-Ch-Ua,Sec-Ch-Ua-Mobile,Sec-Ch-Ua-Platform,Sec-Fetch-Dest,Sec-Fetch-Mode,Sec-Fetch-Site,Strict-Transport-Security,Source-Type,X-Xss-Protection,X-Frame-Options,Content-Security-Policy,device-id,device-id-source
+x-ratelimit-type: ip
+x-ratelimit-retry: 0
+x-ratelimit-limit: 1000
+x-cache: Miss from cloudfront
+via: 1.1 d0b9af8db3caf177bd83f822c24fa0d0.cloudfront.net (CloudFront)
+x-amz-cf-pop: HYD57-P3
+x-amz-cf-id: k6zGarkg_iiiUjPidh-28npWjnoBRNIfvDuIIO7aOLRnafwa2xydiw==
+
+{"action":"custom","cf_payment_id":"1489762600577834496","channel":"link","data":{"url":null,"payload":{"bhim":"https://payments-test.cashfree.com/pgbillpayuiapi/simulator/1489762600577834496?txnId=1489762600577834496\u0026amount=1.00\u0026pa=cashfree@testbank\u0026pn=Cashfree\u0026tr=1489762600577834496\u0026am=1.00\u0026cu=INR\u0026mode=00\u0026purpose=00\u0026mc=5732\u0026tn=Cashfree%20Simulator%20Payment","default":"https://payments-test.cashfree.com/pgbillpayuiapi/simulator/1489762600577834496?txnId=1489762600577834496\u0026amount=1.00\u0026pa=cashfree@testbank\u0026pn=Cashfree\u0026tr=1489762600577834496\u0026am=1.00\u0026cu=INR\u0026mode=00\u0026purpose=00\u0026mc=5732\u0026tn=Cashfree%20Simulator%20Payment","gpay":"https://payments-test.cashfree.com/pgbillpayuiapi/simulator/1489762600577834496?txnId=1489762600577834496\u0026amount=1.00\u0026pa=cashfree@testbank\u0026pn=Cashfree\u0026tr=1489762600577834496\u0026am=1.00\u0026cu=INR\u0026mode=00\u0026purpose=00\u0026mc=5732\u0026tn=Cashfree%20Simulator%20Payment","paytm":"https://payments-test.cashfree.com/pgbillpayuiapi/simulator/1489762600577834496?txnId=1489762600577834496\u0026amount=1.00\u0026pa=cashfree@testbank\u0026pn=Cashfree\u0026tr=1489762600577834496\u0026am=1.00\u0026cu=INR\u0026mode=00\u0026purpose=00\u0026mc=5732\u0026tn=Cashfree%20Simulator%20Payment","phonepe":"https://payments-test.cashfree.com/pgbillpayuiapi/simulator/1489762600577834496?txnId=1489762600577834496\u0026amount=1.00\u0026pa=cashfree@testbank\u0026pn=Cashfree\u0026tr=1489762600577834496\u0026am=1.00\u0026cu=INR\u0026mode=00\u0026purpose=00\u0026mc=5732\u0026tn=Cashfree%20Simulator%20Payment","web":"https://sandbox.cashfree.com/pg/view/upi/19b5j64nhl7g0.session_lmwyt-Eiz12D8Sj3-NW8374VV6Iypp334YzBXVSLuB2dbBartS32rTGVRDe2HB1gh5d_Vcjcr0sDTJm8LgEP3bboLJVh4pjyJWtYNRGq-aKI12FT0jvr8U79h34payment.373f847d-c952-4aae-93c7-6fa34cb51d4e"},"content_type":null,"method":null},"payment_amount":1.00,"payment_method":"upi"}
+
+# curl exit code: 0

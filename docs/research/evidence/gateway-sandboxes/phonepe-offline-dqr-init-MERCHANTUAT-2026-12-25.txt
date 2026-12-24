@@ -1,0 +1,26 @@
+# PhonePe offline UAT: init
+# date (UTC): 2026-12-24T22:57:53.820757+00:00
+# URL: https://mercury-uat.phonepe.com/enterprise-sandbox/v3/qr/init
+# credentials: the UAT merchant id and salt key printed in PhonePe's own sample code on
+#   https://developer.phonepe.com/offline-integration/dynamic-qr-solution/dqr-init-api (read 2026-12-25)
+# merchantId=MERCHANTUAT saltKey=[REDACTED: PhonePe doc-sample salt key; see gateway-sandboxes.md section 12] saltIndex=1
+# X-VERIFY recipe: sha256hex(base64(payload) + path + saltKey) + '###' + saltIndex (POST); sha256hex(path + saltKey) + '###' + saltIndex (GET / no body)
+# decoded request payload: {"merchantId":"MERCHANTUAT","transactionId":"UPSB20261224225753","merchantOrderId":"UPSB20261224225753","amount":100,"storeId":"store1","terminalId":"terminal1","expiresIn":180,"message":"Test sale"}
+# command:
+curl -sS -i -A curl-research/1.0 -X POST https://mercury-uat.phonepe.com/enterprise-sandbox/v3/qr/init -H 'Content-Type: application/json' -H 'X-VERIFY: b4385aa34f5b35ca7e0989af553d6a54db5c10f89cec748254f1d47ca29e67ed###1' --data '{"request": "eyJtZXJjaGFudElkIjoiTUVSQ0hBTlRVQVQiLCJ0cmFuc2FjdGlvbklkIjoiVVBTQjIwMjYxMjI0MjI1NzUzIiwibWVyY2hhbnRPcmRlcklkIjoiVVBTQjIwMjYxMjI0MjI1NzUzIiwiYW1vdW50IjoxMDAsInN0b3JlSWQiOiJzdG9yZTEiLCJ0ZXJtaW5hbElkIjoidGVybWluYWwxIiwiZXhwaXJlc0luIjoxODAsIm1lc3NhZ2UiOiJUZXN0IHNhbGUifQ=="}'
+
+# ---- response (headers + body, verbatim) ----
+HTTP/2 500 
+date: Thu, 24 Dec 2026 22:57:54 GMT
+content-type: application/json
+content-length: 217
+server: cloudflare
+x-frame-options: DENY
+x-content-type-options: nosniff
+x-xss-protection: 1; mode=block
+strict-transport-security: max-age=0; includeSubDomains; preload
+cf-cache-status: DYNAMIC
+cf-ray: a6f335279815df6e-HYD
+
+{"success":false,"code":"INTERNAL_SERVER_ERROR","message":"There is an error trying to process your transaction at the moment. Please try again in a while., errorId = e364dee7-9e86-487f-97e5-1802e70aff7a","data":null}
+# curl exit code: 0

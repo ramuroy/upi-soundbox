@@ -1,0 +1,292 @@
+# Razorpay docs: Validate and test webhooks (signature recipe; only downtime events have a dashboard trigger)
+# date (UTC): 2026-12-24T23:13:07.989905+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://razorpay.com/docs/webhooks/validate-test.md'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 12105 ; raw body sha256: 195fa4c4e316aaa79ae43c9752975d0da2453aaf901c0e668e9698f2767c3082
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+content-type: text/markdown; charset=utf-8
+date: Thu, 24 Dec 2026 23:13:08 GMT
+x-vercel-id: iad1::iad1::xg48p-1798142328675-57deda2f4116
+x-vercel-project-id: prj_qLbcBKz7xH7FMLPokJgiafgACigN
+cf-ray: a6f34b793a21fc8b-BOM
+cf-cache-status: HIT
+cache-control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0
+content-disposition: inline
+x-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+expires: 0
+last-modified: Thu, 24 Dec 2026 20:17:16 GMT
+link: </docs/llms.txt>; rel="llms-txt", </docs/llms-full.txt>; rel="llms-full-txt", </docs/.well-known/api-catalog>; rel="api-catalog", </docs/.well-known/mcp/server-card.json>; rel="mcp-server-card", </docs/.well-known/agent-card.json>; rel="agent-card", </docs/.well-known/agent-skills/index.json>; rel="agent-skills"
+server: cloudflare
+strict-transport-security: max-age=63072000
+pragma: no-cache
+x-mint-proxy-version: 1.0.0-prod
+x-served-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+content-security-policy: default-src 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-llms-txt: /docs/llms.txt
+x-mintlify-client-version: 0.0.4615
+x-robots-tag: noindex
+x-vercel-cache: MISS
+vary: accept-encoding
+via: 1.1 4d77a860b3a459d181999b9e4433ff82.cloudfront.net (CloudFront)
+alt-svc: h3=":443"; ma=86400
+age: 11659
+x-rzp-docs-variant: mintlify
+set-cookie: rzp_docs_bucket=[REDACTED-session-cookie-value]; Max-Age=15552000; Path=/docs; Secure; SameSite=Lax
+x-cache: Miss from cloudfront
+x-amz-cf-pop: HYD57-P7
+x-amz-cf-id: Q4GApDZmMAPnuXbNEIs_oYt8U__bHdKlTjlfBA_fGOOGK4hKTDW_6A==
+
+# ---- response body ----
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://razorpay.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## Documentation Index
+> Fetch the complete documentation index at: https://razorpay.com/docs/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# Validate and Test Webhooks
+
+> Validate and test Payments and Payout Webhooks before you start using them. Read about idempotency and the importance of the order of Webhook Events.
+
+Available in
+🇮🇳 India
+🇲🇾 Malaysia
+🇸🇬 Singapore
+🇺🇸 United States
+
+You need to validate and test the webhook before starting using them. It is also important to understand idempotency and the importance of the order of Webhook Events.
+
+## Test Webhooks
+
+You can test the webhooks to verify payloads or check if your webhook integration is working. Test events get triggered on a transaction done in the **Test** mode. As the payload structure remains the same in the **Live** and **Test** modes, you can rely on your stage testing.
+
+You can test webhooks:
+
+* [Using request interceptor tools](#using-request-interceptor-tools)
+* [On an application running on localhost](#application-running-on-localhost)
+* [On an application running on your staging environment](#application-running-on-your-staging-environment)
+
+### Using Request Interceptor Tools
+
+There are many free webhook testing tools available online. However, please note that certain domains are blacklisted for security reasons and cannot be used for webhook URLs.
+
+To test webhooks:
+
+1. Choose a webhook testing service.
+2. Create your endpoint.
+3. Copy the endpoint created for you.
+4. Proceed to set up webhooks, but with the following changes:
+   1. Ensure you are using **Test** mode on the Dashboard.
+   2. Paste the endpoint you copied in the previous step in the **Website URL** field.
+
+If you subscribed to the event during setup, the webhook testing service displays the corresponding payload.
+
+### Blacklisted Domains
+
+For security reasons, the following domains are blacklisted and cannot be used as webhook URLs:
+
+> [tab] Third-party Testing Services
+>
+> * `burpcollaborator.net`
+> * `oast.pro`
+> * `interact.sh`
+> * `canarytokens.com`
+> * `requestbin.com`
+> * `webhook.site`
+> * `hookbin.com`
+> * `beeceptor.com`
+> * `mockbin.org`
+> * `ngrok.io`
+> * `loca.lt`
+
+> [tab] Internal and Local Domains
+>
+> * `metadata.google.internal`
+> * `metadata.google.internal.`
+> * `localhost`
+> * `localhost.localdomain`
+> * `.onion`
+> * `.local`
+> * `.internal`
+> * `.corp`
+
+### Application Running on Localhost
+
+You cannot use localhost directly to receive webhook events as webhook delivery requires a public URL. Due to security restrictions, many common tunneling services are blacklisted. You can handle this by creating a tunnel to your localhost using `zrok`. Know more about [zrok](https://netfoundry.io/docs/zrok/get-started/).
+
+### Application Running on Your Staging Environment
+
+You can test your webhook integration in the staging environment before taking it live. You should set up webhooks in the **Test** mode. You can configure your staging host endpoint in test mode and receive test events on it.
+
+> [!NOTE]
+>
+> **Handy Tips**
+>
+> Enter the default OTP `754081` when prompted while setting up, editing or deleting a webhook in test mode.
+
+### Test Payment Downtime Webhooks
+
+> [!NOTE]
+>
+> **Available in India only.** Razorpay is rolling out the simulator to all merchants in India. Access is automatic. The **Test Downtime Webhooks** section appears in **Test** mode when the simulator is available on your account.
+
+Use the downtime simulator to trigger test events without making a test transaction.
+
+1. Switch to **Test** mode on the Dashboard.
+2. Go to **Developers** → **Webhooks**.
+3. Click **+Add New Webhook**.
+4. Enter the **Webhook URL**.
+5. Under **Active Events**, select **Payment** and subscribe to all five [payment downtime events](https://razorpay.com/docs/webhooks/payments.md#list-of-payments-downtime-webhook-events). Click **Create Webhook**. In **Live** mode, subscribe to `payment.downtime.scheduled` on the same webhook as `payment.downtime.updated` or `payment.downtime.cancelled` to receive schedule edits or cancellations, respectively.
+6. Go to **Test Downtime Webhooks** and click **Trigger Webhook**. Choose a payment method, instrument and event for one of the scenarios below.
+7. Open the event's ellipsis menu to view delivery details. If the event stays pending with no deliveries, check that you created the webhook and subscribed it to the event before triggering it.
+8. For each delivery, [verify the signature](#validate-webhooks) and check that the payload has the expected instrument, status and downtime ID.
+
+#### Downtime Lifecycle Rules
+
+* Create a downtime as `started` or `scheduled`. For a scheduled downtime, set `begin` in the future and `end` after `begin`.
+* For an active downtime, trigger `started`, optionally trigger `updated` once, then trigger `resolved`.
+* For a scheduled downtime, trigger `updated` to edit its schedule, `started` to activate it or `cancelled` to cancel it. A schedule edit uses the `payment.downtime.updated` event with `status` set to `scheduled`. Once the downtime starts, you can trigger one active `updated` event before resolving it. That event has `status` set to `updated`.
+* Use the same payment method and instrument throughout. `resolved` and `cancelled` end the lifecycle.
+* Severity defaults to `high`. Change it with `updated`.
+
+#### Test Scenarios
+
+* **Active downtime.** Trigger `started`, then `resolved`. Check that checkout applies the recommended action when the downtime starts and clears it when it resolves.
+* **Cancel scheduled downtime.** Trigger `scheduled`, then `cancelled`. Check that your integration uses the same `down_` ID to remove the maintenance window and leaves checkout in its current state.
+* **Activate scheduled downtime.** Trigger `scheduled`, then `started`, then `resolved`. Verify that all three events carry the same `down_` ID. Check that checkout applies the recommended action when the downtime starts and clears it when it resolves.
+
+#### Retry a Test Event
+
+Click **Retry webhook** to resend the same payload. The simulator allows up to 20 retries per event. Each manual retry generates a new `x-razorpay-event-id`, so [deduplication by event ID](#idempotency) processes it as a new event. Automatic retries after a failed delivery keep the original event ID.
+
+## Validate Webhooks
+
+When your webhook `secret` is set, Razorpay uses it to create a hash signature with each payload. This hash signature is passed with each request under the `X-Razorpay-Signature` header that you need to validate at your end. We provide support for validating the signature in all of our [language SDKs](https://razorpay.com/docs/payments/server-integration.md).
+
+If you have changed your webhook secret, remember to use the old secret for webhook signature validation while retrying older requests. Using the new secret will lead to a signature mismatch.
+
+```php PHP theme={null}
+/* PHP SDK: https://github.com/razorpay/razorpay-php */
+use Razorpay\Api\Api;
+$api = new Api("[YOUR_KEY_ID]", "[YOUR_KEY_SECRET]");
+
+$api->utility->verifyWebhookSignature($webhookBody, $webhookSignature, $webhookSecret);
+/* $webhookBody should be raw webhook request body */
+```
+
+```python Python theme={null}
+# Python SDK: https://github.com/razorpay/razorpay-python
+import razorpay
+client = razorpay.Client(auth=("[YOUR_KEY_ID]", "[YOUR_KEY_SECRET]"))
+
+# webhook_body must be the raw webhook request body (a string)
+client.utility.verify_webhook_signature(webhook_body, webhook_signature, webhook_secret)
+```
+
+```ruby Ruby theme={null}
+# Ruby SDK: https://github.com/razorpay/razorpay-ruby
+require "razorpay"
+
+# webhook_body must be the raw webhook request body (a string)
+Razorpay::Utility.verify_webhook_signature(webhook_body, webhook_signature, webhook_secret)
+```
+
+```c .Net theme={null}
+/* Dot Net SDK: https://github.com/razorpay/razorpay-dot-net */
+
+// webhookBody must be the raw webhook request body (a string)
+Utils.verifyWebhookSignature(webhookBody, webhookSignature, webhookSecret);
+```
+
+```java Java theme={null}
+/* Java SDK: https://github.com/razorpay/razorpay-java */
+
+Utils.verifyWebhookSignature("<webhook_payload>", "<webhook_signature>", "<webhook_secret>");
+```
+
+```javascript Node.js theme={null}
+/* Node SDK: https://github.com/razorpay/razorpay-node */
+const { validateWebhookSignature } = require('razorpay/dist/utils/razorpay-utils')
+
+// webhookBody must be the raw webhook request body as a string, not a parsed object.
+// In Express, read it with express.raw({ type: 'application/json' }) and pass req.body.toString().
+validateWebhookSignature(webhookBody, webhookSignature, webhookSecret)
+```
+
+`X-Razorpay-Signature`
+: The hash signature is calculated using HMAC with SHA256 algorithm; with your webhook secret set as the key and the webhook request body as the message.
+
+You can also validate the webhook signature yourself using a [HMAC](https://en.wikipedia.org/wiki/Hash-based_message_authentication_code) as shown below:
+
+```html HMAC Hex Digest theme={null}
+key                = webhook_secret
+message            = webhook_body // raw webhook request body
+received_signature = webhook_signature
+
+expected_signature = hmac('sha256', message, key)
+
+if expected_signature != received_signature
+    throw SecurityError
+end
+```
+
+> [!WARNING]
+>
+> **Do Not Parse or Cast the Webhook Request Body**
+>
+> While generating the signature at your end, ensure that the webhook body passed as an argument is the **raw webhook request body**. **Do not parse or cast the webhook request body**.
+
+## Idempotency
+
+There could be scenarios where your endpoint might receive the same webhook event multiple times. This is an expected behaviour based on the webhook design.
+
+To handle duplicate webhook events:
+
+1. You can identify the duplicate webhooks using the `x-razorpay-event-id` header. The value for this header is unique per event.
+2. Check the value of `x-razorpay-event-id` in the webhook request header.
+3. Verify if an event with the same header is processed at your end.
+
+## Order of Webhooks
+
+Ideally, you should receive a webhook in the order in which the webhook events occur. However, you may not always receive the webhooks in the order.
+
+### Example - Payments
+
+For example, in the case of a payment, you should receive webhooks in the following order:
+
+1. `payment.authorized`
+2. `payment.captured`
+
+**The above order may not be followed at all times.** You should configure your webhook URL to not expect delivery of these events in this order and handle such scenarios.
+
+### Example - RazorpayX
+
+Take payouts in RazorpayX as an example. For payouts, you should receive webhooks in the following order:
+
+1. `payout.pending` (if you have [Approval Workflow](https://razorpay.com/docs/x/manage-teams/approval-workflow.md) enabled on your account)
+2. `payout.queued` (in case your [business account does not have sufficient balance to process the payout](https://razorpay.com/docs/x/payouts/queued.md))
+3. `payout.initiated`
+4. `payout.processed` or `payout.reversed`
+
+The above order **may not be followed at all times**. Please keep this in mind and configure your webhook URL to handle such scenarios.
+
+The `processed` and `reversed` states are the last states for a payout. Their corresponding webhooks `payout.processed` or `payout.reversed` indicate this state change. Any webhook received after these should be ignored.
+
+### Related Information
+
+<ul>
+  <li>[Webhooks](https://razorpay.com/docs/webhooks)</li>
+  <li>[Set Up and Edit Payments Webhooks](https://razorpay.com/docs/webhooks/setup-edit-payments.md)</li>
+  <li>[Set Up and Edit Payout Webhooks](https://razorpay.com/docs/webhooks/setup-edit-payouts.md)</li>
+</ul>
+

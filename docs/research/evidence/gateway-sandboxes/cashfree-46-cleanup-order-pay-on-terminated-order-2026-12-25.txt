@@ -1,0 +1,37 @@
+# Cashfree sandbox clean-up check: Order Pay qrcode on the terminated order upsb_20261224230418_fail, to confirm its payment_session_id no longer works
+# date (UTC): 2026-12-24T23:24:34.665661+00:00
+# authenticated by payment_session_id only
+# command:
+curl -sS -i --max-time 60 -A curl-research/1.0 -X POST https://sandbox.cashfree.com/pg/orders/sessions -H 'Content-Type: application/json' -H 'x-api-version: 2025-01-01' --data '{"payment_session_id":"session_3dixvLkwRDKPa5fssEPcrUJAHQ52_spqFaI7KJ9ppsglXHtAe4yF8uQs84B9zEj8jfilpUcguEbyj3l65EWXePISksPTjrSqmxIcxsy1SybR4nbaF3ST1yzcpXMpayment","payment_method":{"upi":{"channel":"qrcode"}}}'
+
+# ---- response (headers + body, verbatim) ----
+HTTP/2 400 
+content-type: application/json
+content-length: 234
+date: Thu, 24 Dec 2026 23:24:34 GMT
+x-ratelimit-remaining: 999
+ratelimit-reset: 25.3
+content-security-policy: default-src 'self' https://o330525.ingest.sentry.io *.cashfree.com *.cashfree.net https://use.typekit.net *.cardinalcommerce.com *.modirum.com; script-src 'self' 'sha256-moDZXugPgv0is/+iXJ6gPprJMMhYYTnmr27C11GiA2Q=' 'sha256-v/2IJ060WniS8v+tlk4QomfIrpanLFe2sGUtFabcphA=' 'sha256-3xjAJj++z5Uxm7aMD6Nk4Kg4L52dxcnU6N2uKhWzjgQ=' 'sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=' 'sha256-JFH2VtdwCYoxqwSE5u/bntwX95nxk3Bx53Qi5LbadJY=' 'sha256-2diUMSJnDvRh7e4kBVGmy78TGg6mKonHz6F5gkf/b4Y=' 'sha256-NPlefNsTS+ZGz/OVpBocUV8PR5HbD3nAFF8dRVYqfyQ=' 'sha256-a7j3v6BV6ydq2cvdOmxPWgqNgf9FB3dO6uO7P54W5z0=' 'sha256-fLqd6Ffch3uBx5DLb+szFA856OemuYuOgkZByLMfBMU=' 'sha256-162nxFceSoSHGOQsDadxnu3ixkF7E0xn1xlDL4863jo=' 'sha256-LLAYCsP2TXHEZWy1LT5RbOqIz+KqSp3GykhfAGfnw0Q=' 'sha256-8xLPuylpKSMFT9qIGaEjIJr9lu8mTXcDuVtpHCqGGGE=' *.cashfree.com *.cashfree.net http://localhost:3190 https://code.jquery.com/ https://cdn.jsdelivr.net/ *.sentry-cdn.com; style-src 'unsafe-inline' 'self' https://cdn.jsdelivr.net/ https://fonts.googleapis.com; img-src http: data:; font-src https://fonts.gstatic.com;
+vary: Origin
+x-api-version: 2025-01-01
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-request-id: 2f40e337-ebf4-47e2-9af2-6b2edf94f48c
+x-robots-tag: none, nosnippet, notranslate
+x-upstream-status: 400
+x-gateway-route: pg_order-pay-session-no-auth
+access-control-allow-origin: *
+access-control-allow-methods: GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS
+access-control-max-age: 3600
+access-control-allow-headers: Content-Type,Authorization,x-api-version,x-request-id,x-document-referrer,Access-Control-Allow-Origin,Priority,Sec-Ch-Ua,Sec-Ch-Ua-Mobile,Sec-Ch-Ua-Platform,Sec-Fetch-Dest,Sec-Fetch-Mode,Sec-Fetch-Site,Strict-Transport-Security,Source-Type,X-Xss-Protection,X-Frame-Options,Content-Security-Policy,device-id,device-id-source
+x-ratelimit-type: ip
+x-ratelimit-retry: 0
+x-ratelimit-limit: 1000
+x-cache: Error from cloudfront
+via: 1.1 0d7b5b0e676028ff419d3e3be6cb035a.cloudfront.net (CloudFront)
+x-amz-cf-pop: HYD57-P3
+x-amz-cf-id: BtMQGPKee_02OEwYMw5t22f1fAd_zWQe0QOI3x_VvYXTDt61yZ2foA==
+
+{"code":"order_inactive","help":"Check latest errors and resolution from Merchant Dashboard API logs: https://bit.ly/4glEd0W Help Document: https://bit.ly/4eeZYO9","message":"order is no longer active","type":"invalid_request_error"}
+
+# curl exit code: 0

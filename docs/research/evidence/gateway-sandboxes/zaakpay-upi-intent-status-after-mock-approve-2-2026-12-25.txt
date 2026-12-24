@@ -1,0 +1,60 @@
+Date (UTC): 2026-12-24T23:02:33Z   Local: 2026-12-25T04:32:33+0530
+Provider: Zaakpay (MobiKwik) STAGING check-status, shared test merchant published in Zaakpay's own docs
+URL: https://zaakstaging.zaakpay.com/api/payments/v1/status
+Exact command:
+  curl -sS -m 60 -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' -D headers -o body -H 'Content-Type: application/json' -H 'checksum: fa7680eb5e498acb9d3751bce9979e0edfea871f2a7d0facbf5a372a72e706f0' -d '{"merchantIdentifier":"b19e8f103bce406cbd3476431b6b7973","orderId":"SBX-ZK-INTENT14-1798153244","version":13}' 'https://zaakstaging.zaakpay.com/api/payments/v1/status'
+checksum = HMAC-SHA256(key=secret, msg=exact JSON body) hex
+curl exit code: 0
+----- RESPONSE HEADERS -----
+HTTP/1.1 200 OK
+Date: Thu, 24 Dec 2026 23:02:33 GMT
+Content-Type: application/json;charset=UTF-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+x-xss-protection: 1; mode=block
+x-content-type-options: nosniff
+zaakchecksum: 4e1a38104a8e5a9fb145646197b5757cf632c5f31e1f9e4b1f93472f1ddd4ae9
+allow-snippet-annotations: true
+compute-full-forwarded-for: true
+enable-real-ip: true
+use-forwarded-headers: true
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: PUT, GET, POST, OPTIONS
+Access-Control-Allow-Headers: Accept, Authorization, Cache-Control, Content-Type,Origin, User-Agent, X-Mclient, x-msource, token, hashId, otpToken, subClientId, ViewConfigId, Sec-Ch-Ua, Sec-Ch-Ua-Mobile, Referer, Sec-Ch-Ua-Platform, X-Forwarded-For
+Access-Control-Max-Age: 1728000
+cf-cache-status: DYNAMIC
+Strict-Transport-Security: max-age=15552000; includeSubDomains; preload
+Set-Cookie: JSESSIONID=[REDACTED-session-cookie-value]; Path=/; HttpOnly
+set-cookie: __cf_bm=[REDACTED-session-cookie-value]; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=zaakpay.com; Expires=Thu, 24 Dec 2026 23:32:33 GMT
+expect-ct: max-age=86400, enforce
+referrer-policy: same-origin
+x-frame-options: SAMEORIGIN
+Server: cloudflare
+CF-RAY: a6f33bf45e26a46b-HYD
+
+----- RESPONSE BODY (922 bytes) -----
+{"success":true,"message":{"code":"100","text":"The transaction was completed successfully."},"data":{"success":true,"merchantIdentifier":"b19e8f103bce406cbd3476431b6b7973","orders":[{"orderDetail":{"orderId":"SBX-ZK-INTENT14-1798153244","txnId":"ZP663692d5fb662","amount":"1000","productDescription":"Sandbox research test","createDate":"2026-12-25 04:30:44","product1Description":"NA","product2Description":"NA","product3Description":"NA","product4Description":"NA","extra1":"NA","extra2":"NA"},"paymentInstrument":{"paymentMode":"Credit Card","card":{"cardHashId":"NA","paymentMethod":"Not Found","timePeriod":0,"tokenized":false},"sendOtp":false},"responseCode":"208","responseDescription":"Transaction in Processing state.","txnDate":"2026-12-25 04:30:44","txnStatus":"2","userAccountDebited":false,"bankRefNum":"NA","amountBreakdown":{},"bankErrorCode":"NA","bankErrorReason":"NA","userDetails":{}}],"version":"13"}}
+----- HELPER SCRIPT (zaak_status.sh) -----
+#!/bin/bash
+# Usage: zaak_status.sh <outfile> <orderId>
+# Zaakpay staging Check Status: POST JSON body, header checksum = HMAC-SHA256(body, published staging secret)
+set -u
+OUT="$1"; OID="$2"; URL='https://zaakstaging.zaakpay.com/api/payments/v1/status'
+SECRET='[REDACTED: Zaakpay published staging secret; see gateway-sandboxes.md section 12]'
+BODY='{"merchantIdentifier":"b19e8f103bce406cbd3476431b6b7973","orderId":"'$OID'","version":13}'
+CHK=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$SECRET" -r | cut -d' ' -f1)
+TMP=$(mktemp -d)
+curl -sS -m 60 -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' -D "$TMP/h" -o "$TMP/b" -H 'Content-Type: application/json' -H "checksum: $CHK" -d "$BODY" "$URL"; RC=$?
+{
+  echo "Date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)   Local: $(date +%Y-%m-%dT%H:%M:%S%z)"
+  echo "Provider: Zaakpay (MobiKwik) STAGING check-status, shared test merchant published in Zaakpay's own docs"
+  echo "URL: $URL"
+  echo "Exact command:"
+  echo "  curl -sS -m 60 -A 'Mozilla/5.0 (X11; Linux x86_64) research-fetch' -D headers -o body -H 'Content-Type: application/json' -H 'checksum: $CHK' -d '$BODY' '$URL'"
+  echo "checksum = HMAC-SHA256(key=secret, msg=exact JSON body) hex"
+  echo "curl exit code: $RC"
+  echo "----- RESPONSE HEADERS -----"; cat "$TMP/h"
+  echo "----- RESPONSE BODY ($(wc -c < "$TMP/b") bytes) -----"; cat "$TMP/b"; echo
+  echo "----- HELPER SCRIPT (zaak_status.sh) -----"; cat "$0"
+} > "$OUT"; rm -rf "$TMP"

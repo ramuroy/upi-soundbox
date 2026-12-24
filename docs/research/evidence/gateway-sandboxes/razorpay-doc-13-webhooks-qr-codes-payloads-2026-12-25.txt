@@ -1,0 +1,420 @@
+# Razorpay docs: QR Codes webhook events and sample payloads
+# date (UTC): 2026-12-24T23:13:08.151975+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://razorpay.com/docs/webhooks/qr-codes.md'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 9950 ; raw body sha256: 8b0d482e52566b1f78238a79d8a9fc001ea346946f337dc56a2f00587b2160e5
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+content-type: text/markdown; charset=utf-8
+date: Thu, 24 Dec 2026 23:13:08 GMT
+x-vercel-id: iad1::iad1::dz94l-1798143159889-05117220a007
+x-vercel-project-id: prj_qLbcBKz7xH7FMLPokJgiafgACigN
+cf-ray: a6f34b7a4aea23e4-BOM
+cf-cache-status: HIT
+cache-control: no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0
+content-disposition: inline
+x-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+expires: 0
+last-modified: Thu, 24 Dec 2026 20:48:31 GMT
+link: </docs/llms.txt>; rel="llms-txt", </docs/llms-full.txt>; rel="llms-full-txt", </docs/.well-known/api-catalog>; rel="api-catalog", </docs/.well-known/mcp/server-card.json>; rel="mcp-server-card", </docs/.well-known/agent-card.json>; rel="agent-card", </docs/.well-known/agent-skills/index.json>; rel="agent-skills"
+server: cloudflare
+strict-transport-security: max-age=63072000
+pragma: no-cache
+x-mint-proxy-version: 1.0.0-prod
+x-served-version: dpl_Ayr5g8up8bZqpBBuczYF346W9T17
+content-security-policy: default-src 'none'
+x-content-type-options: nosniff
+x-frame-options: DENY
+x-llms-txt: /docs/llms.txt
+x-mintlify-client-version: 0.0.4615
+x-robots-tag: noindex
+x-vercel-cache: MISS
+vary: accept-encoding
+via: 1.1 6ddbde63d31b2cf04b4e56664ab0a126.cloudfront.net (CloudFront)
+alt-svc: h3=":443"; ma=86400
+age: 10828
+x-rzp-docs-variant: mintlify
+set-cookie: rzp_docs_bucket=[REDACTED-session-cookie-value]; Max-Age=15552000; Path=/docs; Secure; SameSite=Lax
+x-cache: Miss from cloudfront
+x-amz-cf-pop: HYD57-P7
+x-amz-cf-id: pYqafRhOzjVvgmsFhCioezVX3NT-V8sE5yFru-WPk2BHNo6083AxSg==
+
+# ---- response body ----
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://razorpay.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## Documentation Index
+> Fetch the complete documentation index at: https://razorpay.com/docs/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# QR Codes Webhook Events
+
+> List of QR Codes webhook events along with sample payloads.
+
+Available in
+🇮🇳 India
+
+**QR Codes** are scannable two-dimensional barcodes that store payment details, enabling businesses to accept UPI payments seamlessly through customer scans.
+
+## List of QR Codes Webhook Events
+
+The table below lists the webhook events available for QR Codes.
+
+| Webhook Events | Description |
+| - | - |
+| `qr_code.created` | Triggered when a QR code is created. |
+| `qr_code.credited` | Triggered when a payment is made using a QR code. |
+| `qr_code.closed` | Triggered when a QR code is closed. |
+
+## Sample Payloads
+
+Given below are the sample payloads for QR Codes webhook events.
+
+### QR Code Created
+
+```json qr_code.created theme={null}
+{
+  "entity": "event",
+  "account_id": "acc_CJoeHMNpi0nC7k",
+  "event": "qr_code.created",
+  "contains": [
+    "qr_code"
+  ],
+  "payload": {
+    "qr_code": {
+      "entity": {
+        "id": "qr_HO2e0813YlchUn",
+        "entity": "qr_code",
+        "created_at": 1623914349,
+        "name": "Acme Groceries",
+        "usage": "multiple_use",
+        "type": "upi_qr",
+        "image_url": "https://rzp.io/i/X6QM7LL",
+        "payment_amount": null,
+        "status": "active",
+        "description": "Buy fresh groceries",
+        "fixed_amount": false,
+        "payments_amount_received": 0,
+        "payments_count_received": 0,
+        "notes": {
+          "Branch": "Bangalore - Rajaji Nagar"
+        },
+        "customer_id": "cust_HKsR5se84c5LTO",
+        "close_by": 1625077799
+      }
+    }
+  },
+  "created_at": 1623914349
+}
+```
+
+```json qr_code.created (GST) theme={null}
+{
+  "entity": "event",
+  "account_id": "acc_CJoeHMNpi0nC7k",
+  "event": "qr_code.created",
+  "contains": [
+    "qr_code"
+  ],
+  "payload": {
+    "qr_code": {
+      "entity": {
+        "id": "qr_HO2e0813YlchUn",
+        "entity": "qr_code",
+        "created_at": 1623914349,
+        "name": "Acme Groceries",
+        "usage": "multiple_use",
+        "type": "upi_qr",
+        "image_url": "https://rzp.io/i/X6QM7LL",
+        "payment_amount": null,
+        "status": "active",
+        "description": "Buy fresh groceries",
+        "fixed_amount": false,
+        "payments_amount_received": 0,
+        "payments_count_received": 0,
+        "notes": {
+          "Branch": "Bangalore - Rajaji Nagar"
+        },
+        "customer_id": "cust_HKsR5se84c5LTO",
+        "close_by": 1625077799,
+        "tax_invoice": {
+          "number": "INV001",
+          "date": 1589994898,
+          "customer_name": "Gaurav Kumar",
+          "business_gstin": "06AABCU9605R1ZR",
+          "gst_amount": 4000,
+          "cess_amount": 0,
+          "supply_type": "interstate"
+        }
+      }
+    }
+  },
+  "created_at": 1623914349
+}
+```
+
+### QR Code Credited
+
+```json qr_code.credited theme={null}
+{
+  "entity": "event",
+  "account_id": "acc_CJoeHMNpi0nC7k",
+  "event": "qr_code.credited",
+  "contains": [
+    "payment",
+    "qr_code"
+  ],
+  "payload": {
+    "payment": {
+      "entity": {
+        "id": "pay_HO2fEpc9JeOQU5",
+        "entity": "payment",
+        "amount": 200,
+        "currency": "INR",
+        "status": "captured",
+        "order_id": null,
+        "invoice_id": null,
+        "international": false,
+        "method": "upi",
+        "amount_refunded": 0,
+        "refund_status": null,
+        "captured": true,
+        "description": "QRv2 Payment",
+        "card_id": null,
+        "bank": null,
+        "wallet": null,
+        "vpa": "gauri.kumar@okhdfcbank",
+        "email": "gauri.kumari@example.com",
+        "contact": "+919000090000",
+        "customer_id": "cust_HKsR5se84c5LTO",
+        "notes": {
+          "Branch": "Bangalore - Rajaji Nagar"
+        },
+        "fee": 0,
+        "tax": 0,
+        "error_code": null,
+        "error_description": null,
+        "error_source": null,
+        "error_step": null,
+        "error_reason": null,
+        "acquirer_data": {
+          "rrn": "116812981837"
+        },
+        "created_at": 1623914419
+      }
+    },
+    "qr_code": {
+      "entity": {
+        "id": "qr_HO2e0813YlchUn",
+        "entity": "qr_code",
+        "created_at": 1623914349,
+        "name": "Acme Groceries",
+        "usage": "multiple_use",
+        "type": "upi_qr",
+        "image_url": "https://rzp.io/i/X6QM7LL",
+        "payment_amount": null,
+        "status": "active",
+        "description": "Buy fresh groceries",
+        "fixed_amount": false,
+        "payments_amount_received": 0,
+        "payments_count_received": 0,
+        "notes": {
+          "Branch": "Bangalore - Rajaji Nagar"
+        },
+        "customer_id": "cust_HKsR5se84c5LTO",
+        "close_by": 1625077799,
+        "closed_at": null,
+        "close_reason": null
+      }
+    }
+  },
+  "created_at": 1623914419
+}
+```
+
+```json qr_code.credited (GST) theme={null}
+{
+  "entity": "event",
+  "account_id": "acc_CJoeHMNpi0nC7k",
+  "event": "qr_code.credited",
+  "contains": [
+    "payment",
+    "qr_code"
+  ],
+  "payload": {
+    "payment": {
+      "entity": {
+        "id": "pay_HO2fEpc9JeOQU5",
+        "entity": "payment",
+        "amount": 200,
+        "currency": "INR",
+        "status": "captured",
+        "order_id": null,
+        "invoice_id": null,
+        "international": false,
+        "method": "upi",
+        "amount_refunded": 0,
+        "refund_status": null,
+        "captured": true,
+        "description": "QRv2 Payment",
+        "card_id": null,
+        "bank": null,
+        "wallet": null,
+        "vpa": "gauri.kumar@okhdfcbank",
+        "email": "gauri.kumari@example.com",
+        "contact": "+919000090000",
+        "customer_id": "cust_HKsR5se84c5LTO",
+        "notes": {
+          "Branch": "Bangalore - Rajaji Nagar"
+        },
+        "fee": 0,
+        "tax": 0,
+        "error_code": null,
+        "error_description": null,
+        "error_source": null,
+        "error_step": null,
+        "error_reason": null,
+        "acquirer_data": {
+          "rrn": "116812981837"
+        },
+        "created_at": 1623914419
+      }
+    },
+    "qr_code": {
+      "entity": {
+        "id": "qr_HO2e0813YlchUn",
+        "entity": "qr_code",
+        "created_at": 1623914349,
+        "name": "Acme Groceries",
+        "usage": "multiple_use",
+        "type": "upi_qr",
+        "image_url": "https://rzp.io/i/X6QM7LL",
+        "payment_amount": null,
+        "status": "active",
+        "description": "Buy fresh groceries",
+        "fixed_amount": false,
+        "payments_amount_received": 0,
+        "payments_count_received": 0,
+        "notes": {
+          "Branch": "Bangalore - Rajaji Nagar"
+        },
+        "customer_id": "cust_HKsR5se84c5LTO",
+        "close_by": 1625077799,
+        "closed_at": null,
+        "close_reason": null,
+        "tax_invoice": {
+          "number": "INV001",
+          "date": 1589994898,
+          "customer_name": "Gauri Kumar",
+          "business_gstin": "06AABCU9605R1ZR",
+          "gst_amount": 4000,
+          "cess_amount": 0,
+          "supply_type": "interstate"
+        }
+      }
+    }
+  },
+  "created_at": 1623914419
+}
+```
+
+### QR Code Closed
+
+> [!WARNING]
+>
+> **Watch Out!**
+>
+> The webhook is activated only when the QR Code is closed manually. It is not triggered when the QR Code auto-expires.
+
+```json qr_code.closed theme={null}
+{
+  "entity": "event",
+  "account_id": "acc_CJoeHMNpi0nC7k",
+  "event": "qr_code.closed",
+  "contains": [
+    "qr_code"
+  ],
+  "payload": {
+    "qr_code": {
+      "entity": {
+        "id": "qr_HO2e0813YlchUn",
+        "entity": "qr_code",
+        "created_at": 1623914349,
+        "name": "Acme Groceries",
+        "usage": "multiple_use",
+        "type": "upi_qr",
+        "image_url": "https://rzp.io/i/X6QM7LL",
+        "payment_amount": null,
+        "status": "closed",
+        "description": "Buy fresh groceries",
+        "fixed_amount": false,
+        "payments_amount_received": 200,
+        "payments_count_received": 1,
+        "notes": {
+          "Branch": "Bangalore - Rajaji Nagar"
+        },
+        "customer_id": "cust_HKsR5se84c5LTO",
+        "close_by": 1625077799,
+        "closed_at": 1623914515,
+        "close_reason": "on_demand"
+      }
+    }
+  },
+  "created_at": 1623914515
+}
+```
+
+```json qr_code.closed (GST) theme={null}
+{
+  "entity": "event",
+  "account_id": "acc_CJoeHMNpi0nC7k",
+  "event": "qr_code.closed",
+  "contains": [
+    "qr_code"
+  ],
+  "payload": {
+    "qr_code": {
+      "entity": {
+        "id": "qr_HO2e0813YlchUn",
+        "entity": "qr_code",
+        "created_at": 1623914349,
+        "name": "Acme Groceries",
+        "usage": "multiple_use",
+        "type": "upi_qr",
+        "image_url": "https://rzp.io/i/X6QM7LL",
+        "payment_amount": null,
+        "status": "closed",
+        "description": "Buy fresh groceries",
+        "fixed_amount": false,
+        "payments_amount_received": 200,
+        "payments_count_received": 1,
+        "notes": {
+          "Branch": "Bangalore - Rajaji Nagar"
+        },
+        "customer_id": "cust_HKsR5se84c5LTO",
+        "close_by": 1625077799,
+        "closed_at": 1623914515,
+        "close_reason": "on_demand",
+        "tax_invoice": {
+          "number": "INV001",
+          "date": 1589994898,
+          "customer_name": "Gaurav Kumar",
+          "business_gstin": "06AABCU9605R1ZR",
+          "gst_amount": 4000,
+          "cess_amount": 0,
+          "supply_type": "interstate"
+        }
+      }
+    }
+  },
+  "created_at": 1623914515
+}
+```
+

@@ -1,0 +1,968 @@
+# Paytm (PPSL) docs: Create QR Code API (staging host, fields, qrData, 10-minute default expiry, DQR_0007 error)
+# date (UTC): 2026-12-24T23:13:32.568226+00:00
+# no credentials used; read-only GET of a public page
+# command:
+curl -sS -L --max-time 60 -A curl-research/1.0 -D headers.tmp -o body.tmp -w '%{http_code}' 'https://www.paytmpayments.com/docs/api/create-qr-code-api'   # headers.tmp and body.tmp are reproduced below
+# http status: 200 ; raw body bytes: 365445 ; raw body sha256: 8b9177ec41199547919807d437991bfda9499db09efabf3a39cc7a7ea2cacd91
+# NOTE: the raw body is a large HTML page; the body below is the text extracted from it (tags, scripts and styles removed) by bin/h2t.py-style regex stripping. The sha256 above is of the raw HTML.
+
+# ---- response headers (verbatim) ----
+HTTP/2 200 
+content-type: text/html; charset=utf-8
+content-length: 365445
+etag: "59385-03H68mW83fjV+0k1C7oIh06YQzw"
+x-envoy-upstream-service-time: 416
+strict-transport-security: max-age=31536000; includeSubDomains
+x-frame-options: DENY
+expires: Thu, 24 Dec 2026 23:13:33 GMT
+cache-control: max-age=0, no-cache, no-store
+pragma: no-cache
+date: Thu, 24 Dec 2026 23:13:33 GMT
+akamai-grn: 0.4d7c4117.1798154012.e2417bde
+
+# ---- response body ----
+ Create QR Code API DeveloperDocumentation
+Search any keyword
+PRODUCTSAccept PaymentsPayment GatewayQR CodePayment LinksPayment InvoiceNewSubscriptionsNewInternational MerchantsNewAI RouterNew
+CORPORATE SOLUTIONSFood WalletPaytm CashPaytm Gold
+RETAIL SOLUTIONSSmart RetailPOS Hardware
+PRICING
+FAQ
+Login
+Create Account
+PRODUCTSAccept PaymentsPayment GatewayQR CodePayment LinksPayment InvoiceNewSubscriptionsNewInternational MerchantsNewAI RouterNew
+CORPORATE SOLUTIONSFood WalletPaytm CashPaytm Gold
+RETAIL SOLUTIONSSmart RetailPOS Hardware
+PRICING
+SUPPORT
+Login
+Create Account
+Home
+Mobile Integration (Android/iOS)
+All-in-One SDK 
+Demo
+Overview
+Integration Steps
+Merchant Integration
+SDK based integration
+Non-SDK based Integration
+Hybrid Apps integration
+Ionic Platform
+Cordova Platform
+React Native Platform
+Xamarin Platform
+Flutter Platform
+Unity Platform
+Integration Queries 
+Custom UI SDK
+Demo
+Overview
+Supported platforms
+Merchant Integration 
+Native Apps Integration
+Integration Steps
+Account Linking
+Transaction processing
+Optional Methods
+Hybrid Apps integration 
+React Native platform
+Ionic Cordova platform
+Integration Queries 
+Ecommerce Plugins
+Ecommerce Plugins and Hosted Platforms
+Plugins
+Payment Gateway Integration in Magento
+Payment Gateway Integration in OpenCart
+Payment Gateway Integration in PrestaShop
+Payment Gateway Integration in Wordpress
+Payment Gateway Integration in Woocommerce
+Payment Gateway Integration in Nopcommerce
+Payment Gateway Integration in Zencart
+Payment Gateway Installation in Moodle
+Payment Gateway Installation Plugin for Joomla
+Hosted Platforms
+Shopify Integration
+Wix Integration
+Shopaccino Integration
+Zoho Integration
+Shopmatic Integration
+Zepo Integration
+Linker.store Integration
+StoreHippo Integration
+Limetray Integration
+Hidden Brains Integration
+Urbanpiper Integration
+Kare4u Healthcare Integration
+Integration Queries 
+FAQs
+API References
+Payments
+Initiate Transaction API
+Update Transaction API
+Fetch Payment Option API
+Fetch PCF Details API
+Fetch Bin Details API
+Fetch Balance Info API
+Fetch NB Payment Channel API
+Fetch EMI Detail API
+Validate VPA API
+Process Transaction API
+Transaction Status API
+Order List API
+Show Payment Page
+Direct Bank Request API
+Access Token API
+OAuth Token API
+Native Fetch User PayMode Status API
+Fetch Bulk Bin List API
+UPI Autopay
+Initiate Subscription API
+Fetch Payment Option API
+Validate VPA API
+Process Transaction API
+Pre-Notify API
+Pre-Notify Check Status API
+Renew Subscription API
+Cancel Subscription API
+Pause/Resume Subscription API
+Fetch Subscription Status API
+Transaction Status API
+List Subscriptions API
+Subscription
+Initiate Subscription API
+Fetch Payment Option API
+Fetch Bin Details API
+Send OTP Checkout API
+Validate OTP Checkout API
+Fetch Balance Info API
+Validate VPA API
+Pre-Notify API
+Pre-Notify Check Status API
+Renew Subscription API
+Cancel Subscription API
+Pause/Resume Subscription API
+Fetch Subscription Status API
+Process Transaction API
+Transaction Status API
+List Subscriptions API
+Subscription Consult API
+Settlement
+Settlement API
+Split Settlement API
+Settlement Summary API
+Settlement Detail API
+Settlement Order Detail API
+Settlement Transaction Detail API
+Refunds
+Refund API
+Refund Status API
+Refund List API
+Refund API (Sync)
+Validate Asset API
+Payment Links
+Create Link API
+Update Link API
+Resend Notification Link API
+Fetch Link API
+Fetch Transaction API
+Expire Link API
+Fetch Suggested Fields API
+Save Template API
+Fetch Template API
+Fetch Template Fields API
+Delete Custom Field API
+Delete Template API
+Bank Offers
+Offer Discovery API
+Apply Offer API
+Fetch All Offers API
+Fetch Bin Details API
+Apply Promo API
+Initiate Transaction API
+Process Transaction API
+Transaction Status API
+EMI Subvention - Zero/No Cost
+Banks API - EMI Subvention
+Tenures API - EMI Subvention
+Validate API - EMI Subvention
+Offer Discovery API
+Apply Offer API
+Initiate Transaction API
+Fetch Payment Option API
+Fetch Bin Details API
+Process Transaction API
+Transaction Status API
+IMEI Validation API
+DC EMI Eligibility API
+Large Payment Collection
+Create VAN API
+Update VAN API
+Query VAN API
+VAN List API
+Order List API
+Transaction Status API
+Refund API
+Downtime Notification
+Fetch current downtime API
+Fetch historical downtime API
+Token Gateway Collection
+ Guest Checkout Token Data API
+Tokenize Card API
+Tokenize Card API (Sync)
+Token Notify Webhook
+Generate Token Data API
+Card to PAR API
+Get Token Info API
+Modify Token Status API
+Delete Card API
+Fetch Bin Details API
+Process Transaction API
+Fetch Payment Option API
+Fetch Saved Cards
+Transaction Status API
+Disputes/Chargeback
+Dispute Status API
+Dispute Action API
+Server SDKs
+Server SDKs Integration
+JAVA SDK Integration
+Node SDK Integration
+PHP SDK Integration
+Python SDK Integration
+Process Payments
+Assist - Auto Capture OTP
+Refunds 
+Refunds
+Instant Refunds
+Enterprise Solutions
+Auto Debit
+Demo
+Overview
+Steps
+FAQs
+International Payments
+Post Facto Split Settlement API
+Large Payment Collection
+Pre-Auth Payments
+Pre-Auth Flows Integration
+Pre-Auth Integration
+Capture Integration
+Release Integration
+Token Gateway
+Token Gateway Solution
+Types of Integration
+Paytm as TG with multiple PAs
+Paytm As TG with only Paytm PA
+Retail Solutions
+Dynamic QR Code
+API Documentation
+Create QR Code API
+Transaction Status API
+Refund API
+Refund Status API
+All-in-One Payment Request
+API Documentation 
+Send Payment Request API
+Resend Payment Request API
+Transaction Status API
+Refund API
+Refund Status API
+Accept Payments
+Paytm Payment Links 
+Demo
+Overview
+Steps
+FAQs
+UPI Solutions
+UPI Solutions Overview
+UPI Intent Integration
+UPI Intent for Android 
+Integration Steps: Android
+Integration with JS Checkout: Android 
+UPI Intent for iOS 
+Integration Steps: iOS
+Integration with JS Checkout: iOS
+UPI FAQs
+Paytm Subscription
+Introduction
+Subscription Checkout solutions
+All-in-One SDK
+QR Code
+Custom Checkout
+JS Checkout
+Best Practices
+Business Scenarios
+Integration Queries 
+FAQs
+Custom Checkout 
+Custom Checkout
+Payment Sources Integration
+Credit/Debit Cards
+Net Banking
+EMI
+UPI
+Integration Queries 
+FAQs
+Callback and Webhook URL
+Introduction
+Payment Status
+Payment ARN Notification
+Subscription Status
+Link Payment Status
+Dispute Status
+Accept Refund
+Success Refund
+Refund ARN Notification
+Subscription Pre-Notify Callback
+Downtime Notification 
+Token Notify Webhook 
+FAQs
+Getting Started 
+Start Building with Paytm
+Standard Checkout
+Introduction
+Deprecated Flow
+Solution Recommendations
+Paytm's Solution Recommendation
+Features for Investments PG
+Introduction
+Other links
+Postman - Setup and Collections
+PG - Test Credentials
+Payout - Test Credentials
+Bank Codes
+Delayed Notification
+Payment Methods
+Downtime Notification
+Checksum
+Checksum Introduction
+Checksum Implementation
+FAQs 
+Mini Apps Platform
+Mini Apps 
+Integration Steps
+Integration Guidelines
+Login Flow
+paytmFetchAuthCode JS API
+getAccessToken API
+getUserInfo API
+Payment Flow
+paytmPayment JS API
+Notification Flow
+sendPartnerNotification API
+Deeplink
+Additional API Integration
+paytmPushWindow JS API
+popWindow JS API
+openInBrowser
+paytmCheckPermission JS API
+paytmRequestPermission JS API
+paytmCaptureImageFromCamera
+paytmOpenGallery JS API
+paytmSelectUserAddress JS API
+createAppShortcut JS API
+Server-SDK
+Java
+Node
+Additional Guidelines
+Guidelines for Aggregators
+Refund Guidelines
+Growing your Audience with Mini Apps
+FAQs on Integration
+FAQs on Integration
+Disputes
+Disputes Introduction
+Demo
+Overview
+Sharing of proofs
+Prerequisites
+Steps
+FAQs
+Payment Source Analytics
+Payment Source Analytics Overview
+Payment Analytics
+Introduction
+JS Checkout
+JS Checkout Introduction
+Getting Started with Integration
+Integration Overview
+Prerequisites
+Configuration & Customization
+Integration Process
+Initiate Payment
+Invoke Payment Page
+Verify Payment Status
+Test Integration & Go Live
+Appendix
+Recommended Integrations with JS Checkout
+Support
+FAQs
+CVV Less Payments
+CVV-less Payments
+Integration Steps 
+Card Network and Issuer Support
+AI Router 
+Introduction to AI Router
+About Paytm AI Router 
+Payment Aggregators & Options
+Supported Payment Options & Checkouts
+Supported Payment Aggregators
+AI Router Configuration
+Gateway Configuration
+Routing Rule Configuration
+Transaction Journey
+Payment flow
+Paytm Instruments
+Paytm Instruments
+UPI 
+Cards
+Netbanking
+DQR
+EMI
+Refund Flow
+Other Supported Flows
+Tokenization Flow
+Bank Offers Flow
+Subscription Flow
+Merchant Onboarding
+Onboarding on Paytm
+Onboarding on Payment Gateways
+API Integration
+Transactional APIs
+Create Order API 
+Access Token Creation API 
+Pay API 
+Fetch Payment Options API 
+Generate OTP API 
+Verify OTP API 
+Fetch Balance API
+Fetch BIN API 
+Fetch NB Channel API 
+Validate VPA API 
+Create Subscription API
+Modify Order API
+Fetch All Payment Offers API
+Apply Promo API 
+Transaction Status APIs
+Transaction Status API (Query by Order ID)
+Transaction Status API (Query by Transaction ID)
+Fetch Subscription Status API 
+Transaction Status via Webhook
+Refund APIs
+Refund API 
+Refund Status API 
+Analytics & Reporting on Dashboard
+Analytics
+Successful Payments Analysis
+Total Collection Analysis
+Success Rate Analysis
+Reports
+Payments Report
+Refunds Report
+Download Reports
+AI Router Support
+Guest Checkout Solution
+Guest Checkout Solution
+Integration Steps 
+Affordability 
+About Affordability 
+Affordability Options
+Bank Offers 
+Bank Offer Introduction
+Create Bank Offer 
+Offer Creation via Dashboard 
+Offer Creation via Email
+Manage Bank Offer 
+Bank Offer - Checkout Integration
+EMI (Equated Monthly Instalment)
+Standard EMI
+EMI Subvention/No Cost EMI
+Brand EMI
+Brand EMI & Offers
+Brand and Category IDs
+Downpayment on EMI
+Offer Discovery Widget
+Offer Discovery Integration
+Apply Offer - Checkout Integration
+Prerequisites
+Custom Checkout 
+Standard Integration
+Express Integration
+JS Checkout 
+Offers on JS Checkout
+All-in-One SDK 
+Offers on All-in-One SDK
+Payment Links 
+Offers on Payment Links
+Plugins 
+Affordability APIs
+Offer Discovery API
+Fetch Payment Option API
+Fetch BIN API 
+Apply Offer API
+Initiate Transaction API
+Process Transaction API
+Transaction Status API
+IMEI Validation API
+Fetch Link API
+Create Link API
+DC EMI Eligibility API
+Webhook Integration
+Affordability FAQs
+POS
+About Paytm POS
+Wireless Connection
+Overview
+Prerequisites for Wireless
+Transaction Flows
+Sale Transaction
+Void / Cancel Transaction
+Post Facto Split Settlement
+Other Supported Flows
+API Reference
+Sale API
+Status Enquiry API
+Void API
+Post Facto API 
+Refund API
+Refund Status API
+Test Integration & Go Live 
+Bluetooth Connection
+Overview 
+POS SDK Setup
+POS SDK Method Details
+Connect Merchant Billing System to POS
+Best Practices 
+Wired Connection [Win. / Linux POS]
+Wired Connection Overview
+Wired ECR SDK
+Wired SDK configuration 
+Wired Connection [Android POS]
+Android to Android ECR
+Connection via App Invoke
+Connection via App Invoke Overview
+App Invoke & Printer SDK Integration
+App Invoke SDK Parameters
+Proxy Solution for accessing URLs on M2M SIM Cards
+Fetch Device Details
+[NCMC] Integration via App Invoke
+[NCMC] All Supported Features
+Connection via Payment Request
+Payment Request Overview
+API Details 
+Payment Request API
+Payment Request Status API
+Void and Cancel API
+FAQs 
+Settlement 
+Introduction to Settlement
+Settlement Processing in Paytm
+Settlement Strategies
+Supported Settlement Plans
+Split Settlement
+Settlement Reports on Dashboard
+Settlement API Details
+Support 
+Paytm MCP Server
+Paytm MCP Server Introduction
+Paytm MCP Server
+Setup Guide
+Setup Guide
+Tools Available
+ Available Tools Reference
+OAuth 2.0 
+OAuth 2.0 Intergration
+Use Case
+Use Case
+Support Channel
+Support and FAQs
+ POSTCreate QR Code API
+Use Case
+Purpose of this API is to generate the dynamic QR Code for the particular Order.
+Request Attributes
+Content Type : JSON
+Head
+Attribute | Description | 
+clientId
+string(3)
+mandatory
+ | Paytm use the merchant key on the basis of clientId parameter value. It requires only if the merchant has more than one key.
+Example: C11
+ | 
+version
+string(4)
+mandatory
+ | Version of the API.
+Example: v1
+ | 
+requestTimestamp
+string(15)
+optional
+ | EPOCH timestamp of the time at which request is being sent.
+Example: 1588402269
+ | 
+channelId
+string(3)
+optional
+ | The parameter value identifies the Channel for which API call is initiated.
+Possible values:
+WEB
+For websites, the value to be passed should be "WEB"
+,
+WAP
+For Mobile websites/App, the value to be passed should be "WAP"
+ | 
+signature
+string(108)
+mandatory
+ | Paytm validates the request and ensures that parameters are not tempered by verifying the signature in the request. For creating the checksum (signature) refer to the steps given in Checksum Logic.
+Note: Create the signature using the body parameter of the request.
+ | 
+Body
+Attribute | Description | 
+mid
+string
+mandatory
+ | Paytm provides MID as a unique identifier to each merchant.
+Example: INTEGR7769XXXXXX93833
+ | 
+orderId
+string
+mandatory
+ | Order Id for payment
+Example: OREDRID98765
+ | 
+amount
+string
+mandatory
+ | This parameter contains the amount to be charged to the customer and can have two places of decimal.
+Example: 1303.00
+ | 
+businessType
+string
+mandatory
+ | Type of QR code to be created
+Example: UPI_QR_CODE
+ | 
+posId
+string(50)
+mandatory
+ | Pos Id
+Example: S12_123
+ | 
+orderDetails
+string
+optional
+ | Details of an Order
+Example: Grocery Items
+ | 
+invoiceDetails
+string
+optional
+ | Details of the Invoice/Bill Data associated with the transaction
+Example: #INV_ORDERID_98765
+ | 
+contactPhoneNo
+string
+optional
+ | Comma separated contact mobile number
+Example: 7777777777
+ | 
+expiryDate
+string
+optional
+ | Expiry date of the QR (Date Format : (yyyy-MM-dd HH:mm:ss))
+Example: 2020-06-10 12:30:30
+ | 
+imageRequired
+boolean
+optional
+ | If the image required in response, default true
+ | 
+displayName
+string(50)
+optional
+ | Display name for the QR code
+Example: Merchant Brand Name
+ | 
+additionalInfo
+object
+optional
+ | Additional information
+ | 
+AdditionalInfo
++
+Attribute | Description | 
+udf2
+string
+optional
+ | User define parameter 2
+ | 
+udf3
+string
+optional
+ | User define parameter 3
+ | 
+ | 
+comment
+string
+optional
+ | Transaction description provided by the merchant
+ | 
+subwalletAmount
+object
+optional
+ | Cap amount for different user subwallets
+Example: {"FOOD": "2"}
+ | 
+gstInformation 
+object
+optional
+ | GST information
+ | 
+GSTInformation 
++
+Attribute | Description | 
+gstIn
+string
+mandatory
+ | merchant's GSTIN number
+Example: 08TESTF0078P1ZP
+ | 
+gstBrkUp
+string
+mandatory
+ | It will contain the Common GST Amount values break-up of GST Split(pipe “|” separated) 
+amount. name & value Payer PSP to read this amount and restrict the display to customer Break up of GST amount.
+Example: CGST:10|SGST:10| IGST:10| CESS:10| GSTIncentive:10| GSTPCT:10
+ | 
+invoiceNo
+string(20)
+mandatory
+ | Merchant’s invoice number
+Example: Invoice34234321
+ | 
+invoiceDate
+GMT Format
+mandatory
+ | Bill invoice date
+Example:  2019-06-11T13:21:50+05:30
+ | 
+ | 
+splitSettlementInfo
+object
+optional
+ | Split payment details
+Note: Send only in case split settlement required
+ | 
+splitSettlementInfo(1)
++
+Attribute | Description | 
+splitMethod
+string
+optional
+ | Split method
+Possible Values: AMOUNT, PERCENTAGE
+ | 
+splitInfo
+object
+optional
+ | List for child vendor merchant mid's and their split info
+ | 
+splitInfo
++
+Attribute | Description | 
+mid
+string
+mandatory
+ | Child mid
+ | 
+amount
+object
+conditional
+ | Share of child vendor in the split by amount base
+Use: Only splitMethod is AMOUNT
+ | 
+Money
++
+Attribute | Description | 
+value
+string
+mandatory
+ | This parameter contains the amount to be charged to the customer and can have two places of decimal.
+Example: 1.00
+ | 
+currency
+string
+mandatory
+ | This parameter indicates the currency in which transaction amount is to be deducted.
+Possible Values: INR
+ | 
+ | 
+percentage
+string
+conditional
+ | Share of child vendor in the split by percentage base
+Use: Only splitMethod is PERCENTAGE
+ | 
+ | 
+ | 
+Note: The possible values for the User SubWalletType Enum are:
+ FOOD
+ GIFT
+ MULTI_PURPOSE_GIFT
+ TOLL
+ CLOSED_LOOP_WALLET
+ CLOSED_LOOP_SUB_WALLET
+ FUEL
+ INTERNATIONAL_FUNDS_TRANSFER
+ CASHBACK
+ GIFT_VOUCHER
+ COMMUNICATION
+If you are billing food and non-food items separately, it is imperative for you to pass the cap amount to be debited from the user's food wallet separately. Some of the examples of these merchant types are:
+ Hypermarkets and Supermarkets
+ Grocery stores
+ Dining establishments and restaurants
+ Retail stores
+Response Attributes
+Content Type : JSON
+Head
+Attribute | Description | 
+clientId
+string(3)
+ | Paytm use the merchant key on the basis of clientId parameter value. It requires only if the merchant has more than one key.
+Example: C11
+ | 
+version
+string(2)
+ | Version of the API.
+Example: v1
+ | 
+responseTimestamp
+string(15)
+ | EPOCH timestamp of the time at which response is being sent.
+Example: 1588402269
+ | 
+channelId
+string(3)
+ | The parameter value identifies the Channel for which API call is initiated.
+Possible values:
+WEB
+For websites, the value to be passed should be "WEB"
+,
+WAP
+For Mobile websites/App, the value to be passed should be "WAP"
+ | 
+signature
+string(108)
+ | Paytm validates the request and ensures that parameters are not tempered by verifying the signature in the request. For creating the checksum (signature) refer to the steps given in Checksum Logic.
+Note: Create the signature using the body parameter of the request.
+ | 
+Body
+Attribute | Description | 
+resultInfo
+object
+ | This parameter gives the information about the result of the API response
+ | 
+ResultInfo 
++
+Attribute | Description | 
+resultCode
+string
+ | This is the resultCode corresponding to a particular message and is returned to the merchant. It's maximum length is 64. The different result codes corresponding to this API are mentioned below.
+ | 
+resultStatus
+string
+ | This parameter indicates the status of API call.
+Possible Values: SUCCESS, FAILURE
+ | 
+resultMsg
+string(256)
+ | This parameter is the result message which contains information about the result.The different result messages corresponding to this API are mentioned below.
+ | 
+ | 
+qrCodeId
+string
+ | Paytm generated QrCode Id Of QrCode
+Example: 200005050XXXXXUHF4HA7J5X
+ | 
+qrData
+string
+ | Paytm generated UPI QR data/Paytm QR data Of QR Code which is to be converted into QR image for user to scan from any UPI app or Paytm to complete the payment
+ | 
+image
+string
+ | QR Code image as a Base64 Encode
+ | 
+Note: By default expiry time for the order created is 10 minutes from QR creation time stamp. If this needs to be extended for more than 10 minutes please contact Paytm.
+Response Codes & Messages
+resultCode | resultStatus | resultMsg | 
+QR_0001 | SUCCESS | SUCCESS | 
+QR_1001 | FAILURE | Error while encrypting JSON string | 
+QR_1002 | FAILURE | Empty MID and MerchantGuid | 
+QR_1003 | FAILURE | Empty Industry Type | 
+QR_1004 | FAILURE | Empty Order Id | 
+QR_1005 | FAILURE | Invalid Amount | 
+QR_1006 | FAILURE | Empty Product Id | 
+QR_1007 | FAILURE | Invalid Expiry Date | 
+QR_1008 | FAILURE | Empty Product Details | 
+QR_1009 | FAILURE | Empty Product Type | 
+QR_1010 | FAILURE | Empty Inventory Count | 
+QR_1011 | FAILURE | Invalid Request Type | 
+QR_1012 | FAILURE | Invalid Request Type, Id is specified only for Product and Order QR codes | 
+QR_1013 | FAILURE | Error while parsing date | 
+QR_1014 | FAILURE | Start Date cannot be after Till Date | 
+QR_1015 | FAILURE | Both id and date range cannot be null | 
+QR_1016 | FAILURE | QR Code not found | 
+QR_1017 | FAILURE | Empty id for searching QR Code | 
+QR_1018 | FAILURE | Expiry date should be in the future | 
+QR_1019 | FAILURE | Data already exist with this posid and mid | 
+QR_1020 | FAILURE | Data already exist for this Merchant with same Id | 
+QR_1021 | FAILURE | Data already exist with this orderId and mid | 
+QR_1022 | FAILURE | Data already exist with this productId and mid | 
+QR_1023 | FAILURE | Unable to find Merchant | 
+QR_1024 | FAILURE | Not authorized to view QR Code | 
+QR_1025 | FAILURE | Invalid update request | 
+QR_1026 | FAILURE | Merchant key not found | 
+QR_1027 | FAILURE | Empty Order Details | 
+QR_1028 | FAILURE | Error Occurred while generating QRCode | 
+QR_1029 | FAILURE | Unable to perform database operation, txn rollbacked | 
+QR_1030 | FAILURE | Merchant guid and mid given in the request do not belong to same merchant | 
+QR_1031 | FAILURE | Deeplink should be present in request | 
+QR_1032 | FAILURE | Empty merchant handle | 
+QR_1033 | FAILURE | A QR Code with same order id already exists | 
+QR_1034 | FAILURE | A QR Code with same order id already exists | 
+GE_0001 | FAILURE | Oops, something went wrong! | 
+GE_0003 | FAILURE | We could not get the requested details. Please try again. | 
+GE_1010 | FAILURE | We could not get the requested details. Please try again. | 
+GE_1043 | FAILURE | Merchant does not exists | 
+DQR_0001 | FAILURE | Blank request received | 
+DQR_0002 | FAILURE | Field mid can not be blank | 
+DQR_0003 | FAILURE | Field displayName can not be blank | 
+DQR_0004 | FAILURE | Merchant's VPA-address not found | 
+DQR_0005 | FAILURE | Could not generate UPI-handle | 
+DQR_0006 | FAILURE | Request param changed with repeated order id | 
+DQR_0007 | FAILURE | UPI Paymode is not enabled on Merchant | 
+DQR_0021 | FAILURE | Invalid/Blank type of QrCode | 
+DQRO_0001 | FAILURE | Error occured while generating order | 
+ ⇾ 
+Staging
+Production
+https://securegw-stage.paytmpayments.in/paymentservices/qr/create
+REQUEST
+RESPONSE
+CURL
+JAVA
+NODE
+PHP
+PYTHON
+DOTNET
+curl - X POST 'https://securegw-stage.paytmpayments.in/paymentservices/qr/create'\
+ --header 'Content-Type: application/json'\
+ --data '{"body":{"mid": "{mid}", "orderId": "OREDRID98765", "amount": "1303.00","businessType": "UPI_QR_CODE","posId": "S12_123"},
+ "head": {"clientId": "C11", "version": "v1","signature": "{signature}"}}"
+FeedbackDid you find this page useful?
+YesNo
+Terms of ServicePrivacy Policy© 2026, Paytm Payments Services Limited
+ 
+
