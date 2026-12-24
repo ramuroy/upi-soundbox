@@ -1,0 +1,233 @@
+
+==============================================================================
+1. TPS259531 current limit (SLVSE57C p.7 table, p.21 Eq. 4)
+==============================================================================
+  tested row RILM=  487 ohm: eq gives 4.147 A; table 3.87/4.17/4.42 A -> min/typ=0.928 max/typ=1.060
+  tested row RILM= 1780 ohm: eq gives 1.164 A; table 1.09/1.17/1.24 A -> min/typ=0.932 max/typ=1.060
+  tested row RILM= 4420 ohm: eq gives 0.492 A; table 0.46/0.49/0.52 A -> min/typ=0.939 max/typ=1.061
+  RILM=1020 ohm 1%: nominal 2.001 A; interpolated range 1.839 .. 2.144 A (row ratios 0.928/1.061; not a tested point)
+  RILM=1470 ohm 1%: nominal 1.401 A; interpolated range 1.287 .. 1.501 A (row ratios 0.928/1.061; not a tested point)
+
+==============================================================================
+2. TPS259531 EN/UVLO divider 200k/100k (SLVSE57C p.8: VUVLO(R) 1.13-1.27, (F) 1.03-1.17, IEN +-0.1 uA)
+==============================================================================
+  divider gain VIN/VEN: 2.9604 .. 3.0404; leakage shift +-20 mV at VIN
+  turn-on  VIN: 3.325 .. 3.882 V   (report: 3.39-3.81)
+  turn-off VIN: 3.029 .. 3.577 V   (report: 3.09-3.51)
+  VIN= 5.5 V -> EN = 1.81 .. 1.86 V  (recommended max 6 V, abs max 7 V, p.5)
+  VIN=12.0 V -> EN = 3.95 .. 4.05 V  (recommended max 6 V, abs max 7 V, p.5)
+  VIN=18.0 V -> EN = 5.92 .. 6.08 V  (recommended max 6 V, abs max 7 V, p.5)
+  VIN=20.0 V -> EN = 6.58 .. 6.76 V  (recommended max 6 V, abs max 7 V, p.5)
+
+==============================================================================
+3. TPS259531 overvoltage clamp: dissipation and junction temperature
+==============================================================================
+  VCLAMP 5.2-5.7 V at 10 mA (p.7); VOVC 5.5-5.9 V (p.7): below VOVC the output follows the input,
+  so the 5V0 rail ceiling is 5.9 V, not 5.7 V.  RthJA 65.6 C/W (p.6, JEDEC board).  TSD 157 C typ (p.8).
+  power that reaches TSD(typ) at Ta=60 C: 1.48 W ; at 25 C: 2.01 W
+    VIN |    in reset (LCD+buck IQ+LED), est |  idle, Wi-Fi on, backlight on, est |        speaking, normal worst case
+    6.0 |           0.02 W  Tj     61 C ok   |           0.16 W  Tj     70 C ok   |           0.80 W  Tj    112 C ok  
+    9.0 |           0.08 W  Tj     65 C ok   |           0.76 W  Tj    110 C ok   |            3.80 W  Tj    309 C TSD
+   12.0 |           0.14 W  Tj     69 C ok   |           1.36 W  Tj    149 C >125 |            6.80 W  Tj    506 C TSD
+   15.0 |           0.20 W  Tj     73 C ok   |            1.96 W  Tj    189 C TSD |            9.80 W  Tj    703 C TSD
+   18.0 |           0.26 W  Tj     77 C ok   |            2.56 W  Tj    228 C TSD |           12.80 W  Tj    900 C TSD
+   20.0 |           0.30 W  Tj     79 C ok   |            2.96 W  Tj    254 C TSD |           14.80 W  Tj   1031 C TSD
+
+==============================================================================
+4. Inrush at plug-in (SLVSE57C p.8 SRon typ; p.21 Eq.3; SLVSAM2E p.11 soft start 'about 25 mV/us')
+==============================================================================
+  5V0 capacitance nominal 20.1 uF; 3V3 capacitance nominal 44 uF (+ module)
+  dVdt open, 5 V (typ)    : slew 21.90 V/ms -> cap current  440.2 mA, ramp to 5 V in  0.23 ms, charge above 100 mA:   77.7 uC
+  dVdt open, 12 V (typ)   : slew 38.20 V/ms -> cap current  767.8 mA, ramp to 5 V in  0.13 ms, charge above 100 mA:   87.4 uC
+  CdVdt 10 nF             : slew  4.20 V/ms -> cap current   84.4 mA, ramp to 5 V in  1.19 ms, charge above 100 mA:    0.0 uC
+  CdVdt 22 nF             : slew  1.91 V/ms -> cap current   38.4 mA, ramp to 5 V in  2.62 ms, charge above 100 mA:    0.0 uC
+  CdVdt 47 nF             : slew  0.89 V/ms -> cap current   18.0 mA, ramp to 5 V in  5.60 ms, charge above 100 mA:    0.0 uC
+  C1 4.7 uF direct on VBUS: 23.5 uC (USB 2.0 7.2.4.1 allows the equivalent of 10 uF: 50 uC)
+  buck soft start: 44 uF x 25 mV/us = 1.10 A inductor current for 132 us (typ);
+    ILIMF min 1.45 A (12 V, 25 C) -> the start may run in current limit, which is allowed
+    energy into 3V3 caps 240 uJ -> about 56 uC from 5 V, 94 uC if the buck starts at 3 V
+
+==============================================================================
+5. Hot-plug overshoot on VBUS: series R-L (cable) into the input network
+==============================================================================
+  Model: ideal step, cable R and L, eFuse still off. 'X7R' uses an ASSUMED curve
+  C(v) = C0 x (0.25 + 0.75/(1+(v/10)^2)): about -15 % at 5 V, -45 % at 12 V, -65 % at 25 V.
+  It is an illustration of the DC-bias effect, not a datasheet curve (no capacitor MPN is chosen yet).
+  report: 4.7 uF only (linear C)
+    step  5.5 V: peak   9.9   10.1    8.7    9.8    8.4  V  -> worst  10.1 V = 1.83 x
+    step  9.0 V: peak  16.2   16.5   14.3   16.0   13.8  V  -> worst  16.5 V = 1.83 x
+    step 12.0 V: peak  21.7   21.9   19.0   21.3   18.4  V  -> worst  21.9 V = 1.83 x
+    step 20.0 V: peak  36.1   36.6   31.7   35.5   30.7  V  -> worst  36.6 V = 1.83 x
+  report: 4.7 uF only (assumed X7R)
+    step  5.5 V: peak  10.9   11.1    9.4   10.8    9.1  V  -> worst  11.1 V = 2.02 x
+    step  9.0 V: peak  19.6   19.9   16.8   19.2   16.2  V  -> worst  19.9 V = 2.21 x
+    step 12.0 V: peak  27.4   27.8   23.7   26.9   22.8  V  -> worst  27.8 V = 2.32 x
+    step 20.0 V: peak  47.8   48.4   42.1   47.1   40.7  V  -> worst  48.4 V = 2.42 x
+  selected C1 GCJ32ER71H475KA12L alone (fit, see note)
+    step  5.5 V: peak  10.2   10.4    9.0   10.1    8.7  V  -> worst  10.4 V = 1.88 x
+    step  9.0 V: peak  17.4   17.7   15.2   17.1   14.7  V  -> worst  17.7 V = 1.96 x
+    step 12.0 V: peak  24.4   24.8   21.0   23.9   20.3  V  -> worst  24.8 V = 2.06 x
+    step 20.0 V: peak  48.9   49.9   40.7   47.8   38.9  V  -> worst  49.9 V = 2.49 x
+  fix: 0.1 uF + (4.7 uF in series 1 ohm)
+    step  5.5 V: peak   5.7    6.0    5.7    6.2    5.8  V  -> worst   6.2 V = 1.14 x
+    step  9.0 V: peak   9.3    9.8    9.3   10.2    9.5  V  -> worst  10.2 V = 1.14 x
+    step 12.0 V: peak  12.4   13.1   12.3   13.6   12.7  V  -> worst  13.6 V = 1.14 x
+    step 20.0 V: peak  20.7   21.9   20.6   22.7   21.1  V  -> worst  22.7 V = 1.14 x
+  TI SLUAAL8: 0.1 uF + (2.2 uF + 2 ohm)
+    step  5.5 V: peak   6.8    6.0    5.7    6.1    5.8  V  -> worst   6.8 V = 1.23 x
+    step  9.0 V: peak  11.1    9.8    9.4   10.0    9.5  V  -> worst  11.1 V = 1.23 x
+    step 12.0 V: peak  14.8   13.1   12.5   13.3   12.7  V  -> worst  14.8 V = 1.23 x
+    step 20.0 V: peak  24.6   21.8   20.9   22.2   21.1  V  -> worst  24.6 V = 1.23 x
+    (cable cases L/R: 0.3 uH/30 mohm, 1.0 uH/50 mohm, 1.0 uH/150 mohm, 2.0 uH/100 mohm, 2.0 uH/250 mohm)
+  Note on the selected C1: C(v) = 4.23 uF / (1+(v/26)^2) is fitted to the passives note's Murata figures
+  (-1 % at 5 V, -36 % at 20 V, typ); beyond 20 V it is an extrapolation.
+  Limits: TPS259531 IN abs max 20 V (p.5); TPS25947 IN abs max 28 V (SLVSFC9C p.7).
+
+==============================================================================
+6. TPS62162 buck (SLVSAM2E)
+==============================================================================
+  VIN 5.9 V, fsw 2.25 MHz (typ, Fig.21): ripple 0.37 A pp; peak at 0.52 A load 0.70 A; PSM below 0.18 A
+  VIN 5.0 V, fsw 2.25 MHz (typ, Fig.21): ripple 0.28 A pp; peak at 0.52 A load 0.66 A; PSM below 0.14 A
+  VIN 4.0 V, fsw 1.10 MHz (typ, Fig.21): ripple 0.30 A pp; peak at 0.52 A load 0.67 A; PSM below 0.15 A
+  current-limit peak, VIN 5.9 V, VOUT 3.3 V: 2.45 + (5.9-3.3)*30ns/1.76uH = 2.49 A  (2.45 A is the 12 V / 25 C max only, p.6)
+  current-limit peak, VIN 5.9 V, VOUT 0.0 V: 2.45 + (5.9-0.0)*30ns/1.76uH = 2.55 A  (2.45 A is the 12 V / 25 C max only, p.6)
+  inductor DFE252012F-2R2M=P2 (Murata JETE243A-0017D-01 p.2): 3.3 A (-30 % L) max, 2.3 A (40 C rise), 82 mohm max
+  output: 3.3 V -3.5 % .. +4 % in power-save = 3.184 .. 3.432 V; PWM +-3 % = 3.201 .. 3.399 V (p.6)
+  limits on this rail: ESP32-S3 3.0-3.6 V; <= 3.3 V on VDD3P3_CPU while writing eFuses
+    (ESP32-S3 datasheet v2.2 Table 5-2 note 3); NHD panel IOVDD max 3.3 V (rev 11 p.7).
+  candidate TPS629210, FB divider 1 % resistors: 3.20 V set -> 3.113 .. 3.276 V (VFB -1.1/+0.75 %, SLVSGE0B p.6)
+  candidate TPS629210, FB divider 0.1 % resistors: 3.25 V set -> 3.209 .. 3.280 V (VFB -1.1/+0.75 %, SLVSGE0B p.6)
+  dropout: VIN(min) for 3.3 V at 0.376 A with RDS(on) 0.43 ohm + DCR 0.082: 3.49 V at the buck, 3.55 V at VBUS (1 A through 58 mohm eFuse)
+  dropout: VIN(min) for 3.3 V at 0.376 A with RDS(on) 0.60 ohm + DCR 0.082: 3.56 V at the buck, 3.61 V at VBUS (1 A through 58 mohm eFuse)
+  dropout: VIN(min) for 3.3 V at 0.376 A with RDS(on) 0.72 ohm + DCR 0.082: 3.60 V at the buck, 3.66 V at VBUS (1 A through 58 mohm eFuse)
+  dropout: VIN(min) for 3.3 V at 0.521 A with RDS(on) 0.43 ohm + DCR 0.082: 3.57 V at the buck, 3.62 V at VBUS (1 A through 58 mohm eFuse)
+  dropout: VIN(min) for 3.3 V at 0.521 A with RDS(on) 0.60 ohm + DCR 0.082: 3.66 V at the buck, 3.71 V at VBUS (1 A through 58 mohm eFuse)
+  dropout: VIN(min) for 3.3 V at 0.521 A with RDS(on) 0.72 ohm + DCR 0.082: 3.72 V at the buck, 3.78 V at VBUS (1 A through 58 mohm eFuse)
+  (RDS(on) high side: 600 mohm max at VIN >= 6 V, 430 mohm typ at 3 V, no max below 6 V, p.6; 0.72 is the report's estimate)
+
+==============================================================================
+7. TLV809EA29 supervisor (SLVSES2J p.8-9)
+==============================================================================
+  reset asserts between 2.989 and 2.871 V falling; releases at most 3.033 V rising
+  buck minimum 3.184 V -> margin to release 0.151 V
+  3.08 V option would release at up to 3.189 V: above the buck minimum, so it could hold reset for ever
+  unplug, Wi-Fi receiving: rails fall 2.9 V/ms (C about 42 uF eff., est) -> 143 mV more during tPD_HL max 50 us; reset is low by 2.73 V worst case (flash min 2.7 V, module p.30)
+  unplug during Wi-Fi TX peak: rails fall 9.5 V/ms (C about 42 uF eff., est) -> 476 mV more during tPD_HL max 50 us; reset is low by 2.40 V worst case (flash min 2.7 V, module p.30)
+
+==============================================================================
+8. CC sensing (Type-C R2.0 Tables 4-24, 4-25, 4-32..4-36; Espressif HDG 1.3.11)
+==============================================================================
+  A. Direct connection, Rd 5.1k 1 %: CC voltage seen by the ADC pin
+    Default 56k +-20 %    : 0.332 .. 0.567 V  ok
+    1.5 A 22k +-5 %       : 0.852 .. 1.088 V  ok
+    3.0 A 10k +-5 %       : 1.542 .. 1.934 V  INSIDE the forbidden 1.4-2.0 V start-up window
+    Default 80 uA +-20 %  : 0.323 .. 0.494 V  ok
+    1.5 A 180 uA +-8 %    : 0.836 .. 1.001 V  ok
+    3.0 A 330 uA +-8 %    : 1.533 .. 1.836 V  INSIDE the forbidden 1.4-2.0 V start-up window
+    Table 4-36 band for 3.0 A: 1.31-2.04 V.  Espressif: ADC pins must be <= 1.4 V or >= 2.0 V for 5 ms after CHIP_PU rises.
+  B1 (recommended). CC -- 100k -- pin -- 100k -- GND, 100 nF at the pin, Rd stays 5.1k 1 %
+    Rd effective, ESP32 powered: 4973 ohm (-2.5 % from 5.1k; with 1 % parts -3.5 .. -1.5 %; +-10 % allowed, Table 4-25)
+    Rd effective, ESP32 unpowered with its pin clamping to 0 V (worst case): 4853 ohm (-4.9 %; +-20 % allowed while unpowered, p.235)
+    source side, unpowered worst case: 3 A source 304 uA x 4804 ohm = 1.46 V (needs >= 0.85 V, Table 4-34); default 64 uA -> 0.307 V (needs >= 0.25 V, Table 4-32)
+    vRd-USB: CC 0.25-0.61 V -> pin 0.125-0.305 V
+    vRd-1.5: CC 0.70-1.16 V -> pin 0.350-0.580 V
+    vRd-3.0: CC 1.31-2.04 V -> pin 0.655-1.020 V
+    thresholds at the pin: 328 mV and 617 mV; half-gaps 22.5 mV and 37.5 mV
+    error budget at 328 mV: ADC +-6 mV (ATTEN1, 25 C, Wi-Fi off, chip datasheet Table 5-6) + ratio 1 % 3.3 mV + leakage 50 nA x 50.0k 2.5 mV = 11.8 mV -> margin 10.7 mV
+    highest valid pin voltage 1.03 V (<= 1.4 V, and inside ATTEN1's 0-1100 mV); filter time constant 5.00 ms
+    fault: CC forced to  4.0 V -> pin open-circuit 2.00 V behind 50.0k; current into a clamp at 3.6 V: 0 uA; Rd power 3 mW
+    fault: CC forced to  5.5 V -> pin open-circuit 2.75 V behind 50.0k; current into a clamp at 3.6 V: 0 uA; Rd power 6 mW
+    fault: CC forced to  8.5 V -> pin open-circuit 4.25 V behind 50.0k; current into a clamp at 3.6 V: 13 uA; Rd power 14 mW
+    fault: CC forced to 20.0 V -> pin open-circuit 10.00 V behind 50.0k; current into a clamp at 3.6 V: 128 uA; Rd power 78 mW
+    firmware fault: pin driven to 3.3 V moves CC by about 108 mV (10k Rp); driven low: Rd effective 4853 ohm
+  B2 (alternative). CC -- 47k -- pin -- 47k -- GND, 100 nF at the pin, Rd changed to 5.36k 1 %
+    Rd effective, ESP32 powered: 5071 ohm (-0.6 % from 5.1k; with 1 % parts -1.6 .. +0.4 %; +-10 % allowed, Table 4-25)
+    Rd effective, ESP32 unpowered with its pin clamping to 0 V (worst case): 4811 ohm (-5.7 %; +-20 % allowed while unpowered, p.235)
+    source side, unpowered worst case: 3 A source 304 uA x 4763 ohm = 1.45 V (needs >= 0.85 V, Table 4-34); default 64 uA -> 0.305 V (needs >= 0.25 V, Table 4-32)
+    vRd-USB: CC 0.25-0.61 V -> pin 0.125-0.305 V
+    vRd-1.5: CC 0.70-1.16 V -> pin 0.350-0.580 V
+    vRd-3.0: CC 1.31-2.04 V -> pin 0.655-1.020 V
+    thresholds at the pin: 328 mV and 617 mV; half-gaps 22.5 mV and 37.5 mV
+    error budget at 328 mV: ADC +-6 mV (ATTEN1, 25 C, Wi-Fi off, chip datasheet Table 5-6) + ratio 1 % 3.3 mV + leakage 50 nA x 23.5k 1.2 mV = 10.5 mV -> margin 12.0 mV
+    highest valid pin voltage 1.03 V (<= 1.4 V, and inside ATTEN1's 0-1100 mV); filter time constant 2.35 ms
+    fault: CC forced to  4.0 V -> pin open-circuit 2.00 V behind 23.5k; current into a clamp at 3.6 V: 0 uA; Rd power 3 mW
+    fault: CC forced to  5.5 V -> pin open-circuit 2.75 V behind 23.5k; current into a clamp at 3.6 V: 0 uA; Rd power 6 mW
+    fault: CC forced to  8.5 V -> pin open-circuit 4.25 V behind 23.5k; current into a clamp at 3.6 V: 28 uA; Rd power 13 mW
+    fault: CC forced to 20.0 V -> pin open-circuit 10.00 V behind 23.5k; current into a clamp at 3.6 V: 272 uA; Rd power 75 mW
+    firmware fault: pin driven to 3.3 V moves CC by about 228 mV (10k Rp); driven low: Rd effective 4811 ohm
+
+==============================================================================
+9. Power budget
+==============================================================================
+  3V3 load, design bound (module IVDD 0.5 A): 0.521 A; with the module's 355 mA TX peak (typ, 25 C): 0.376 A
+    buck input at 4.0 V: bound 0.526 A, TX-peak 0.380 A, Wi-Fi idle (0.15 A est) 0.151 A
+    buck input at 4.4 V: bound 0.478 A, TX-peak 0.345 A, Wi-Fi idle (0.15 A est) 0.138 A
+    buck input at 5.0 V: bound 0.421 A, TX-peak 0.304 A, Wi-Fi idle (0.15 A est) 0.121 A
+    buck input at 5.5 V: bound 0.383 A, TX-peak 0.276 A, Wi-Fi idle (0.15 A est) 0.110 A
+  backlight 4 x 130 ohm 1 %, Vf 2.6 V (report's estimate): 62 mA nominal, 90 mA at 5.5 V, 96 mA at 5.7 V, 103 mA at 5.9 V (real clamp ceiling)
+  amplifier, 4.5 V peak sine into 6.8 ohm: 1.49 W average -> supply 0.35 A AVERAGE but 0.70 A at each signal peak (class D draws sin^2; 20 uF cannot smooth audio frequencies)
+  amplifier, DC or square fault: 5.5 V/6.8 = 0.81 A; at 5.9 V = 0.87 A (speaker DC resistance is not on the PUI sheet)
+  VBUS normal worst case: average 1.00 A (report 0.97), peak 1.35 A
+  VBUS firmware-fault worst case: 1.35 A (report 1.40)
+  hardware faults (speaker lead short: amp limit 2.8 A typ; 3V3 short; 5V0 short): bounded only by the eFuse, max 2.14 A
+  500 mA source (UP-008), VBUS 4.4 V at the device:
+    Wi-Fi TX peak 0.345 A -> 155 mA left for backlight and sound at that instant
+    backlight 100 % (  49 mA avg) -> sound peak current  105 mA -> 0.20 W average sine (-8.8 dB re 1.49 W)
+    backlight  50 % (  25 mA avg) -> sound peak current  130 mA -> 0.24 W average sine (-7.9 dB re 1.49 W)
+    backlight  25 % (  12 mA avg) -> sound peak current  142 mA -> 0.27 W average sine (-7.5 dB re 1.49 W)
+    with the 0.5 A design bound instead of 355 mA: buck input alone 0.478 A -> cannot be guaranteed
+
+==============================================================================
+10. Coordinator item: EN/UVLO divider 220k/100k and other ratios (same limits as section 2)
+==============================================================================
+  200k/100k 1 %: on 3.33..3.88 V, off 3.03..3.58 V; EN at 18 V <= 6.08 V, at 20 V <= 6.76 V; EN reaches 6 V at VBUS 17.8 V, 7 V at 20.7 V
+  220k/100k 1 %: on 3.54..4.14 V, off 3.23..3.82 V; EN at 18 V <= 5.70 V, at 20 V <= 6.34 V; EN reaches 6 V at VBUS 18.9 V, 7 V at 22.1 V
+  240k/100k 1 %: on 3.76..4.40 V, off 3.43..4.06 V; EN at 18 V <= 5.37 V, at 20 V <= 5.97 V; EN reaches 6 V at VBUS 20.1 V, 7 V at 23.5 V
+  A plain divider cannot give both 'on below 4.0 V' (gain max <= 3.13) and 'EN <= 6 V at 20 V' (gain min >= 3.33).
+
+==============================================================================
+11. Coordinator item: CC sensing alternatives compared
+==============================================================================
+  A. Split Rd 2.7k + 2.7k, tap to the ADC (proposed)
+    Rd 5400 ohm (+5.9 %, 1 % parts +4.8..+6.9 %); ratio 0.500; pin at 3 A source 0.66-1.03 V (must be <= 1.4 V); source impedance at the pin 1.35k
+    pin held at 0 V (unpowered clamp worst case, 60 us power-up glitch, or firmware fault): Rd becomes 2700 ohm (-47 %)
+      default source, minimum current: CC = 0.17 V, source needs >= 0.25 V to see a sink -> READS AS NO SINK (Ra)
+      1.5 A   source, minimum current: CC = 0.44 V, source needs >= 0.45 V to see a sink -> READS AS NO SINK (Ra)
+      3 A     source, minimum current: CC = 0.81 V, source needs >= 0.85 V to see a sink -> READS AS NO SINK (Ra)
+    pin driven to 3.3 V by a firmware fault, 10k Rp source: CC = 3.66 V (source sees 'open' above 2.60 V)
+    CC shorted to 20 V: current into the pin clamp 4.74 mA; time constant with 100 nF 0.14 ms
+  B. Split Rd 1.8k over 3.3k, tap to the ADC (proposed)
+    Rd 5100 ohm (+0.0 %, 1 % parts -1.0..+1.0 %); ratio 0.647; pin at 3 A source 0.85-1.33 V (must be <= 1.4 V); source impedance at the pin 1.16k
+    pin held at 0 V (unpowered clamp worst case, 60 us power-up glitch, or firmware fault): Rd becomes 1800 ohm (-65 %)
+      default source, minimum current: CC = 0.11 V, source needs >= 0.25 V to see a sink -> READS AS NO SINK (Ra)
+      1.5 A   source, minimum current: CC = 0.30 V, source needs >= 0.45 V to see a sink -> READS AS NO SINK (Ra)
+      3 A     source, minimum current: CC = 0.54 V, source needs >= 0.85 V to see a sink -> READS AS NO SINK (Ra)
+    pin driven to 3.3 V by a firmware fault, 10k Rp source: CC = 3.56 V (source sees 'open' above 2.60 V)
+    CC shorted to 20 V: current into the pin clamp 8.02 mA; time constant with 100 nF 0.12 ms
+  C. Rd 5.1k kept whole, separate 100k/100k divider to the ADC (this review)
+    Rd 4973 ohm (-2.5 %, 1 % parts -3.5..-1.5 %); ratio 0.500; pin at 3 A source 0.66-1.03 V (must be <= 1.4 V); source impedance at the pin 50.00k
+    pin held at 0 V (unpowered clamp worst case, 60 us power-up glitch, or firmware fault): Rd becomes 4853 ohm (-5 %)
+      default source, minimum current: CC = 0.31 V, source needs >= 0.25 V to see a sink -> ok
+      1.5 A   source, minimum current: CC = 0.80 V, source needs >= 0.45 V to see a sink -> ok
+      3 A     source, minimum current: CC = 1.46 V, source needs >= 0.85 V to see a sink -> ok
+    pin driven to 3.3 V by a firmware fault, 10k Rp source: CC = 1.74 V (source sees 'open' above 2.60 V)
+    CC shorted to 20 V: current into the pin clamp 0.13 mA; time constant with 100 nF 5.00 ms
+  Comparators instead of the ADC: 1 dual comparator + reference divider = at least 4 more parts; no gain over C.
+  One threshold only (default vs 1.5 A and above), CC = 0.655 V: pin 328 mV with ratio 0.5; the 3 A band still reaches 2.04 V at CC,
+  so the start-up rule still needs the divider. Dropping the 1.5 A / 3 A split saves firmware, not parts.
+
+==============================================================================
+12. Coordinator item: selected capacitors (effective values from docs/research/passives-selection.md section 3)
+==============================================================================
+  C1  4.7 uF 50 V: 3.45-5.25 uF effective.  Type-C sink limit 1-10 uF (R2.0 Table 4-3): ok.
+  C2  10 uF 16 V: 4.71-11.2 uF.  TPS62162: '10 uF is sufficient and is recommended', no minimum given (SLVSAM2E p.16).
+      Candidate TPS629210: effective CI minimum 3 uF (SLVSGE0B p.4): ok with 4.71 uF, margin 1.6 x.
+  C3+C4 22 uF 25 V X7S x 2: 27.6-50 uF (+ about 11 uF in the module).
+      TPS62162 Table 2 (p.14): 2.2 uH proven with 10-200 uF nominal, +-20 % assumed -> 8-240 uF: ok.
+      Candidate TPS629210: effective CO 10-100 uF (p.4): ok.
+  16 V rating of C2/C5: steady worst case on 5V0 is VOVC max 5.9 V (not 5.7 V) -> 2.7 x.
+      output follows a fast input step with tau = RON 34 mohm x 9.4 uF = 0.32 us, shorter than tOVC 5 us typ:
+      output follows a fast input step with tau = RON 58 mohm x 9.4 uF = 0.55 us, shorter than tOVC 5 us typ:
+      so a fast surge on a LIVE input reaches the 5V0 rail before the clamp acts. The capacitors (16 V) are safe;
+      the MAX98357A (6 V abs max) is the weak part. Slow sources (USB PD slew <= 30 mV/us -> 0.15 V in 5 us) are no problem.
+  Inrush with the real maximum 5V0 capacitance 22.5 uF: dVdt open 493 mA typ; CdVdt 22 nF 43 mA

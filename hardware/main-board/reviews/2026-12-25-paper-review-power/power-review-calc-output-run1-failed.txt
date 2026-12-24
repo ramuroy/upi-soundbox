@@ -1,0 +1,93 @@
+
+==============================================================================
+1. TPS259531 current limit (SLVSE57C p.7 table, p.21 Eq. 4)
+==============================================================================
+  tested row RILM=  487 ohm: eq gives 4.147 A; table 3.87/4.17/4.42 A -> min/typ=0.928 max/typ=1.060
+  tested row RILM= 1780 ohm: eq gives 1.164 A; table 1.09/1.17/1.24 A -> min/typ=0.932 max/typ=1.060
+  tested row RILM= 4420 ohm: eq gives 0.492 A; table 0.46/0.49/0.52 A -> min/typ=0.939 max/typ=1.061
+  RILM=1020 ohm 1%: nominal 2.001 A; interpolated range 1.839 .. 2.144 A (row ratios 0.928/1.061; not a tested point)
+  RILM=1470 ohm 1%: nominal 1.401 A; interpolated range 1.287 .. 1.501 A (row ratios 0.928/1.061; not a tested point)
+
+==============================================================================
+2. TPS259531 EN/UVLO divider 200k/100k (SLVSE57C p.8: VUVLO(R) 1.13-1.27, (F) 1.03-1.17, IEN +-0.1 uA)
+==============================================================================
+  divider gain VIN/VEN: 2.9604 .. 3.0404; leakage shift +-20 mV at VIN
+  turn-on  VIN: 3.325 .. 3.882 V   (report: 3.39-3.81)
+  turn-off VIN: 3.029 .. 3.577 V   (report: 3.09-3.51)
+  VIN= 5.5 V -> EN = 1.81 .. 1.86 V  (recommended max 6 V, abs max 7 V, p.5)
+  VIN=12.0 V -> EN = 3.95 .. 4.05 V  (recommended max 6 V, abs max 7 V, p.5)
+  VIN=18.0 V -> EN = 5.92 .. 6.08 V  (recommended max 6 V, abs max 7 V, p.5)
+  VIN=20.0 V -> EN = 6.58 .. 6.76 V  (recommended max 6 V, abs max 7 V, p.5)
+
+==============================================================================
+3. TPS259531 overvoltage clamp: dissipation and junction temperature
+==============================================================================
+  VCLAMP 5.2-5.7 V at 10 mA (p.7); VOVC 5.5-5.9 V (p.7): below VOVC the output follows the input,
+  so the 5V0 rail ceiling is 5.9 V, not 5.7 V.  RthJA 65.6 C/W (p.6, JEDEC board).  TSD 157 C typ (p.8).
+  power that reaches TSD(typ) at Ta=60 C: 1.48 W ; at 25 C: 2.01 W
+    VIN |    in reset (LCD+buck IQ+LED), est |  idle, Wi-Fi on, backlight on, est |        speaking, normal worst case
+    6.0 |           0.02 W  Tj     61 C ok   |           0.16 W  Tj     70 C ok   |           0.80 W  Tj    112 C ok  
+    9.0 |           0.08 W  Tj     65 C ok   |           0.76 W  Tj    110 C ok   |            3.80 W  Tj    309 C TSD
+   12.0 |           0.14 W  Tj     69 C ok   |           1.36 W  Tj    149 C >125 |            6.80 W  Tj    506 C TSD
+   15.0 |           0.20 W  Tj     73 C ok   |            1.96 W  Tj    189 C TSD |            9.80 W  Tj    703 C TSD
+   18.0 |           0.26 W  Tj     77 C ok   |            2.56 W  Tj    228 C TSD |           12.80 W  Tj    900 C TSD
+   20.0 |           0.30 W  Tj     79 C ok   |            2.96 W  Tj    254 C TSD |           14.80 W  Tj   1031 C TSD
+
+==============================================================================
+4. Inrush at plug-in (SLVSE57C p.8 SRon typ; p.21 Eq.3; SLVSAM2E p.11 soft start 'about 25 mV/us')
+==============================================================================
+  5V0 capacitance nominal 20.1 uF; 3V3 capacitance nominal 44 uF (+ module)
+  dVdt open, 5 V (typ)    : slew 21.90 V/ms -> cap current  440.2 mA, ramp to 5 V in  0.23 ms, charge above 100 mA:   77.7 uC
+  dVdt open, 12 V (typ)   : slew 38.20 V/ms -> cap current  767.8 mA, ramp to 5 V in  0.13 ms, charge above 100 mA:   87.4 uC
+  CdVdt 10 nF             : slew  4.20 V/ms -> cap current   84.4 mA, ramp to 5 V in  1.19 ms, charge above 100 mA:    0.0 uC
+  CdVdt 22 nF             : slew  1.91 V/ms -> cap current   38.4 mA, ramp to 5 V in  2.62 ms, charge above 100 mA:    0.0 uC
+  CdVdt 47 nF             : slew  0.89 V/ms -> cap current   18.0 mA, ramp to 5 V in  5.60 ms, charge above 100 mA:    0.0 uC
+  C1 4.7 uF direct on VBUS: 23.5 uC (USB 2.0 7.2.4.1 allows the equivalent of 10 uF: 50 uC)
+  buck soft start: 44 uF x 25 mV/us = 1.10 A inductor current for 132 us (typ);
+    ILIMF min 1.45 A (12 V, 25 C) -> the start may run in current limit, which is allowed
+    energy into 3V3 caps 240 uJ -> about 56 uC from 5 V, 94 uC if the buck starts at 3 V
+
+==============================================================================
+5. Hot-plug overshoot on VBUS: series R-L (cable) into the input network
+==============================================================================
+  Model: ideal step, cable R and L, eFuse still off. 'X7R' uses an ASSUMED curve C(v)=C0/(1+(v/12)^2)
+  (about -15 % at 5 V, -50 % at 12 V). It is an illustration, not a datasheet curve.
+  report: 4.7 uF only (linear C)
+    step  5.5 V: peak   9.9   10.1    8.7    9.8    8.4  V  -> worst  10.1 V = 1.83 x
+    step  9.0 V: peak  16.2   16.5   14.3   16.0   13.8  V  -> worst  16.5 V = 1.83 x
+    step 12.0 V: peak  21.7   21.9   19.0   21.3   18.4  V  -> worst  21.9 V = 1.83 x
+    step 20.0 V: peak  36.1   36.6   31.7   35.5   30.7  V  -> worst  36.6 V = 1.83 x
+  report: 4.7 uF only (assumed X7R)
+    step  5.5 V: peak  11.1   11.3    9.5   10.9    9.2  V  -> worst  11.3 V = 2.05 x
+    step  9.0 V: peak  21.5   22.0   17.8   21.0   17.0  V  -> worst  22.0 V = 2.44 x
+    step 12.0 V: peak  34.8   35.7   27.8   33.9   26.3  V  -> worst  35.7 V = 2.98 x
+    step 20.0 V: peak 109.2  113.3   79.6  105.4   73.6  V  -> worst 113.3 V = 5.67 x
+  fix: 0.1 uF + (4.7 uF in series 1 ohm)
+    step  5.5 V: peak   5.7    6.0    5.7    6.2    5.8  V  -> worst   6.2 V = 1.14 x
+    step  9.0 V: peak   9.3    9.8    9.3   10.2    9.5  V  -> worst  10.2 V = 1.14 x
+    step 12.0 V: peak  12.4   13.1   12.3   13.6   12.7  V  -> worst  13.6 V = 1.14 x
+    step 20.0 V: peak  20.7   21.9   20.6   22.7   21.1  V  -> worst  22.7 V = 1.14 x
+  TI SLUAAL8: 0.1 uF + (2.2 uF + 2 ohm)
+    step  5.5 V: peak   6.8    6.0    5.7    6.1    5.8  V  -> worst   6.8 V = 1.23 x
+    step  9.0 V: peak  11.1    9.8    9.4   10.0    9.5  V  -> worst  11.1 V = 1.23 x
+    step 12.0 V: peak  14.8   13.1   12.5   13.3   12.7  V  -> worst  14.8 V = 1.23 x
+    step 20.0 V: peak  24.6   21.8   20.9   22.2   21.1  V  -> worst  24.6 V = 1.23 x
+    (cable cases L/R: 0.3 uH/30 mohm, 1.0 uH/50 mohm, 1.0 uH/150 mohm, 2.0 uH/100 mohm, 2.0 uH/250 mohm)
+  Limits: TPS259531 IN abs max 20 V (p.5); TPS25947 IN abs max 28 V (SLVSFC9C p.7).
+
+==============================================================================
+6. TPS62162 buck (SLVSAM2E)
+==============================================================================
+  VIN 5.9 V, fsw 2.25 MHz (typ, Fig.21): ripple 0.37 A pp; peak at 0.52 A load 0.70 A; PSM below 0.18 A
+  VIN 5.0 V, fsw 2.25 MHz (typ, Fig.21): ripple 0.28 A pp; peak at 0.52 A load 0.66 A; PSM below 0.14 A
+  VIN 4.0 V, fsw 1.10 MHz (typ, Fig.21): ripple 0.30 A pp; peak at 0.52 A load 0.67 A; PSM below 0.15 A
+  current-limit peak, VIN 5.9 V, VOUT 3.3 V: 2.45 + (5.9-3.3)*30ns/1.76uH = 2.49 A  (2.45 A is the 12 V / 25 C max only, p.6)
+  current-limit peak, VIN 5.9 V, VOUT 0.0 V: 2.45 + (5.9-0.0)*30ns/1.76uH = 2.55 A  (2.45 A is the 12 V / 25 C max only, p.6)
+  inductor DFE252012F-2R2M=P2 (Murata JETE243A-0017D-01 p.2): 3.3 A (-30 % L) max, 2.3 A (40 C rise), 82 mohm max
+Traceback (most recent call last):
+  File "hardware/main-board/reviews/2026-12-25-paper-review-power/power-review-calc.py", line 122, in <module>
+    print("  output: 3.3 V x (1-3.5 %) .. (1+4 %) in power-save = %.3f .. %.3f V; PWM +-3 %% = %.3f .. %.3f V (p.6)"
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          % (3.3 * 0.965, 3.3 * 1.04, 3.3 * 0.97, 3.3 * 1.03))
+          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: stray % at position 25 or unexpected format character ')' at position 26
