@@ -455,8 +455,7 @@ No test point on the buck's switch node: it adds noise for no benefit.
 | analog.com | Refused scripted download twice. The repo copy of the MAX98357A sheet was used |
 | Other distributors | Only DigiKey India was read |
 
-Documents used that are not in the repo library (scratch folder
-a scratch folder (`review-power/ds/`), and `ds2/` for the TVS):
+Documents used that are not in the repo library (read from a scratch folder, not kept):
 
 | Document | Number, revision | SHA-256 (first 16) |
 |---|---|---|
