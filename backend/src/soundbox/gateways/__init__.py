@@ -6,13 +6,14 @@ from collections.abc import Callable
 
 from soundbox.clock import Clock
 from soundbox.config import ConfigError, Settings
-from soundbox.gateways import mock
+from soundbox.gateways import cashfree, mock
 from soundbox.gateways.base import GatewayAdapter
 
 AdapterFactory = Callable[[Settings, Clock], GatewayAdapter]
 
 # Registration: one line per adapter module.
 FACTORIES: dict[str, AdapterFactory] = {
+    "cashfree": cashfree.build,
     "mock": mock.build,
 }
 

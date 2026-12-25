@@ -44,8 +44,10 @@ def main() -> None:
         backend = build_backend(settings)
     except ConfigError as exc:
         sys.exit(f"soundbox-server: {exc}")
-    if settings.is_production and "mock" in backend.gateways:
-        log.warning(logger, "backend.mock_gateway_in_production")
+    for name, adapter in backend.gateways.items():
+        if settings.is_production and adapter.sandbox:
+            # Its payments are simulated: nothing it reports is money.
+            log.warning(logger, "backend.sandbox_gateway_in_production", gateway=name)
     uvicorn.Server(uvicorn_config(create_app(backend), settings)).run()
 
 

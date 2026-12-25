@@ -26,7 +26,6 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
-from urllib.parse import quote
 
 import httpx
 
@@ -35,7 +34,6 @@ from soundbox.clock import Clock
 from soundbox.config import Settings, secret_from_env
 from soundbox.crypto import constant_time_equal, hmac_sha256
 from soundbox.gateways.base import (
-    UPI_RECOMMENDED_MAX_BYTES,
     GatewayAdapter,
     GatewayError,
     NotSupported,
@@ -48,6 +46,7 @@ from soundbox.gateways.base import (
     WebhookMalformed,
     WebhookRejected,
 )
+from soundbox.gateways.upi import demo_upi
 
 logger = logging.getLogger(__name__)
 
@@ -68,32 +67,6 @@ class _Qr:
     expires_at: int
     state: QrState = QrState.PENDING
     payments: list[PaymentEvent] = field(default_factory=list)
-
-
-def rupees(paise: int) -> str:
-    """Paise as the `am` parameter: rupees with exactly two decimals."""
-    return f"{paise // 100}.{paise % 100:02d}"
-
-
-def build_upi(*, payee_name: str, reference: str, amount: int) -> str:
-    """A `upi://pay` string of at most 192 bytes; the shop name is shortened to fit."""
-    name = payee_name.strip() or "Shop"
-    while True:
-        params = [
-            ("pa", PAYEE_ADDRESS),
-            ("pn", name),
-            ("mc", "0000"),
-            ("tr", reference),
-            ("am", rupees(amount)),
-            ("cu", "INR"),
-            ("mode", "15"),
-            ("purpose", "00"),
-            ("qrMedium", "04"),
-        ]
-        upi = "upi://pay?" + "&".join(f"{k}={quote(v, safe='@')}" for k, v in params)
-        if len(upi.encode()) <= UPI_RECOMMENDED_MAX_BYTES or len(name) <= 1:
-            return upi
-        name = name[:-1].rstrip() or "S"
 
 
 def sign(secret: str, timestamp: str, raw_body: bytes) -> str:
@@ -136,7 +109,12 @@ class MockGateway(GatewayAdapter):
             amount=request.amount,
             expires_at=request.expires_at,
         )
-        upi = build_upi(payee_name=request.payee_name, reference=reference, amount=request.amount)
+        upi = demo_upi(
+            payee_address=PAYEE_ADDRESS,
+            payee_name=request.payee_name,
+            reference=reference,
+            amount=request.amount,
+        )
         return QrCode(reference=reference, upi=upi, expires_at=request.expires_at)
 
     async def close_qr(self, reference: str) -> None:

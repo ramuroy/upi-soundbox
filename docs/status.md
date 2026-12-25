@@ -77,10 +77,12 @@ Read alongside this:
 - **Gateway sandboxes tested.** Cashfree worked first-hand. Two limits: its sandbox QR holds a web
   link to a simulator, not a `upi://` string, and what its production QR holds is not verified.
 - **Backend written** (`backend/`): sales, signed notifications counted once, the authenticated
-  device link, a mock gateway and a device simulator. 608 tests pass.
+  device link, a mock gateway and a device simulator.
+- **Cashfree sandbox adapter written** (UP-026) and tested against recorded sandbox traffic. It has
+  not called Cashfree itself yet: that needs the owner's own sandbox keys. 776 backend tests pass.
 - **Device logic written** (`firmware/`): amount entry, keypad, device link, sale states,
   announcements, QR layout and USB power classes, tested on a PC with memory-error checking on.
-- **The tests were tested.** Faults were planted on purpose: the backend tests catch 46 of 47 and
+- **The tests were tested.** Faults were planted on purpose: the backend tests catch 57 of 58 and
   the firmware tests 86 of 87. The two left over cannot happen in the running code.
 - **Paper reviews of the October circuit.** Three blockers and ten major findings between them,
   some of them the same fault found twice. The main ones:
@@ -98,7 +100,8 @@ Read alongside this:
 
 1. **Corrected design record** for the board: parts, pin map, scripted power budget, and a
    comparison for each choice that is the owner's. *In progress.*
-2. **Cashfree adapter** in the backend. *In progress.*
+2. **One real sale in Cashfree's sandbox** with the owner's own sandbox keys
+   (`backend/README.md` gives the command).
 3. **ESP-IDF application** around the tested logic: display, audio, Wi-Fi, set-up, updates.
    *In progress.*
 4. **Schematic review of UP-013 to UP-017** against the corrected design record. The owner can

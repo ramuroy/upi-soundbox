@@ -68,7 +68,10 @@ class QrRequest:
 class QrCode:
     reference: str  # the ID that the gateway's notifications and status calls use for this QR
     upi: str  # the raw `upi://pay?...` string; the device draws it byte for byte
-    expires_at: int  # Unix seconds, as the gateway reports it
+    # Unix seconds. The adapter promises the QR can be paid until then, so a gateway
+    # with short-lived QRs returns less than `QrRequest.expires_at`. The device's
+    # countdown ends at the earlier of the two.
+    expires_at: int
 
 
 @dataclass(frozen=True, slots=True)

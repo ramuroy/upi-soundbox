@@ -7,7 +7,7 @@ The server side of upi-soundbox. It does three jobs:
 3. It takes the gateway's signed payment notification, records it once, and tells the right
    device once.
 
-It also holds a mock gateway and a device simulator, so the whole flow runs on one laptop with
+It also holds a mock gateway, a Cashfree adapter and a device simulator, so the whole flow runs on one laptop with
 no gateway account and no hardware.
 
 The design is in `../docs/architecture.md`. The wire format is in `../docs/protocol.md`. This
@@ -17,9 +17,12 @@ README only says how to run what is here.
 
 Read this first.
 
-- **Nothing here has run against a real payment gateway.** The only gateway adapter is the mock.
+- **Nothing here has run against a live payment gateway.** The Cashfree adapter was written from
+  recorded sandbox traffic and is tested against those recordings. The adapter itself has not yet
+  talked to Cashfree, neither sandbox nor production.
 - **Nothing here has run against real hardware.** The only device is the simulator in this folder.
-- The mock gateway's QR cannot be paid. Its payee address is `mock@upisb.invalid`, which no UPI
+- The mock gateway's QR cannot be paid, and neither can the QR shown with the Cashfree sandbox.
+  The mock's payee address is `mock@upisb.invalid`, which no UPI
   app can resolve. "Payment" means a signed HTTP request the mock sends to the backend.
 - The test suite passes (see "Tests"). It covers the guarantees G1 to G6 of the architecture.
   Passing tests are not a security review. Nobody other than the author has reviewed this code.
@@ -103,6 +106,56 @@ then start the simulator again. The payment is announced when it reconnects, onc
 `--state-file sim.state.json` so the simulator remembers its last message number across restarts,
 as the real device does in flash.
 
+## Cashfree
+
+The adapter uses Cashfree's Payment Gateway: one order and one UPI QR attempt per sale. Findings
+and transcripts are in `../docs/research/gateway-sandboxes.md`.
+
+```sh
+SOUNDBOX_GATEWAYS=mock,cashfree
+SOUNDBOX_CASHFREE_ENV=sandbox
+SOUNDBOX_CASHFREE_APP_ID=<your test App ID>
+SOUNDBOX_CASHFREE_SECRET_KEY=<your test secret>
+SOUNDBOX_PUBLIC_URL=https://<address Cashfree can reach>
+```
+
+Then create the shop with `soundboxctl merchant add --name "My Shop" --gateway cashfree`.
+Notifications go to `<SOUNDBOX_PUBLIC_URL>/gw/cashfree/webhook`; nothing has to be set in
+Cashfree's dashboard. If the address is not `https://`, the sandbox works without notifications and
+a payment is found only when the countdown ends.
+
+What to know:
+
+- **In the sandbox the device shows a stand-in QR.** Cashfree's sandbox QR holds an `https://`
+  link to a simulator page. The device accepts only `upi://` strings, and that rule stays. So the
+  device gets `upi://pay?pa=cashfree-sandbox@upisb.invalid&...` with our sale ID in `tr`. No UPI app
+  can pay it. The adapter's `simulate_payment` plays the customer.
+- **In production a QR that is not `upi://`, or is for another amount, fails the sale.**
+- **The countdown is at most 140 seconds,** whatever the shop's `--ttl` says. Cashfree lets a
+  payment attempt live 3 minutes at most. We ask for 170 seconds, to allow for clock differences,
+  and stop the countdown 30 seconds before that, because the one attempt watched to its end stopped
+  26 seconds early. A shop with `--ttl 90` gets 60 seconds.
+- **Cancelling does not stop a customer who already has the QR open.** Their payment is recorded
+  and announced as a late one.
+- **Each payment is notified twice** by Cashfree and counted once, by its `cf_payment_id`.
+- **Notifications up to an hour old are accepted.** Cashfree repeats a failed one after 2, 10 and 30
+  minutes and does not say whether the repeat has a new timestamp. An old notification cannot do
+  harm: its payment is either counted already or was missed.
+- **Production mode** needs `SOUNDBOX_ENV=production`, a public `https://` address, an App ID that is
+  not a test one, and `SOUNDBOX_CASHFREE_CUSTOMER_PHONE`. Cashfree also has to enable the QR channel
+  for the account.
+
+One real sandbox sale with your own keys (opt-in, no money moves):
+
+```sh
+export SOUNDBOX_CASHFREE_ENV=sandbox
+export SOUNDBOX_CASHFREE_APP_ID=<your test App ID>
+read -rs SOUNDBOX_CASHFREE_SECRET_KEY && export SOUNDBOX_CASHFREE_SECRET_KEY
+uv run python tools/cashfree_sandbox_sale.py
+```
+
+It prints `PASS` and exits with 0 if the payment was found. Without sandbox keys it does nothing.
+
 ## Tests
 
 ```sh
@@ -130,6 +183,7 @@ minutes.
 | `test_e2e.py` | whole sales through simulator, backend and mock gateway |
 | `test_devsim.py` | the device's own rules, against a fake or hostile server |
 | `test_gateways.py` | the mock gateway and the adapter interface, with a second adapter |
+| `test_cashfree.py` | the Cashfree adapter against recorded sandbox answers (`fake_cashfree.py`, `recorded/`), alone and through the whole backend |
 | `test_cli.py` | `soundboxctl` |
 | `test_logging.py` | no key, proof, tag, signature or full payer address in any log line |
 | `test_security.py` | constant-time comparisons, limiter, attacks that cross module boundaries |
@@ -141,7 +195,7 @@ minutes.
 
 `tools/fault_injection.py` plants one fault at a time in a temporary copy (skip the signature
 check, announce a wrong amount, acknowledge before storing) and runs the tests that should catch
-it. Results are in `tests/fault-injection-results.txt`. One of the 47 faults is not caught:
+it. Results are in `tests/fault-injection-results.txt`. One of the 58 faults is not caught:
 "paid QR closed at gateway". It cannot happen today, because marking a sale paid also clears its
 booked close in the same transaction. The check it removes is a second line of defence.
 
@@ -161,6 +215,10 @@ booked close in the same transaction. The check it removes is a second line of d
 | `SOUNDBOX_GATEWAYS` | `mock` | Adapters to load, comma-separated. |
 | `SOUNDBOX_MOCK_WEBHOOK_SECRET` | none | The mock gateway's signing secret. Required in production if `mock` is loaded. |
 | `SOUNDBOX_MOCK_PAY_TOKEN` | none | Token for `POST /mock/pay`. In production the route does not exist unless this is set. |
+| `SOUNDBOX_CASHFREE_ENV` | none | `sandbox` or `production`. Required if `cashfree` is loaded. It selects one of two fixed addresses. |
+| `SOUNDBOX_CASHFREE_APP_ID` | none | Cashfree App ID. |
+| `SOUNDBOX_CASHFREE_SECRET_KEY` | none | Cashfree secret key. It also verifies the notifications. |
+| `SOUNDBOX_CASHFREE_CUSTOMER_PHONE` | `9999999999` in the sandbox | 10 digits, sent as the customer of every order. Required in production: use the shop's own number. |
 | `SOUNDBOX_LOG_LEVEL` | `INFO` | Logs are JSON lines on stderr. |
 | `SOUNDBOX_DEVSIM_KEY` | none | Simulator only: the device key, if `--key-file` is not used. |
 
@@ -245,7 +303,7 @@ backend/
     crypto.py                 HMAC proofs and tags, session key, device-key wrapping
     link/                     the device link: wire format, handshake, sessions, rate limiter
     sales/                    the sale state machine: ledger (transactions), service
-    gateways/                 base.py (the adapter interface), mock.py
+    gateways/                 base.py (the adapter interface), mock.py, cashfree.py, upi.py
     webhooks.py               POST /gw/<adapter>/webhook
     reconcile.py              expiry, status checks, closing QRs
     store/                    SQLite: connection, migrations, queries
@@ -289,9 +347,9 @@ Done and tested here:
 
 Not done, or not proven:
 
-- **No real gateway adapter.** Real signature schemes, real status APIs and real failure
-  behaviour are untested. The adapter interface was shaped from gateway documentation
-  (`../docs/research/payment-gateways.md`), not from a working integration.
+- **No proven gateway integration.** The Cashfree adapter has only met recordings of the sandbox.
+  What a production QR holds, whether a new account gets the QR channel, and what happens when a
+  customer pays just after an attempt ends at a real bank are unknown.
 - **No real device.** Timing, memory and TLS behaviour of the ESP32 firmware are untested.
 - **No TLS in this process.** Put it behind a TLS-terminating proxy, and set
   `SOUNDBOX_FORWARDED_ALLOW_IPS` to that proxy, or the per-address handshake limit sees one

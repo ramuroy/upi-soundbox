@@ -35,6 +35,7 @@ table below is the only part that is updated in place; it shows which decisions 
 | UP-023 | Updates: two slots, signed images, automatic rollback | Going ahead as recommended (see note); owner may change it |
 | UP-024 | Firmware: ESP-IDF in C; device key in eFuse; logic tested on a PC | Going ahead as recommended (see note); owner may change it |
 | UP-025 | Gateway adapters behind one interface, with a built-in mock gateway | Going ahead as recommended (see note); owner may change it |
+| UP-026 | Cashfree's sandbox is the first real gateway adapter | Recommended; owner may change it. Not a choice of live gateway. |
 
 **Note on "going ahead as recommended".** On 25 December 2026 another of the owner's working
 sessions passed on his instruction to go ahead with recommendations. He has not read these entries
@@ -503,3 +504,29 @@ gateway inside the backend implements the same interface.
 **Given up:** the mock proves the backend's logic, not any real gateway's behaviour. Nothing may
 be claimed about real payments until an adapter has run against a real sandbox.
 
+## UP-026 · Cashfree's sandbox is the first real gateway adapter
+
+*25 December 2026 · recommended after the sandbox research · owner may change it*
+
+The backend gets an adapter for Cashfree's Payment Gateway, used against its sandbox. This does not
+choose a live gateway and opens no merchant account (UP-012 stands).
+
+**Why:** it is the only sandbox where all three needs worked first-hand: a UPI QR for one sale, a
+simulated payment and a signed notification
+([`research/gateway-sandboxes.md`](research/gateway-sandboxes.md), section 3).
+
+**What it means for the device:**
+
+- The sandbox QR holds a web link to a simulator. The device draws only `upi://` strings and that
+  rule stays, so sandbox sales show a stand-in QR that no UPI app can pay.
+- One payment attempt lives at most 3 minutes. The device counts down at most 140 seconds, whatever
+  sale time the shop is set to.
+- Cancelling does not stop a customer who already has the QR open. Such a payment arrives late and
+  is announced as late (UP-021).
+
+**Given up:** nothing is proven about production. What its QR holds, and whether a new account gets
+the QR channel at all, are not verified. The adapter is tested against recorded traffic and has not
+yet called Cashfree itself.
+
+**Fallback:** Razorpay's UPI link in test mode, if two calls with the owner's test keys show that it
+works.

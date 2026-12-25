@@ -352,6 +352,85 @@ M = [
         "        if False:",
         "test_gateways.py",
     ),
+    (
+        "cashfree: signature not checked",
+        "gateways/cashfree.py",
+        "        if not constant_time_equal(expected.encode(), given.strip().encode()):",
+        "        if False:",
+        "test_cashfree.py",
+    ),
+    (
+        "cashfree: signature over parsed json",
+        "gateways/cashfree.py",
+        "        expected = sign(self._secret, stamp, raw_body)\n",
+        "        raw_body = json.dumps(json.loads(raw_body), separators=(',', ':')).encode()\n"
+        "        expected = sign(self._secret, stamp, raw_body)\n",
+        "test_cashfree.py",
+    ),
+    (
+        "cashfree: timestamp window not checked",
+        "gateways/cashfree.py",
+        "        if not -WEBHOOK_MAX_AHEAD <= age <= WEBHOOK_MAX_AGE:",
+        "        if False:",
+        "test_cashfree.py",
+    ),
+    (
+        "cashfree: simulates outside a sandbox",
+        "gateways/cashfree.py",
+        "        if not self.sandbox:",
+        "        if False:",
+        "test_cashfree.py",
+    ),
+    (
+        "cashfree: live gateway allowed in dev mode",
+        "gateways/cashfree.py",
+        "        if not settings.is_production:",
+        "        if False:",
+        "test_cashfree.py",
+    ),
+    (
+        "cashfree: web link accepted as a live QR",
+        "gateways/cashfree.py",
+        '        if not text.startswith("upi://"):',
+        "        if False:",
+        "test_cashfree.py",
+    ),
+    (
+        "cashfree: sandbox text passed to the device",
+        "gateways/cashfree.py",
+        "        if self.sandbox:",
+        "        if False:",
+        "test_cashfree.py",
+    ),
+    (
+        "cashfree: each notification is its own payment",
+        "gateways/cashfree.py",
+        '            event = _payment_event(payment, _dig(body, "data", "order", "order_id"))',
+        '            payment["cf_payment_id"] = headers["x-webhook-version"]\n'
+        '            event = _payment_event(payment, _dig(body, "data", "order", "order_id"))',
+        "test_cashfree.py",
+    ),
+    (
+        "cashfree: failed payment counted",
+        "gateways/cashfree.py",
+        '        if body["type"] != EVENT_PAID or _dig(payment, "payment_status") != PAID:',
+        "        if False:",
+        "test_cashfree.py",
+    ),
+    (
+        "cashfree: countdown as long as the shop asked",
+        "gateways/cashfree.py",
+        "            expires_at=ends_at - ATTEMPT_ENDS_EARLY_SECONDS,",
+        "            expires_at=request.expires_at,",
+        "test_cashfree.py",
+    ),
+    (
+        "cashfree: error text passed on",
+        "gateways/cashfree.py",
+        "            code = _error_code(reply)\n",
+        "            code = reply\n",
+        "test_cashfree.py",
+    ),
 ]
 
 

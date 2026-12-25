@@ -43,7 +43,7 @@ the case.
 6. The speaker announces the amount received.
 
 The gateway is not final. The backend works today with a built-in mock gateway, so the whole flow
-runs on one PC with no account. Cashfree's sandbox is the first real one being added
+runs on one PC with no account. Cashfree's sandbox is the first real one added
 ([`docs/research/gateway-sandboxes.md`](docs/research/gateway-sandboxes.md)).
 
 **Try it:** [`backend/README.md`](backend/README.md) starts the server and a simulated device, and
@@ -84,7 +84,7 @@ Details, the power budget and the draft BOM are in
 | Step | State |
 |---|---|
 | 1. Research and architecture | **Done** |
-| 2. Backend | **Works with the mock gateway**, 608 tests. Cashfree sandbox adapter in progress. |
+| 2. Backend | **Works with the mock gateway.** A Cashfree sandbox adapter is written and tested against recorded traffic, not yet against Cashfree itself. |
 | 3. Circuit board: schematic checked on paper, then layout and fabrication | Design being corrected after review; schematic not started |
 | 4. Firmware for the ESP32 | **Logic done and tested on a PC.** The application for the chip is in progress. Nothing has run on hardware. |
 | 5. Case | Not started |

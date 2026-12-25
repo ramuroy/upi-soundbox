@@ -16,7 +16,7 @@ from soundbox import gateways
 from soundbox.clock import Clock, ManualClock
 from soundbox.config import Settings
 from soundbox.crypto import constant_time_equal, hmac_sha256
-from soundbox.gateways import mock
+from soundbox.gateways import mock, upi
 from soundbox.gateways.base import (
     GatewayAdapter,
     GatewayError,
@@ -107,7 +107,7 @@ async def test_payee_address_cannot_be_resolved_by_any_upi_app(gateway: MockGate
 async def test_amount_has_exactly_two_decimals(gateway: MockGateway, paise: int, text: str) -> None:
     qr = await gateway.create_qr(_request(paise))
     assert parse_qs(urlsplit(qr.upi).query)["am"] == [text]
-    assert mock.rupees(paise) == text
+    assert upi.rupees(paise) == text
 
 
 @pytest.mark.parametrize(

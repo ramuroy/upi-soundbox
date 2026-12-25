@@ -58,3 +58,16 @@ killed    mock pays outside a sandbox  [test_gateways.py]
 RUN 2 (the two faults with new tests)
 killed    ack for unsent message accepted  [test_reliable.py]
 killed    device acks before storing  [test_devsim.py test_reliable.py]
+
+RUN 3 (25 December 2026, the 11 faults of the Cashfree adapter, added with it)
+killed    cashfree: signature not checked  [test_cashfree.py]
+killed    cashfree: signature over parsed json  [test_cashfree.py]
+killed    cashfree: timestamp window not checked  [test_cashfree.py]
+killed    cashfree: simulates outside a sandbox  [test_cashfree.py]
+killed    cashfree: live gateway allowed in dev mode  [test_cashfree.py]
+killed    cashfree: web link accepted as a live QR  [test_cashfree.py]
+killed    cashfree: sandbox text passed to the device  [test_cashfree.py]
+killed    cashfree: each notification is its own payment  [test_cashfree.py]
+killed    cashfree: failed payment counted  [test_cashfree.py]
+killed    cashfree: countdown as long as the shop asked  [test_cashfree.py]
+killed    cashfree: error text passed on  [test_cashfree.py]
