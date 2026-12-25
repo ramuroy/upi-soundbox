@@ -1,0 +1,29 @@
+date     2026-12-25 08:49:17
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+command  nice -n 10 build/fuzz -t setup -s 1 -T 60  -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-left -o found
+
+target setup, seed 1: the steps of the Wi-Fi set-up
+       0 s             3 cases      5415/s      3 inputs kept     87 edges
+
+fuzz_logic.c:1137: the set-up screen stays for ever (step 1)
+
+FAILED target setup seed 1 case 89 length 60
+input ff360c061a1a1a1a1a1a1a1a1a1a1a360cfd0c050000a9040022a9fd12ed64eede61d63ea28c83e09a43682453540ce0c63000000000ffffffffce02
+written to found/failed-setup.bin
+time     .031394022 s
+
+command  build/fuzz -t setup  -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-left -m -f found/failed-setup.bin
+shrunk from 60 to 4 bytes, still "fuzz_logic.c:1137":
+a94368ce
+
+command  build/fuzz -t setup  -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-left -v -x a94368ce
+  event 4: step 3, reason 0, on a network 1
+  event 5: step 4, reason 0, on a network 1
+  event 8: step 6, reason 4, on a network 1
+
+fuzz_logic.c:1137: the set-up screen stays for ever (step 1)
+
+FAILED target setup length 4
+input a94368ce
+end      2026-12-25 08:49:18

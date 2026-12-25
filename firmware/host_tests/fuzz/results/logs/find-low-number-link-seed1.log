@@ -1,0 +1,32 @@
+date     2026-12-25 08:53:02
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+command  nice -n 10 build/fuzz -t link -s 1 -T 100  -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k slow-upgrade -k setup-stays -k setup-left -o found
+
+target link, seed 1: the device against a hostile network
+       0 s             2 cases       338/s      2 inputs kept   1263 edges
+
+fuzz_link.c:716: payment 8 is acknowledged, but it was never announced (G3)
+
+FAILED target link seed 1 case 5556 length 137
+input 0800c6c60186f1ff378d3317010101011101ae000a7faeaeaeaeaeaeaeae12aeaeaeaeaeaeaeaeaeaeaeaeaeae0000aeae44bd017f142538aeaeaeaeaeafaeaeaeaeaeaeae19de4caeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeae606060606060606060606060606060606060606060606060606060aeaeaeaeae0000aeaeae21000000
+written to found/failed-link.bin
+time     20.498709829 s
+
+command  build/fuzz -t link  -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k slow-upgrade -k setup-stays -k setup-left -m -f found/failed-link.bin
+shrunk from 137 to 21 bytes, still "fuzz_link.c:716":
+000033000000ae000000aeae44bd7f00000000aeaf
+
+command  build/fuzz -t link  -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k slow-upgrade -k setup-stays -k setup-left -v -x 000033000000ae000000aeae44bd7f00000000aeaf
+  connect: link state 3
+  connect: link state 4
+  connect: link state 5
+  frame of 82 bytes, authentic, kind 1: {"t":"alert","msg":8,"code":"orphan","amount":100}
+    says: "Payment with no sale, check", 100 paise, voice 1
+  frame of 156 bytes, authentic, kind 1: {"t":"sale.paid","msg":7,"sale":"s_01JG0000000000000000000000","ref":"00112233aabbccdd","amount":12550,"late":false,"age":1}
+
+fuzz_link.c:716: payment 7 is acknowledged, but it was never announced (G3)
+
+FAILED target link length 21
+input 000033000000ae000000aeae44bd7f00000000aeaf
+end      2026-12-25 08:53:28

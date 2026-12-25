@@ -1,0 +1,25 @@
+date     2026-12-25 08:49:07
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+command  nice -n 10 build/fuzz -t json -s 1 -T 60  -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found
+
+target json, seed 1: the JSON reader and writer
+
+fuzz_text.c:90: 7, but the limit is 0
+
+FAILED target json seed 1 case 3 length 124
+input 7b2274223a2273616c652e70616964222c226d7367223a372c2273616c65223a22735f30314a4730303030303030303030303030303030303030303030222c22726566223a2230303131323233336161626263636464222c22616d6f756e74223a31323535302c226c617465223a66616c73652c22616765223a317d
+written to found/failed-json.bin
+time     .028880569 s
+
+command  build/fuzz -t json  -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -m -f found/failed-json.bin
+shrunk from 124 to 14 bytes, still "fuzz_text.c:90":
+7b22223a22222c226d7367223a37
+
+command  build/fuzz -t json  -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -v -x 7b22223a22222c226d7367223a37
+
+fuzz_text.c:90: 7, but the limit is 0
+
+FAILED target json length 14
+input 7b22223a22222c226d7367223a37
+end      2026-12-25 08:49:08

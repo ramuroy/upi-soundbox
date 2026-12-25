@@ -1,0 +1,13 @@
+date     2026-12-25 08:57:46
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t menu -s 1 -T 10 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/menu.txt
+
+target menu, seed 1: stored volume and language, then keys
+       0 s             0 cases         0/s      0 inputs kept      0 edges
+      10 s        326016 cases     32601/s    182 inputs kept    100 edges
+OK target menu seed 1 cases 326016 seconds 10 edges 100
+corpus: 30 of 182 inputs written, 100 edges
+exit     0
+end      2026-12-25 08:57:57

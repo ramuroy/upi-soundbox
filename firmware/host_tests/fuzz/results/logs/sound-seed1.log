@@ -1,0 +1,13 @@
+date     2026-12-25 08:59:04
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t sound -s 1 -T 10 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/sound.txt
+
+target sound, seed 1: tones, gaps and clips to samples
+       0 s             1 cases       170/s      1 inputs kept     67 edges
+      10 s           864 cases        85/s    101 inputs kept     98 edges
+OK target sound seed 1 cases 864 seconds 10 edges 98
+corpus: 18 of 101 inputs written, 98 edges
+exit     0
+end      2026-12-25 08:59:14

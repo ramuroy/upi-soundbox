@@ -1,0 +1,13 @@
+date     2026-12-25 08:58:54
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t wsmsg -s 1 -T 10 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/wsmsg.txt
+
+target wsmsg, seed 1: a WebSocket message from pieces
+       0 s             2 cases       218/s      2 inputs kept     39 edges
+      10 s         53056 cases      5305/s     61 inputs kept     52 edges
+OK target wsmsg seed 1 cases 53056 seconds 10 edges 52
+corpus: 9 of 61 inputs written, 52 edges
+exit     0
+end      2026-12-25 08:59:04

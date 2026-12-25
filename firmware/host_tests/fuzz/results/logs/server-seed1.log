@@ -1,0 +1,22 @@
+date     2026-12-25 09:00:16
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+files    9df15174dd0dc1899bc96cfa9e5b330b82830d32880c93ddb1197bc5c41fe2cd (sha256 of Makefile *.c *.h *.py)
+gcc      16.2.1, Python 3.13.17
+command  make server TREE=... SEED=1 SECONDS=60
+
+seed 1, 576 connections, 62 s
+         213 hello
+         695 message
+        2731 server messages into the C code
+          75 webhook
+          46 webhook answered 200
+          29 webhook answered 400
+2 findings
+        3  message: closed with 1011, UnicodeEncodeError
+           b'{"t":"sale.cancel","sale":"\\ud800"}'
+           hex "7b2274223a2273616c652e63616e63656c222c2273616c65223a225c7564383030227d"
+       74  the C code refuses a message of the server: 4400
+           b'{"t":"alert","msg":13,"code":"mismatch","amount":100000000000}'
+           hex "7b2274223a22616c657274222c226d7367223a31332c22636f6465223a226d69736d61746368222c22616d6f756e74223a3130303030303030303030307d"
+exit     1
+end      2026-12-25 09:01:22

@@ -1,0 +1,38 @@
+date     2026-12-25 08:49:08
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+command  nice -n 10 build/fuzz -t link -s 1 -T 60  -k uint-max -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found
+
+target link, seed 1: the device against a hostile network
+       0 s             2 cases       193/s      2 inputs kept   1263 edges
+
+fuzz_link.c:657: 57 rupees typed, 700 paise asked for
+
+FAILED target link seed 1 case 462 length 242
+input 08090acb61ff378d3317010101011101aeaeaeaeaededededededededededededededede77722cdd978989898989898989898989898989898989898989898989898989898989898989898989898989898989dededededededededededededededededededededededededede1000dededededede1f1f1f1f1f1f8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8bdededededededededededededededededededede2c1aa70a3ebc6bf6e89e6eed4b939bf8dededede9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f5aff005a5a005a00112804006a49f86d9cf1abf1b605c12f0103000001040000000000070000
+written to found/failed-link.bin
+time     1.088540849 s
+
+command  build/fuzz -t link  -k uint-max -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -m -f found/failed-link.bin
+shrunk from 242 to 27 bytes, still "fuzz_link.c:657":
+0000ae000000de00de0000000000de00000000000000000000891f
+
+command  build/fuzz -t link  -k uint-max -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -v -x 0000ae000000de00de0000000000de00000000000000000000891f
+  connect: link state 3
+  connect: link state 4
+  connect: link state 5
+  frame of 239 bytes, authentic, kind 1: {"t":"ready","time":1798156800,"cfg":{"payee":"Shop","min":100,"max":10000000,"ttl":300,"lang":"en"},"sale":{"sale":"s_01JG","ref":"00112233aabbccdd","amount":100,"upi":"upi://pay?pa=a@b&tr=s_01JG","ttl":2}}
+    screen: "Enter amount" -> "Scan & Pay with any UPI app" 1.00
+  frame of 145 bytes, authentic, kind 1: {"t":"ready","time":1798156800,"cfg":{"payee":"Shop","min":100,"max":10000000,"ttl":300,"lang":"en"},"sale":null}
+    screen: "Scan & Pay with any UPI app" -> "Not paid" 1.00
+  key 5
+    screen: "Not paid" -> "Enter amount" 
+  key 2
+  key 13
+    screen: "Enter amount" -> "Getting QR..." 1.00
+
+fuzz_link.c:657: 41 rupees typed, 100 paise asked for
+
+FAILED target link length 27
+input 0000ae000000de00de0000000000de00000000000000000000891f
+end      2026-12-25 08:49:13

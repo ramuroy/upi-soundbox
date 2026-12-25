@@ -1,0 +1,80 @@
+date     2026-12-25 09:11:28
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+files    68769057bda330e29e32a0187ef811560335855a384faba11c07188f9a477ee8 (sha256 of Makefile *.c *.h *.py)
+gcc      16.2.1, Python 3.13.17
+command  make smoke TREE=... SAN_LIBDIR=...
+
+target json, seed 1: the JSON reader and writer
+       0 s            98 cases      7403/s     98 inputs kept    474 edges
+       5 s         30656 cases      6126/s    409 inputs kept    477 edges
+OK target json seed 1 cases 30656 seconds 5 edges 477
+target msg, seed 1: the payload of a server frame
+       0 s           129 cases     10178/s    129 inputs kept    624 edges
+       5 s         41120 cases      8223/s    228 inputs kept    628 edges
+OK target msg seed 1 cases 41120 seconds 5 edges 628
+target form, seed 1: the Wi-Fi form and the page with network names
+       0 s            31 cases     20273/s     31 inputs kept    173 edges
+       5 s        119392 cases     23878/s     94 inputs kept    174 edges
+OK target form seed 1 cases 119392 seconds 5 edges 174
+target pack, seed 1: a voice pack and playing its clips
+       0 s            37 cases     22484/s     37 inputs kept    235 edges
+       5 s        161408 cases     32198/s     70 inputs kept    235 edges
+OK target pack seed 1 cases 161408 seconds 5 edges 235
+target update, seed 1: stored strings and the life of an update
+       0 s            44 cases      1237/s     44 inputs kept    174 edges
+       5 s         21376 cases      4269/s    185 inputs kept    174 edges
+OK target update seed 1 cases 21376 seconds 5 edges 174
+target menu, seed 1: stored volume and language, then keys
+       0 s            29 cases     36843/s     29 inputs kept    100 edges
+       5 s         68192 cases     13634/s    134 inputs kept    100 edges
+OK target menu seed 1 cases 68192 seconds 5 edges 100
+target link, seed 1: the device against a hostile network
+       1 s           170 cases       211/s    170 inputs kept   2030 edges
+       5 s           928 cases       182/s    340 inputs kept   2033 edges
+OK target link seed 1 cases 928 seconds 5 edges 2033
+target sale, seed 1: the device against a good server and bad luck
+       0 s            78 cases       201/s     78 inputs kept   1663 edges
+       5 s           640 cases       122/s    216 inputs kept   1666 edges
+OK target sale seed 1 cases 640 seconds 5 edges 1666
+target keypad, seed 1: contacts that bounce, in a matrix without diodes
+       0 s            17 cases        73/s     17 inputs kept    158 edges
+       5 s           480 cases        95/s     66 inputs kept    158 edges
+OK target keypad seed 1 cases 480 seconds 5 edges 158
+target amount, seed 1: keys to an amount
+       0 s            23 cases     18116/s     23 inputs kept    147 edges
+       5 s         22784 cases      4552/s    150 inputs kept    147 edges
+OK target amount seed 1 cases 22784 seconds 5 edges 147
+target power, seed 1: voltages on the CC pins to a power class
+       0 s            20 cases      3442/s     20 inputs kept    217 edges
+       5 s          5568 cases      1110/s    104 inputs kept    217 edges
+OK target power seed 1 cases 5568 seconds 5 edges 217
+target chord, seed 1: two keys held from power-up
+       0 s             6 cases     54285/s      6 inputs kept     23 edges
+       5 s        507296 cases    101458/s     28 inputs kept     23 edges
+OK target chord seed 1 cases 507296 seconds 5 edges 23
+target wsmsg, seed 1: a WebSocket message from pieces
+       0 s            11 cases      2877/s     11 inputs kept     52 edges
+       5 s         40224 cases      8041/s     62 inputs kept     52 edges
+OK target wsmsg seed 1 cases 40224 seconds 5 edges 52
+target setup, seed 1: the steps of the Wi-Fi set-up
+       0 s            23 cases     23932/s     23 inputs kept    120 edges
+       5 s         20672 cases      4129/s    105 inputs kept    120 edges
+OK target setup seed 1 cases 20672 seconds 5 edges 120
+target voice, seed 1: an amount to clips and back
+       0 s            16 cases     15261/s     16 inputs kept    142 edges
+       5 s         55072 cases     11010/s     85 inputs kept    142 edges
+OK target voice seed 1 cases 55072 seconds 5 edges 142
+target sound, seed 1: tones, gaps and clips to samples
+       0 s            19 cases       285/s     19 inputs kept     98 edges
+       5 s           736 cases       147/s     89 inputs kept     98 edges
+OK target sound seed 1 cases 736 seconds 5 edges 98
+target screen, seed 1: every screen with any text
+       0 s            54 cases       478/s     54 inputs kept    971 edges
+       5 s          3232 cases       642/s    139 inputs kept    971 edges
+OK target screen seed 1 cases 3232 seconds 5 edges 971
+target qr, seed 1: any bytes to a QR code on the panel
+       0 s            14 cases       132/s     14 inputs kept    505 edges
+       5 s           576 cases       113/s     30 inputs kept    505 edges
+OK target qr seed 1 cases 576 seconds 5 edges 505
+exit     0
+end      2026-12-25 09:13:13

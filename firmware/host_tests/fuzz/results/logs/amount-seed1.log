@@ -1,0 +1,13 @@
+date     2026-12-25 08:58:38
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t amount -s 1 -T 10 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/amount.txt
+
+target amount, seed 1: keys to an amount
+       0 s             2 cases      3263/s      2 inputs kept    121 edges
+      10 s         23072 cases      2303/s    143 inputs kept    146 edges
+OK target amount seed 1 cases 23072 seconds 10 edges 146
+corpus: 21 of 143 inputs written, 146 edges
+exit     0
+end      2026-12-25 08:58:48

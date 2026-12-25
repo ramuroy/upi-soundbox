@@ -1,0 +1,13 @@
+date     2026-12-25 08:58:17
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t screen -s 1 -T 10 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/screen.txt
+
+target screen, seed 1: every screen with any text
+       0 s             4 cases       154/s      4 inputs kept    780 edges
+      10 s          5088 cases       504/s    187 inputs kept    980 edges
+OK target screen seed 1 cases 5088 seconds 10 edges 980
+corpus: 50 of 187 inputs written, 980 edges
+exit     0
+end      2026-12-25 08:58:28

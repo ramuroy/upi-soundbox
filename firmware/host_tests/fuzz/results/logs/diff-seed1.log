@@ -1,0 +1,98 @@
+date     2026-12-25 08:59:14
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+files    9df15174dd0dc1899bc96cfa9e5b330b82830d32880c93ddb1197bc5c41fe2cd (sha256 of Makefile *.c *.h *.py)
+gcc      16.2.1, Python 3.13.17
+command  make diff TREE=... SEED=1 SECONDS=60
+
+seed 1, 194223 cases, 60 s
+       25184 cases device
+        9994 cases device, sent
+       29113 cases frame
+      116937 cases payload
+         792 cases payload, several reasons at once
+       22989 cases text
+          17 cases text, several reasons at once
+40 differences with a name, 0 cases without one
+
+      356  challenge | C 4400 | Python 1 | a name twice in one object
+           b'{"t":-0,"ns":"bfc0c1c2c3c4c5c6c7c8c9cacbcccdce","t":"challenge"}'
+       33  challenge | C 4400 | Python 1 | half a surrogate pair
+           b'{"t":"challenge","\\ud800":0,"ns":"bfc0c1c2c3c4c5c6c7c8c9cacbcccdce"}'
+        2  challenge | C 4400 | Python 1 | nesting deeper than 8
+           b'{"ref":[[[[[[[[1]]]]]]]],"t":"challenge","ns":"bfc0c1c2c3c4c5c6c7c8c9cacbcccdce"}'
+        6  challenge | C 4400 | Python 1 | over 512 bytes, not over 512 characters
+           b'{"x11":"\\u0041","t":"challenge\xee\x80\x80","t":"challenge","ns":"bfc0c1c2c3c4c5c6c7c8c9cacbcccdce","ns":"bfc0c1c2c3c4c5c6c7c8c9cacbcccdce"                                                                                                                                                                                                                                                                                                                                                                                              }'
+       30  payload | C 1 | Python 4400 | alert: bad msg
+           b'{"t":"alert","msg":0,"code":"orphan","amount":100}'
+       29  payload | C 1 | Python 4400 | ready.sale: bad amount
+           b'{"t":"ready","time":1798156800,"cfg":{"payee":"Test Shop","min":100,"max":10000000,"ttl":300,"lang":"en+hi"},"sale":{"sale":"\xef\xbf\xbf","ref":"00112233aabbccdd","amount":99,"upi":"upi://pay?pa=shop@bank&pn=Shop&tr=s_01JG&am=125.50&cu=INR","ttl":120}}'
+       79  payload | C 1 | Python 4400 | ready: bad limits
+           b'{"t":"ready","time":1798156800,"cfg":{"payee":"","min":100,"max":10000001,"ttl":300,"lang":"en+hi"},"sale":null}'
+      247  payload | C 1 | Python 4400 | sale.paid: bad amount
+           b'{"t":"sale.paid","msg":7,"sale":"\\t","ref":"00112233aabbccdd","amount":99,"late":false,"age":1}'
+       28  payload | C 1 | Python 4400 | sale.paid: bad msg
+           b'{"t":"sale.paid","msg":0,"sale":"rate","ref":"00112233aabbccdd","amount":12550,"late":false,"age":1}'
+       92  payload | C 1 | Python 4400 | sale.qr: bad amount
+           b'{"t":"sale.qr","ref":"00112233aabbccdd","sale":"\\ufeff","amount":1,"upi":"upi://pay?pa=shop@bank&pn=Shop&tr=s_01JG&am=125.50&cu=INR","ttl":300}'
+     3627  payload | C 4400 | Python 0 | a name twice in one object
+           b'{"t":"","t":""}'
+      625  payload | C 4400 | Python 0 | half a surrogate pair
+           b'{"t":"\\ud800"}'
+      615  payload | C 4400 | Python 0 | nesting deeper than 8
+           b'{"t":"x","d":[[[[[[[[1]]]]]]]]}'
+       32  payload | C 4400 | Python 1 | U+0000 in a string
+           b'{"t":"sale.closed","sale":"\\u0000","reason":"expired"}'
+      109  payload | C 4400 | Python 1 | a minus sign in front of a number
+           b'{"t":"alert","msg":10,"code":"orphan","amount":-0}'
+     4000  payload | C 4400 | Python 1 | a name twice in one object
+           b'{"t":[],"t":"alert","msg":10,"code":"orphan","amount":100}'
+      287  payload | C 4400 | Python 1 | age above 4294967295
+           b'{"t":"sale.paid","msg":7,"sale":"EN","ref":"00112233aabbccdd","amount":12550,"late":false,"age":4294967296}'
+      282  payload | C 4400 | Python 1 | alert amount above 99999999999
+           b'{"t":"alert","msg":10,"code":"orphan","amount":100000000000}'
+       38  payload | C 4400 | Python 1 | alert amount: negative
+           b'{"t":"alert","msg":10,"code":"orphan","amount":-1}'
+      568  payload | C 4400 | Python 1 | half a surrogate pair
+           b'{"t":"sale.closed","sale":"\\ud83dx","reason":"failed"}'
+      435  payload | C 4400 | Python 1 | msg above 9007199254740991
+           b'{"t":"alert","msg":9007199254740992,"code":"orphan","amount":100}'
+       30  payload | C 4400 | Python 1 | nesting deeper than 8
+           b'{"t":"alert","msg":10,"":[[[[[[[[1]]]]]]]],"code":"orphan","amount":100}'
+      102  payload | C 4400 | Python 1 | ready without the field sale
+           b'{"t":"ready","time":1798156800,"cfg":{"payee":"","min":100,"max":10000000,"ttl":300,"lang":"en+hi"}}'
+      149  payload | C 4400 | Python 1 | size above 4294967295
+           b'{"t":"ota.offer","version":"EN","url":"https://example.com/fw.bin","sha256":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","size":4294967296}'
+       87  payload | C 4400 | Python 1 | time above 9007199254740991
+           b'{"t":"ready","time":9007199254740992,"cfg":{"payee":"Test Shop","min":100,"max":10000000,"ttl":300,"lang":"en+hi"},"sale":null}'
+       12  payload | C 4400 | Python 1 | time: negative
+           b'{"t":"ready","time":-1,"cfg":{"payee":"Test Shop","min":100,"max":10000000,"ttl":300,"lang":"en+hi"},"sale":null}'
+      278  payload | C 4400 | Python 1 | ttl above 4294967295
+           b'{"t":"ready","time":1798156800,"cfg":{"payee":"rate","min":100,"max":10000000,"ttl":99999999999,"lang":"en+hi"},"sale":null}'
+      440  payload | C 4400 | Python 1 | upi without upi://
+           b'{"t":"sale.qr","ref":"00112233aabbccdd","sale":"\xc2\x85","amount":12550,"upi":"\\t","ttl":300}'
+       10  payload | C 4400 | Python 1 | url longer than 512 characters or 512 bytes
+           b'{"t":"ota.offer","version":"1.2.3","url":"https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sha256":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","size":1500000}'
+       16  payload | C 4400 | Python 1 | url without https:// and a host
+           b'{"t":"ota.offer","version":"EN","url":"https://","sha256":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","size":1500000}'
+        9  payload | C 4400 | Python 1 | version empty
+           b'{"t":"ota.offer","version":"","url":"https://a","sha256":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","size":1500000}'
+      125  payload | C 4400 | Python 1 | version longer than 32 characters or 128 bytes
+           b'{"size":1500000,"t":"ota.offer","version":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sha256":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","url":"https://example.com/fw.bin"}'
+        4  payload | C 4400 | Python UnicodeEncodeError | half a surrogate pair
+           b'{"t":"sale.qr","ref":"00112233aabbccdd","sale":"s_01JG0000000000000000000000","amount":12550,"upi":"upi://\\ud83d","ttl":300}'
+      379  welcome | C 4400 | Python 1 | a name twice in one object
+           b'{"t":1,"t":"welcome","proof":"9c08445f8e2a706c0efbbd69e25f39ae8c18fb616abe4d2ec4ea40de02dfdc12"}'
+       34  welcome | C 4400 | Python 1 | half a surrogate pair
+           b'{"\\ud800":1,"t":"welcome","proof":"9c08445f8e2a706c0efbbd69e25f39ae8c18fb616abe4d2ec4ea40de02dfdc12"}'
+        2  welcome | C 4400 | Python 1 | nesting deeper than 8
+           b'{"t":"welcome","x6":[[[[[[[["upi:/"]]]]]]]],"x63":"gateway","proof":"9c08445f8e2a706c0efbbd69e25f39ae8c18fb616abe4d2ec4ea40de02dfdc12"}'
+        8  welcome | C 4400 | Python 1 | over 512 bytes, not over 512 characters
+           b'{"t":"welcome","proof":"9c08445f8e2a706c0efbbd69e25f39ae8c18fb616abe4d2ec4ea40de02dfdc12","\\ud800":"\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9\xe2\x82\xb9"                                                                                                                                                                                                                                                                                                   }'
+        5  welcome | C 4400 | Python wrong proof | a name twice in one object
+           b'{"t":601,"t":"welcome","proof":"0000000000000000000000000000000000000000000000000000000000000000"}'
+        1  welcome | C 4400 | Python wrong proof | half a surrogate pair
+           b'{"t":"welcome","proof":"0000000000000000000000000000000000000000000000000000000000000000","\\ud800":""}'
+     1435  welcome | C 4401 | Python 4400 | a proof that is not 64 hex digits
+           b'{"t":"welcome"}'
+exit     0
+end      2026-12-25 09:00:16

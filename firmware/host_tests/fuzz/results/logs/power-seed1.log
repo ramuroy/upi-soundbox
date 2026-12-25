@@ -1,0 +1,13 @@
+date     2026-12-25 08:57:16
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t power -s 1 -T 10 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/power.txt
+
+target power, seed 1: voltages on the CC pins to a power class
+       0 s             1 cases      1122/s      1 inputs kept    166 edges
+      10 s          7744 cases       771/s    140 inputs kept    215 edges
+OK target power seed 1 cases 7744 seconds 10 edges 215
+corpus: 20 of 140 inputs written, 215 edges
+exit     0
+end      2026-12-25 08:57:26

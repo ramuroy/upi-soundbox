@@ -1,0 +1,13 @@
+date     2026-12-25 08:58:48
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t chord -s 1 -T 5 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/chord.txt
+
+target chord, seed 1: two keys held from power-up
+       0 s             1 cases      2648/s      1 inputs kept     15 edges
+       5 s        225504 cases     45100/s     30 inputs kept     23 edges
+OK target chord seed 1 cases 225504 seconds 5 edges 23
+corpus: 5 of 30 inputs written, 23 edges
+exit     0
+end      2026-12-25 08:58:54

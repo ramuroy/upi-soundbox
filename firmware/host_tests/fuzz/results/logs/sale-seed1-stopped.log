@@ -1,0 +1,22 @@
+date     2026-12-25 08:41:51
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t sale -s 1 -T 1200 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/sale.txt
+
+target sale, seed 1: the device against a good server and bad luck
+       0 s             3 cases       284/s      3 inputs kept   1204 edges
+      60 s         13568 cases       226/s    628 inputs kept   1667 edges
+     120 s         23008 cases       192/s    674 inputs kept   1667 edges
+     180 s         30912 cases       172/s    697 inputs kept   1667 edges
+     240 s         39872 cases       166/s    722 inputs kept   1668 edges
+     300 s         50176 cases       167/s    738 inputs kept   1668 edges
+     360 s         62784 cases       174/s    757 inputs kept   1669 edges
+     420 s         74624 cases       178/s    765 inputs kept   1669 edges
+     481 s         87072 cases       181/s    773 inputs kept   1669 edges
+     541 s         98784 cases       183/s    777 inputs kept   1669 edges
+     601 s        109536 cases       182/s    782 inputs kept   1669 edges
+     661 s        119136 cases       180/s    787 inputs kept   1669 edges
+     721 s        127808 cases       177/s    788 inputs kept   1669 edges
+
+stopped by hand at 2026-12-25 08:54:52, before the planned 1200 s were over; no failure until then. The corpus of this run was not saved.

@@ -1,0 +1,13 @@
+date     2026-12-25 08:56:30
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t msg -s 1 -T 15 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/msg.txt
+
+target msg, seed 1: the payload of a server frame
+       0 s            30 cases      4524/s     30 inputs kept    505 edges
+      15 s         78080 cases      5205/s    260 inputs kept    625 edges
+OK target msg seed 1 cases 78080 seconds 15 edges 625
+corpus: 100 of 260 inputs written, 625 edges
+exit     0
+end      2026-12-25 08:56:45

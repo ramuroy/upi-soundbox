@@ -1,0 +1,14 @@
+date     2026-12-25 08:49:42
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+command  nice -n 10 build/fuzz -t sale -s 1 -T 200  -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k slow-upgrade -k setup-stays -k setup-left -o found
+
+target sale, seed 1: the device against a good server and bad luck
+       0 s             3 cases       378/s      3 inputs kept   1204 edges
+      60 s         10912 cases       182/s    588 inputs kept   1667 edges
+     120 s         20960 cases       175/s    665 inputs kept   1667 edges
+     180 s         29856 cases       166/s    693 inputs kept   1667 edges
+     200 s         32576 cases       163/s    704 inputs kept   1667 edges
+OK target sale seed 1 cases 32576 seconds 200 edges 1667
+time     200.208716938 s
+end      2026-12-25 08:53:02

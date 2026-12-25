@@ -1,0 +1,43 @@
+date     2026-12-25 08:49:13
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+command  nice -n 10 build/fuzz -t sale -s 1 -T 60  -k uint-max -k first-digit -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found
+
+target sale, seed 1: the device against a good server and bad luck
+       0 s             3 cases       332/s      3 inputs kept   1204 edges
+
+fuzz_link.c:1451: message 1 was never announced to its end (G3)
+
+FAILED target sale seed 1 case 97 length 240
+input 010200001a1a7efefefefefee5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5a951e42acf5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a000000fefefefe3873a73074fefdfefefefefefe6969696969696969696969696969696969696969696969696969696969696969696969691c696969696969696969696969696969696969696969fafafafa696969699800000000000000fe0000031c1c1c141cde1c1c1c1c00001c1c1c1c6969696969696969696969696969696969699797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797696969691c1c03
+written to found/failed-sale.bin
+time     .245360375 s
+
+command  build/fuzz -t sale  -k uint-max -k first-digit -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -m -f found/failed-sale.bin
+shrunk from 240 to 8 bytes, still "fuzz_link.c:1451":
+0000690000000397
+
+command  build/fuzz -t sale  -k uint-max -k first-digit -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -v -x 0000690000000397
+  connect: link state 3
+  connect: link state 4
+  connect: link state 5
+  frame of 83 bytes, authentic, kind 1: {"t":"alert","msg":1,"code":"orphan","amount":5000}
+    says: "Payment with no sale, check", 5000 paise, voice 1
+  power cut
+-- the end: everything works again
+  the connection drops
+  1000 ms pass
+  connect: link state 2
+  connect: link state 3
+  connect: link state 4
+  connect: link state 5
+  frame of 83 bytes, authentic, kind 1: {"t":"alert","msg":1,"code":"orphan","amount":5000}
+  frame of 153 bytes, authentic, kind 1: {"t":"ready","time":1798156802,"cfg":{"payee":"Test Shop","min":100,"max":10000000,"ttl":300,"lang":"en+hi"},"sale":null}
+  the server reads {"t":"ack","msg":1}
+  the server reads {"t":"status","up":2,"rssi":-61,"heap":123456,"power":"1500","reset":"poweron","voice":"placeholder-1"}
+
+fuzz_link.c:1451: message 1 was never announced to its end (G3)
+
+FAILED target sale length 8
+input 0000690000000397
+end      2026-12-25 08:49:15

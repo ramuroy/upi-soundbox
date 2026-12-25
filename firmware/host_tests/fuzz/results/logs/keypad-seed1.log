@@ -1,0 +1,13 @@
+date     2026-12-25 08:55:59
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t keypad -s 1 -T 30 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/keypad.txt
+
+target keypad, seed 1: contacts that bounce, in a matrix without diodes
+       0 s             4 cases        35/s      4 inputs kept    125 edges
+      30 s          4000 cases       133/s     98 inputs kept    158 edges
+OK target keypad seed 1 cases 4000 seconds 30 edges 158
+corpus: 13 of 98 inputs written, 158 edges
+exit     0
+end      2026-12-25 08:56:30

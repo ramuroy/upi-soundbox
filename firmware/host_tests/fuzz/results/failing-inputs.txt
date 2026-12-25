@@ -1,0 +1,20 @@
+# Inputs that made a check fail. Replay: build/fuzz -t TARGET -v -x INPUT
+# Program: commit 40b2633. One line: name, target, input in hexadecimal.
+#
+# Faults in the firmware (see README.md). They pass with "-k NAME".
+uint-max        json    7b22223a22222c226d7367223a37
+uint-max        json    39393939393939393939393939393939
+slow-upgrade    power   00000900005000c8fcc3c300000000b7d1003800d93c00390000
+slow-upgrade    power   3c05093c0550dfc8fcc3c31152d9d1384ad93c16b7d139d1d1384ad93c16b7d139d1001c
+setup-stays     setup   a94368ce
+setup-left      setup   ff3a068c4e
+repeat-in-sale  sale    00000000006000f62400000081003b0000000034001b8fb2
+first-digit     link    0000ae000000de00de0000000000de00000000000000000000891f
+sound-cut       sale    0000690000000397
+low-number      link    000033000000ae000000aeae44bd7f00000000aeaf
+#
+# Mistakes in the first versions of the harness, not in the firmware. They pass now.
+harness         keypad  00000040800080000000000000dc00fffdba6a010400000000000000658bfd7935e195e5d8bfba0b939d090102060b939d09010206055a09c8090ac8090221100000010206015a09c8090209c809010206
+harness         sale    37aa9beb956823c70efe6e9d6acfc82d66f9ee37ce3db1dd5d0059ea1aea58ccd7199d16b5c883c869874fd1f2eb01a78a025c462e9c0796c8fe8371abd68f96d11ad55facc2a43636a2a7b92032ccabb214586e51d8c90df91802ee1ca396bf22ade2b4693c58d4acaa331f3506c70a398b70681cb26b819e5c440cd302c4ad0ae8d51e32b25ae27293a4c1df5f7189d3d7b8e081669e8321fd0cc42b68e1e6
+harness         setup   80d21cccb83e4b7f2777acb075ceb85f16c71c2a75a980a962fccdea190e
+harness         voice   01010a002121fd012101020201020227210650

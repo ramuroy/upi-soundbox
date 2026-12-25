@@ -1,0 +1,30 @@
+date     2026-12-25 08:49:18
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+command  nice -n 10 build/fuzz -t setup -s 1 -T 60  -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -o found
+
+target setup, seed 1: the steps of the Wi-Fi set-up
+       0 s             3 cases      6298/s      3 inputs kept     87 edges
+
+fuzz_logic.c:1132: a network is stored, but the device does not go back to it (step 1)
+
+FAILED target setup seed 1 case 111 length 48
+input ff360cff1a3a061a1a1a0505050505ef8b05c28c1d774ea4880505050505050505050505050505050505050505050501
+written to found/failed-setup.bin
+time     .024047279 s
+
+command  build/fuzz -t setup  -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -m -f found/failed-setup.bin
+shrunk from 48 to 5 bytes, still "fuzz_logic.c:1132":
+ff3a068c4e
+
+command  build/fuzz -t setup  -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -v -x ff3a068c4e
+  event 4: step 3, reason 0, on a network 1
+  event 6: step 3, reason 0, on a network 1
+  event 5: step 4, reason 0, on a network 1
+  event 6: step 6, reason 2, on a network 0
+
+fuzz_logic.c:1132: a network is stored, but the device does not go back to it (step 1)
+
+FAILED target setup length 5
+input ff3a068c4e
+end      2026-12-25 08:49:18

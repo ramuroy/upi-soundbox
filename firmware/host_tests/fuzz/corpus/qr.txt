@@ -1,0 +1,7 @@
+# qr: inputs that together take every path the fuzzer has found
+86a001
+01029800
+01029900
+0102aa01
+01020000
+0000a6ff

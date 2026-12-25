@@ -1,0 +1,50 @@
+date     2026-12-25 08:49:34
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+command  nice -n 10 build/fuzz -t sale -s 1 -T 200  -k uint-max -k first-digit -k sound-cut -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found
+
+target sale, seed 1: the device against a good server and bad luck
+       0 s             3 cases       244/s      3 inputs kept   1204 edges
+
+fuzz_link.c:334: "Payment received" while the sale on the screen is not paid (5.3)
+
+FAILED target sale seed 1 case 1087 length 300
+input 01020000dd4d0065cd19442be4110000030803191919191919191919280000000000fe9d3219608110e3ae62f624e76500cffab99de1242b9b961019b38187e1b462843bb7d1d1e3ed54993b9f23c100000000000000c193dd8e9c6a1d8611d8d0ee6f57c2256c22f80128bd1dcab3b9a2449ddd4b18d5da875e7f65229b3f400815000026be7f10178a6da01fc3b9a2449ddd4b18d5da875e7f65229b3f40a0adcb07dbab4f440d6a7aaf18790094464d60a16ea7d66bf05c6bda9a2a0e1b708fa2a3d986f43422471bb74ced8f41b21533e812f50e72f47b250dc0df754a6e8123076e9bf0f463366d240a3cd449ff72d044bc665c83ed604f2b6ccb9e06f90125507448c9782c7a2a4d0e6c0110000087827be774769b7397f60961a256cb1195a2753dfab99de1242b9b
+written to found/failed-sale.bin
+time     4.724813116 s
+
+command  build/fuzz -t sale  -k uint-max -k first-digit -k sound-cut -k low-number -k slow-upgrade -k setup-stays -k setup-left -m -f found/failed-sale.bin
+shrunk from 300 to 24 bytes, still "fuzz_link.c:334":
+00000000006000f62400000081003b0000000034001b8fb2
+
+command  build/fuzz -t sale  -k uint-max -k first-digit -k sound-cut -k low-number -k slow-upgrade -k setup-stays -k setup-left -v -x 00000000006000f62400000081003b0000000034001b8fb2
+  connect: link state 3
+  connect: link state 4
+  connect: link state 5
+  key 2
+  key 1
+  key 13
+    screen: "Enter amount" -> "Getting QR..." 10.00
+  frame of 153 bytes, authentic, kind 1: {"t":"ready","time":1798156801,"cfg":{"payee":"Test Shop","min":100,"max":10000000,"ttl":300,"lang":"en+hi"},"sale":null}
+  the server reads {"t":"sale.create","ref":"558664acd70d6a4c","amount":1000}
+  the server reads {"t":"status","up":1,"rssi":-61,"heap":123456,"power":"1500","reset":"poweron","voice":"placeholder-1"}
+  the connection drops
+  power cut
+  connect: link state 3
+  the customer pays 1000 paise for s_001
+  connect: link state 4
+  connect: link state 5
+  key 2
+  key 1
+  key 13
+    screen: "Enter amount" -> "Getting QR..." 10.00
+  frame of 153 bytes, authentic, kind 1: {"t":"sale.paid","msg":1,"sale":"s_001","ref":"558664acd70d6a4c","amount":1000,"late":false,"age":0,"payer":"ra***@bank"}
+    says: "Payment received", 1000 paise, voice 1
+  key 15
+    says: "Payment received" (again), 1000 paise, voice 1
+
+fuzz_link.c:334: "Payment received" while the sale on the screen is not paid (5.3)
+
+FAILED target sale length 24
+input 00000000006000f62400000081003b0000000034001b8fb2
+end      2026-12-25 08:49:42

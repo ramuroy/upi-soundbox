@@ -1,0 +1,16 @@
+date     2026-12-25 09:08:29
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+files    8236803bc6a023d8498487c963c4308442c4d2f4238ea2c8cfe834c51b231c79 (sha256 of Makefile *.c *.h *.py)
+gcc      16.2.1, Python 3.13.17
+command  python3 plant_faults.py --tree ... --seconds 120 "paid for another" "wrong amount"
+
+FOUND     paid for another sale is taken for the sale on the screen
+          target link, seed 1, case 2414, 5.3 s
+          fuzz_link.c:484: a payment was announced
+          input 00000000000041000000041900000000190893005b000000d700001919
+          without the fault: passes
+NOT FOUND the QR of a wrong amount is shown: target link, 120.1 s
+          OK target link seed 1 cases 37472 seconds 120 edges 2049
+1 of 2 planted faults found
+exit     1
+end      2026-12-25 09:10:41

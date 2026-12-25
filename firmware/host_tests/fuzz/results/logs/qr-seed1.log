@@ -1,0 +1,13 @@
+date     2026-12-25 08:58:28
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t qr -s 1 -T 10 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/qr.txt
+
+target qr, seed 1: any bytes to a QR code on the panel
+       0 s             8 cases        98/s      8 inputs kept    498 edges
+      10 s           768 cases        77/s     24 inputs kept    505 edges
+OK target qr seed 1 cases 768 seconds 10 edges 505
+corpus: 6 of 24 inputs written, 505 edges
+exit     0
+end      2026-12-25 08:58:38

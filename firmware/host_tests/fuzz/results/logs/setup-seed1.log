@@ -1,0 +1,13 @@
+date     2026-12-25 08:57:26
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t setup -s 1 -T 10 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/setup.txt
+
+target setup, seed 1: the steps of the Wi-Fi set-up
+       0 s             3 cases      3223/s      3 inputs kept     87 edges
+      10 s         24416 cases      2432/s    105 inputs kept    120 edges
+OK target setup seed 1 cases 24416 seconds 10 edges 120
+corpus: 20 of 105 inputs written, 120 edges
+exit     0
+end      2026-12-25 08:57:36

@@ -1,0 +1,14 @@
+date     2026-12-25 09:11:00
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+files    68769057bda330e29e32a0187ef811560335855a384faba11c07188f9a477ee8 (sha256 of Makefile *.c *.h *.py)
+gcc      16.2.1, Python 3.13.17
+command  python3 plant_faults.py --tree ... --seconds 120 "wrong amount"  (after a new check in fuzz_link.c)
+
+FOUND     the QR of a wrong amount is shown
+          target link, seed 1, case 122, 0.3 s
+          fuzz_link.c:279: the QR is for another amount than the screen says (5.3)
+          input 00005a0011000000360000005757
+          without the fault: passes
+1 of 1 planted faults found
+exit     0
+end      2026-12-25 09:11:19

@@ -1,0 +1,13 @@
+date     2026-12-25 08:56:45
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t json -s 1 -T 15 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/json.txt
+
+target json, seed 1: the JSON reader and writer
+       0 s            30 cases       797/s     30 inputs kept    396 edges
+      15 s         41248 cases      2745/s    433 inputs kept    479 edges
+OK target json seed 1 cases 41248 seconds 15 edges 479
+corpus: 69 of 433 inputs written, 479 edges
+exit     0
+end      2026-12-25 08:57:01

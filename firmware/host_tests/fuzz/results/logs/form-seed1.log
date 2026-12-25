@@ -1,0 +1,13 @@
+date     2026-12-25 08:57:57
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t form -s 1 -T 10 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/form.txt
+
+target form, seed 1: the Wi-Fi form and the page with network names
+       0 s             6 cases      9602/s      6 inputs kept    153 edges
+      10 s        166336 cases     16631/s    101 inputs kept    175 edges
+OK target form seed 1 cases 166336 seconds 10 edges 175
+corpus: 26 of 101 inputs written, 175 edges
+exit     0
+end      2026-12-25 08:58:07

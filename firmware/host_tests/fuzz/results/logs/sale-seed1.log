@@ -1,0 +1,13 @@
+date     2026-12-25 08:55:25
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+gcc      16.2.1
+command  nice -n 10 build/fuzz -t sale -s 1 -T 30 -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k slow-upgrade -k setup-stays -k setup-left -o found -w corpus/sale.txt
+
+target sale, seed 1: the device against a good server and bad luck
+       0 s             3 cases       178/s      3 inputs kept   1204 edges
+      30 s          4544 cases       150/s    496 inputs kept   1658 edges
+OK target sale seed 1 cases 4544 seconds 30 edges 1658
+corpus: 76 of 496 inputs written, 1658 edges
+exit     0
+end      2026-12-25 08:55:59

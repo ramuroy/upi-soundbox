@@ -1,0 +1,31 @@
+date     2026-12-25 08:49:15
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+program  sha256 7354391536fcb3e6fb4c2f1fa6059c6bab48686922e718c7e276417fe5097521
+command  nice -n 10 build/fuzz -t power -s 1 -T 60  -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k setup-stays -k setup-left -o found
+
+target power, seed 1: voltages on the CC pins to a power class
+       0 s             1 cases      1598/s      1 inputs kept    166 edges
+
+fuzz_logic.c:795: 3 A are not seen after 3213 ms and more: class 1
+
+FAILED target power seed 1 case 80 length 36
+input 3c05093c0550dfc8fcc3c31152d9d1384ad93c16b7d139d1d1384ad93c16b7d139d1001c
+written to found/failed-power.bin
+time     .110225039 s
+
+command  build/fuzz -t power  -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k setup-stays -k setup-left -m -f found/failed-power.bin
+shrunk from 36 to 26 bytes, still "fuzz_logic.c:795":
+00000900005000c8fcc3c300000000b7d1003800d93c00390000
+
+command  build/fuzz -t power  -k uint-max -k first-digit -k sound-cut -k repeat-in-sale -k low-number -k setup-stays -k setup-left -v -x 00000900005000c8fcc3c300000000b7d1003800d93c00390000
+  20 ms: 0 and 1160 mV, class 0
+  40 ms: 1215752191 and 0 mV, class 0
+  100 ms: 1209 and 0 mV, class 0
+  120 ms: 1310 and 0 mV, class 0
+  140 ms: 0 and 0 mV, class 0
+
+fuzz_logic.c:795: 3 A are not seen after 3200 ms and more: class 2
+
+FAILED target power length 26
+input 00000900005000c8fcc3c300000000b7d1003800d93c00390000
+end      2026-12-25 08:49:17

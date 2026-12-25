@@ -1,0 +1,92 @@
+date     2026-12-25 09:01:22
+commit   40b263369f36ed48211c1dcbec23abd309a3df29 (git archive)
+files    9df15174dd0dc1899bc96cfa9e5b330b82830d32880c93ddb1197bc5c41fe2cd (sha256 of Makefile *.c *.h *.py)
+gcc      16.2.1, Python 3.13.17
+command  make plant TREE=... SAN_LIBDIR=...
+
+FOUND     off by one: a string may fill its buffer, the NUL goes behind it
+          target json, seed 1, case 27, 0.1 s
+          ERROR: AddressSanitizer: heap-buffer-overflow (sb_json_get_string, sb_json.c:646)
+          input 7b22223a227822
+          without the fault: passes
+FOUND     length check missing: a frame shorter than its tag is accepted
+          target link, seed 1, case 188, 1.0 s
+          ERROR: AddressSanitizer: heap-buffer-overflow (test_sha256_update, test_sha256.c:74)
+          input 0000000000000000e300000000951d
+          without the fault: passes
+FOUND     tag check skipped
+          target link, seed 1, case 23, 0.1 s
+          fuzz_link.c:446: a message out of nowhere: type 3
+          input 00005a000000b3
+          without the fault: passes
+FOUND     wrong transition: a QR with no seconds left goes to Paid
+          target sale, seed 1, case 890, 2.9 s
+          fuzz_link.c:250: the screen went from "Enter amount" to "Paid" for no good reason
+          input 0000fa00000000031ccaff00ff
+          without the fault: passes
+FOUND     signed overflow: paise counted in an int
+          target amount, seed 1, case 2, 0.1 s
+          amount/src/sb_amount.c:23:49: runtime error: signed integer overflow: 99999999 * 100 cannot be represented in type 'int'
+          input 0102f0f00a0a0a0a0a0a0a0a
+          without the fault: passes
+FOUND     only 31 of the 32 tag bytes are compared
+          target link, seed 1, case 8284, 27.5 s
+          fuzz_link.c:446: a message out of nowhere: type 1
+          input 000000000000000083000000000000000000ff
+          without the fault: passes
+FOUND     frames from the server are not counted (replay)
+          target link, seed 1, case 1, 0.0 s
+          fuzz_link.c:596: 0 frames counted, 1 accepted
+          input shrunk from 36 to 0 bytes, still "fuzz_link.c:596":
+          without the fault: passes
+FOUND     the session key stays in memory after the link is down
+          target link, seed 1, case 1, 0.0 s
+          fuzz_link.c:590: the session key outlives the session
+          input 0000000000000000
+          without the fault: passes
+FOUND     a message with the stored number is announced again
+          target sale, seed 1, case 2, 0.0 s
+          fuzz_link.c:446: a message out of nowhere: type 5
+          input 000000000003080006060f00000303
+          without the fault: passes
+FOUND     acknowledged although the number could not be stored
+          target sale, seed 1, case 258, 0.6 s
+          fuzz_link.c:402: ack of 1, which is not stored
+          input 000000e400000003060e00000f00000000000098a903
+          without the fault: passes
+NOT FOUND paid for another sale is taken for the sale on the screen: target sale, 60.0 s
+          OK target sale seed 1 cases 13600 seconds 60 edges 1670
+NOT FOUND the QR of a wrong amount is shown: target sale, 60.1 s
+          OK target sale seed 1 cases 15488 seconds 60 edges 1682
+NOT FOUND voice pack: the length of a clip is not checked against the data: target pack, 60.0 s
+          OK target pack seed 1 cases 3910720 seconds 60 edges 233
+FOUND     voice pack: the total size is not checked against the partition
+          target pack, seed 1, case 73, 0.1 s
+          ERROR: AddressSanitizer: heap-buffer-overflow (test_sha256_update, test_sha256.c:74)
+          input 005342565001004000b4030000803e00001001000000000000280000000a000000680100000000000000000000000000000000000000000000000000000000000000010000000000000200000002010000020000000400000003010000060000000600000000000000000000000000
+          without the fault: passes
+FOUND     WebSocket parts: one byte too many fits into the buffer
+          target wsmsg, seed 1, case 20, 0.0 s
+          fuzz_logic.c:952: 4130 bytes arrived of 4858
+          input 000051e42a00cefefe000000fefefefefefefefcfe00a9fefd00fefefefefefe80
+          without the fault: passes
+FOUND     keypad: phantom keys are not blocked
+          target keypad, seed 1, case 2, 0.0 s
+          fuzz_logic.c:202: a press of key 5 that nobody touched
+          input 00000000000000c800000000010000c800000009c8
+          without the fault: passes
+FOUND     update: an offer larger than the slot is taken
+          target update, seed 1, case 46, 0.0 s
+          fuzz_flash.c:205: an offer that cannot be installed
+          input 000000000000000000000000000089020000000089
+          without the fault: passes
+FOUND     QR: strip one row below the screen
+          target qr, seed 1, case 1, 0.0 s
+          fuzz_output.c:590: a strip that does not fit
+          input 000031
+          without the fault: passes
+NOT FOUND screen: a line of text runs over the right edge: target screen, 60.0 s
+          OK target screen seed 1 cases 41536 seconds 60 edges 969
+15 of 19 planted faults found
+exit     1
+end      2026-12-25 09:07:41
