@@ -116,6 +116,17 @@ Read alongside this:
 
 ---
 
+- **Parts placed on the board** ([floor plan](../hardware/main-board/layout/floorplan.md)): 90 × 178 mm,
+  four layers. Routing is under way.
+- **Bring-up guide written** ([`bring-up/`](../hardware/main-board/bring-up/README.md)). Nobody has tried it.
+- **Firmware, backend and security reviewed** by three independent readers. All three say: not ready
+  for real money yet. The fixes are being made, each with a test that fails on the old code.
+- **Indian approvals researched** ([`india-compliance.md`](research/india-compliance.md)). A prototype
+  and a sandbox demo need nothing filed, as far as we found. A pilot needs three answers first. A sale very
+  likely needs BIS registration. Research, not legal advice.
+
+---
+
 ## What's left, in order
 
 1. **Owner's look at the board choices** in
@@ -126,7 +137,7 @@ Read alongside this:
 3. **PCB layout,** then fabrication and assembly at PCB Power.
 4. **Voice recordings** chosen by ear, then the real voice pack.
 5. **Case:** the keypad drip island, at least 15 mm clearance around the antenna, the speaker
-   mount and the display cable's path.
+   mount, the display cable's path, and blank areas for the labels NPCI requires.
 6. **First board on the bench:** everything under "What only a board can prove" in
    [`firmware/README.md`](../firmware/README.md).
 7. **Live demo.** Choose one of the UP-012 options: sandbox only, a real shop pilot, or a
@@ -140,7 +151,9 @@ Read alongside this:
 | Does a fresh Cashfree sandbox account allow this flow without extra approval? | The owner creates one and runs one sale |
 | Does Razorpay's test mode return the raw UPI link its documents describe? | Two calls with the owner's test keys (`gateway-sandboxes.md`, section 8) |
 | Is the new speaker (Visaton FRS 7) in stock in India? | Browser check before ordering. A larger stocked one is named in `owner-decisions.md` |
-| Does a payment terminal need BIS registration? | Not checked. Find out before layout |
+| Does this device need BIS registration? | Very likely for sale. MeitY or BIS must say in which category, and whether a shop pilot counts as testing |
+| Does the radio module have an Indian type approval (ETA)? | Search "ESP32-S3-WROOM-1" in [DoT's list](https://saralsanchar.gov.in/wpc_eta_report.php) (it asks for a captcha), or ask the seller |
+| Does NPCI accept the QR on a device with a keypad? | Through the shop's gateway, before a pilot. Required for merchant QRs since 1 December 2026 |
 | Maximum backlight current of the NHD-2.8 panel | Owner e-mails Newhaven |
 | Stock at Mouser, element14 and Robu | Browser check |
 | Can PCB Power assemble the leadless packages? | Check with PCB Power |
@@ -154,6 +167,9 @@ Read alongside this:
 - Create a Cashfree sandbox account when ready (no KYC needed for the sandbox itself).
 - Listen to the voice samples and pick one.
 - Choose where the backend is hosted ([`research/backend-hosting.md`](research/backend-hosting.md)).
+  Real payments need a server in India.
+- Look up the radio module's ETA (link in the table above). It matters before more than a few
+  modules are bought: another module would mean a new board layout.
 - *(When ready)* E-mail Newhaven about the backlight's maximum current.
 - Do not start any merchant KYC for this project (UP-012).
 

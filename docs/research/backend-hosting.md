@@ -15,6 +15,10 @@ Notes on sources:
 
 ## 1. Short answer
 
+> **Note added later the same day.** Payment data has to be stored in India (RBI, see
+> [`india-compliance.md`](india-compliance.md), section 6). So Singapore, options (a) and (c), is for the
+> sandbox and demos only. **For real payments use option (b), a server in India.**
+
 **All of the six kinds of host can serve a WebSocket over HTTPS. Only some give one always-on instance with a local disk near India.**
 
 - **(a) Cheapest that meets every requirement: Fly.io, Singapore.** List price **$2.93 a month (₹272)** for a 256 MB machine plus a 1 GB volume. Fly's Free plan covers the first $5 of usage each month once a card is on file, so the bill is **$0** while that plan lasts. Catches: Fly closed its Mumbai region, the volume lives on one physical server, and the Free plan is a new offer that can change.

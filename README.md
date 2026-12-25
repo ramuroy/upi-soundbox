@@ -11,6 +11,10 @@ soon as it is confirmed.
 > been built and no real payment has been taken. The current state and the remaining work are in
 > [`docs/status.md`](docs/status.md).
 
+> **Prototype. Not certified, not for sale.** Nobody has tested this design for electrical safety. If you
+> build one, you do it at your own risk. In India, selling or lending such a device very likely needs
+> approvals first: see [`docs/research/india-compliance.md`](docs/research/india-compliance.md).
+
 ## Why build it
 
 A printed UPI QR sticker on a shop counter has three problems:
@@ -104,6 +108,8 @@ reviews of the first design found faults, and this is the corrected one.
 - [`docs/protocol.md`](docs/protocol.md): the messages between device and backend.
 - [`docs/research/payment-gateways.md`](docs/research/payment-gateways.md): Indian gateways, NPCI
   and RBI rules.
+- [`docs/research/india-compliance.md`](docs/research/india-compliance.md): Indian approvals for the
+  prototype, a shop pilot and a sale.
 - [`docs/research/hardware-components.md`](docs/research/hardware-components.md): the first part
   choices, from October. The design record replaces them where they differ.
 
