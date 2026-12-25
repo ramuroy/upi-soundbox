@@ -113,9 +113,6 @@ Read alongside this:
   major findings, all fixed the same day (UP-035): the amplifier was switched on while the chip
   resets, and a live 20 V charger could push two protection pins or the amplifier past their limits.
   Seven points that paper cannot prove are now tests for the first board.
-
----
-
 - **Parts placed on the board** ([floor plan](../hardware/main-board/layout/floorplan.md)): 90 × 178 mm,
   four layers. Routing is under way.
 - **Bring-up guide written** ([`bring-up/`](../hardware/main-board/bring-up/README.md)). Nobody has tried it.
