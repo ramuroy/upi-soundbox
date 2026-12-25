@@ -14,7 +14,11 @@ record uses the recommended option. Figures are datasheet limits unless marked T
 | 6 | One supplier for the display? | Accept; buy "Rev1B only" |
 | 7 | Test pads on straps GPIO3, 45, 46? | None: an exception to the test-point rule |
 | 8 | Hold backlight and sound through a reset? | No, both go off |
-| 9 | Is certification needed? | Find out before layout; no recommendation on the answer |
+| 9 | Is certification needed? | Researched: not for the prototype, very likely for a sale (UP-039) |
+| 10 | Where does the speaker fire? | Away from the front: down, through slots in the case's base |
+| 11 | Four layers, 90 x 178 mm? | Yes |
+| 12 | Move the keypad 5 mm away from the display? | Not now; decide before the board is ordered |
+| 13 | A PIN for the menu? | Open; no PIN today |
 
 ## 1. Input: 12 V or 20 V
 
@@ -129,3 +133,26 @@ record uses the recommended option. Figures are datasheet limits unless marked T
 - A prototype and a sandbox demo need nothing filed, as far as we found. A sale very likely needs BIS registration.
 - **Recommend:** build the prototype now. Nothing in the rules changes a part of the circuit.
 - What could change it: no Indian type approval (ETA) for the radio module. Look that up before buying more than a few.
+
+## 10. Speaker: to the front or away from it
+
+- **As drawn:** behind the display, firing down through slots in the base of a wedge-shaped case on feet (`case/`).
+- **Why:** the board stays 90 mm wide, liquid cannot fall into the speaker, and neither a wall nor the counter closes it.
+- **If you want it at the front:** board or case grows by about 70 mm. Placement, routing and case have to be done again.
+- Nobody has heard it yet. By calculation it may sound a little boomy; a printed case will show it.
+
+## 11. Four layers and the size
+
+- Two layers cannot give the USB pair and the converter a closed ground. About a third of the board stays empty, so nothing is squeezed.
+- **If you want it smaller:** the keypad (18 mm grid) and the display set the size, not the electronics.
+
+## 12. Five millimetres more between display and keypad
+
+- The case has only 2.9 mm there now, enough for a drip channel of 1.7 mm. A wider one would keep spilt tea away from the keys better.
+- **The price:** the board grows to about 183 mm, the case comes close to the limit of a 220 mm printer, and part of the routing is done again.
+- **Recommend:** print the case as it is, pour water over the keys, then decide. It has to be decided before the board is ordered.
+
+## 13. A PIN for the menu
+
+- Today anyone at the keypad can open the Wi-Fi set-up. Nothing in the menu can announce a payment.
+- **With a PIN:** a customer cannot disturb the terminal, but a forgotten PIN would need a factory reset. The firmware is not written for it.

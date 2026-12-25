@@ -61,7 +61,7 @@ see what happens.
 - The names are printed beside the pads. If print and these files disagree, the net in the netlist counts.
 - Programming row, 2.54 mm apart. Seen from the **back**, with the USB socket up, from left to right:
   TP10 (U0TXD), TP11 (U0RXD), TP5 (GND), TP9 (BOOT), TP8 (CHIP_PU), TP3 (3V3).
-  This is the order of `../layout/placement.csv` on the day of writing. The routing is not finished: read the print.
+  This is the order on the routed board of 25 December 2026. After a change of the board, read the print.
 - Ground pads: TP4 (GND) at the USB socket, TP5 (GND) at the module, TP6 (GND) at the amplifier, TP7 (GND) at the display socket.
   Use the one named in the row.
 
