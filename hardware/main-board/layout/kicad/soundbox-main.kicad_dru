@@ -1,0 +1,22 @@
+(version 1)
+# Written by lay_build.py. Numbers: fabrication.md.
+
+(rule "USB pair: gap as in the published 90 ohm build-up"
+	(condition "A.NetClass == 'usb' && B.NetClass == 'usb'")
+	(constraint clearance (min 0.12mm)))
+
+(rule "J1: the maker's land pattern has 0.19 mm between the pegs and the outer pads"
+	(condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')")
+	(constraint hole_clearance (min 0.19mm)))
+
+(rule "U1: the corner mark of the module stands on the edge of the cut-out, the mill takes its tip"
+	(condition "A.memberOfFootprint('U1')")
+	(constraint silk_clearance (min -1mm)))
+
+(rule "thin tracks only for the USB pair"
+	(condition "A.Type == 'Track' && A.NetClass != 'usb'")
+	(constraint track_width (min 0.2mm)))
+
+(rule "vias placed by hand: ring as for a tool 0.1 mm over the finished hole"
+	(condition "A.Type == 'Via'")
+	(constraint via_diameter (min 0.7mm)))

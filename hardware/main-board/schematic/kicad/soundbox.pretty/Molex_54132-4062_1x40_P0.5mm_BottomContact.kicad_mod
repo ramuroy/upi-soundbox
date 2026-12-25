@@ -229,8 +229,8 @@
 		(uuid "cc35fba1-7fdc-5575-871f-95fea337cabc")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 		)
 	)
@@ -240,8 +240,8 @@
 		(uuid "1c50d409-3d56-5367-a2f1-28aef1b31e16")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 		)
 	)

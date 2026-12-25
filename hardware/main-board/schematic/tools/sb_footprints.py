@@ -179,8 +179,8 @@ def molex_54132() -> tuple[Fp, float, float]:
     f.rect("F.Fab", 0.1, -12.75, rear + 3.95, 12.75, rear + 5.0)
     f.rect("Cmts.User", 0.1, -12.75, rear + 5.0, 12.75, rear + 6.55)
     f.text("Cmts.User", "actuator open, tail enters here", 0, rear + 5.8, 0.8)
-    f.text("F.SilkS", "1", -end - 0.9, top + 0.5, 0.8)
-    f.text("F.SilkS", "40", end + 1.1, top + 0.5, 0.8)
+    f.text("F.SilkS", "1", -end - 0.9, top + 0.5, 1.0)
+    f.text("F.SilkS", "40", end + 1.1, top + 0.5, 1.0)
     f.line("F.SilkS", 0.12, (-13.0, rear + 5.12), (13.0, rear + 5.12))
     f.rect("F.CrtYd", 0.05, -13.3, top - 0.25, 13.3, rear + 6.8)
     return f, top - 1.3, rear + 8.0
@@ -305,8 +305,9 @@ OWN = [rpw0010a, t1633, dbz0003a, aos_sot23, drl0008a, dqa0010a, molex_54132, b3
 def tent_module(text: str) -> str:
     """KiCad opens the solder mask over the whole ground pad of the module, vias included. Espressif draws nine 0.9 mm squares
     (espressif-ESP32-S3-WROOM-1_WROOM-1U-v1.8.pdf p.45). Here: copper stays one square, mask opens only where paste goes,
-    the vias are covered on both sides and have 0.3 mm holes."""
-    for old, new, count in (('(drill 0.2)\n\t\t(property pad_prop_heatsink)\n\t\t(layers "*.Cu" "F.Mask")', '(drill 0.3)\n\t\t(property pad_prop_heatsink)\n\t\t(layers "*.Cu")', 12),
+    the vias are covered on both sides and have 0.3 mm holes in 0.7 mm pads (0.2 mm ring)."""
+    for old, new, count in (('(size 0.6 0.6)\n\t\t(drill 0.2)\n\t\t(property pad_prop_heatsink)\n\t\t(layers "*.Cu" "F.Mask")',
+                             '(size 0.7 0.7)\n\t\t(drill 0.3)\n\t\t(property pad_prop_heatsink)\n\t\t(layers "*.Cu")', 12),
                             ('(size 0.9 0.9)\n\t\t(layers "F.Paste")', '(size 0.9 0.9)\n\t\t(layers "F.Mask" "F.Paste")', 9),
                             ('(size 3.9 3.9)\n\t\t(property pad_prop_heatsink)\n\t\t(layers "F.Cu" "F.Mask")', '(size 3.9 3.9)\n\t\t(property pad_prop_heatsink)\n\t\t(layers "F.Cu")', 1)):
         if text.count(old) != count:

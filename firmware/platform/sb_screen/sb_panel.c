@@ -30,7 +30,7 @@ typedef struct {
 } step_t;
 
 static const step_t setup_steps[] = {
-    { 0x36, 1, { 0x80 } },                         /* MADCTL: portrait, RGB */
+    { 0x36, 1, { 0x40 } },                         /* MADCTL: RGB, turned by 180 degrees: tail up */
     { 0x3A, 1, { 0x55 } },                         /* COLMOD: 16 bits per pixel */
     { 0x21, 0, { 0 } },                            /* INVON: an IPS panel */
     { 0xB2, 5, { 0x0C, 0x0C, 0x00, 0x33, 0x33 } }, /* PORCTRL */

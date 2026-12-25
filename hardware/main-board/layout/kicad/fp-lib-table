@@ -1,0 +1,5 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "soundbox") (type "KiCad") (uri "${KIPRJMOD}/../../schematic/kicad/soundbox.pretty") (options "") (descr "Main board footprints, written by schematic/tools/"))
+	(lib (name "soundbox-layout") (type "KiCad") (uri "${KIPRJMOD}/soundbox-layout.pretty") (options "") (descr "Screw hole and fiducial, written by layout/tools/"))
+)
