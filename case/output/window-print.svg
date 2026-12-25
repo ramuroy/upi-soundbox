@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="89.50mm" height="93.11mm" viewBox="0.25 11.50 89.50 93.11">
+<rect id="black" x="0.25" y="11.50" width="89.50" height="93.11" rx="3.75" fill="#101214"/>
+<rect id="clear-display" x="5.80" y="43.55" width="44.40" height="58.80" rx="1" fill="#bcd"/>
+<circle id="clear-power-light" cx="58.5" cy="53.8" r="1" fill="#bcd"/>
+</svg>
