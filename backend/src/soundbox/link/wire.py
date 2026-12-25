@@ -23,6 +23,7 @@ MAX_PAYLOAD_BYTES = 4096
 MIN_FRAME_BYTES = TAG_BYTES + 2  # a tag and the shortest JSON object, `{}`
 MAX_FRAME_BYTES = TAG_BYTES + MAX_PAYLOAD_BYTES
 MAX_HANDSHAKE_CHARS = 512
+MSG_LIMIT = 2**53  # numbers of reliable messages stay below this (section 6)
 
 AMOUNT_MIN = 100
 AMOUNT_MAX = 10_000_000
@@ -36,7 +37,7 @@ OTA_DETAIL_MAX_CHARS = 64
 POWER_VALUES = ("default", "1500", "3000")
 RESET_VALUES = ("poweron", "software", "watchdog", "brownout", "panic", "other")
 REJECT_CODES = ("amount", "busy", "gateway", "disabled", "rate")
-CLOSE_REASONS = ("expired", "cancelled", "failed")
+CLOSE_REASONS = ("expired", "cancelled", "failed", "unknown")
 ALERT_CODES = ("mismatch", "orphan")
 LANGUAGES = ("en", "hi", "en+hi")
 
@@ -153,15 +154,16 @@ class Hello:
     nd: bytes
     proof: bytes
     fw: str
+    last: int = 0  # the highest `msg` the device has handled; 0 if none or not said
 
 
 def challenge_text(ns: bytes) -> str:
     return json.dumps({"t": "challenge", "ns": ns.hex()}, separators=(",", ":"))
 
 
-def hello_text(device_id: str, nd: bytes, proof: bytes, fw: str) -> str:
+def hello_text(device_id: str, nd: bytes, proof: bytes, fw: str, last: int = 0) -> str:
     message = {"t": "hello", "v": VERSION, "id": device_id, "nd": nd.hex(), "proof": proof.hex()}
-    return json.dumps({**message, "fw": fw}, separators=(",", ":"))
+    return json.dumps({**message, "fw": fw, "last": last}, separators=(",", ":"))
 
 
 def welcome_text(proof: bytes) -> str:
@@ -181,12 +183,16 @@ def parse_hello(text: str) -> Hello:
     _require(is_hex(message.get("id"), 16), "bad id")
     _require(is_hex(message.get("nd"), 32), "bad nd")
     _require(is_hex(message.get("proof"), 64), "bad proof")
-    _require(is_text(message.get("fw"), FW_MAX_CHARS), "bad fw")
+    fw, last = message.get("fw"), message.get("last", 0)
+    # Shown in the operator's terminal, so nothing that a terminal would act on.
+    _require(is_text(fw, FW_MAX_CHARS) and fw.isascii() and fw.isprintable(), "bad fw")
+    _require(is_int(last) and 0 <= last < MSG_LIMIT, "bad last")
     return Hello(
         device_id=message["id"],
         nd=bytes.fromhex(message["nd"]),
         proof=bytes.fromhex(message["proof"]),
-        fw=message["fw"],
+        fw=fw,
+        last=last,
     )
 
 
@@ -250,17 +256,27 @@ def _check_sale_fields(message: dict[str, Any], where: str) -> None:
     _require(_is_count(message.get("ttl")), f"{where}: bad ttl")
 
 
+def _check_closed_fields(message: dict[str, Any], where: str) -> None:
+    sale = message.get("sale")
+    _require(is_text(sale, SALE_ID_MAX_CHARS) and bool(sale), f"{where}: bad sale")
+    _require(message.get("reason") in CLOSE_REASONS, f"{where}: bad reason")
+
+
 def _check_ready(message: dict[str, Any]) -> None:
-    cfg, sale = message.get("cfg"), message.get("sale")
+    cfg, sale, closed = message.get("cfg"), message.get("sale"), message.get("closed")
     _require(is_int(message.get("time")), "ready: bad time")
     _require(isinstance(cfg, dict), "ready: bad cfg")
     _require(is_text(cfg.get("payee"), PAYEE_MAX_CHARS), "ready: bad payee")
     _require(_is_amount(cfg.get("min")) and _is_amount(cfg.get("max")), "ready: bad limits")
     _require(_is_count(cfg.get("ttl")), "ready: bad ttl")
     _require(cfg.get("lang") in LANGUAGES, "ready: bad lang")
+    _require(isinstance(cfg.get("test", False), bool), "ready: bad test")
     _require(sale is None or isinstance(sale, dict), "ready: bad sale")
     if sale is not None:
         _check_sale_fields(sale, "ready.sale")
+    _require(closed is None or isinstance(closed, dict), "ready: bad closed")
+    if closed is not None:
+        _check_closed_fields(closed, "ready.closed")
 
 
 def _check_paid(message: dict[str, Any]) -> None:
@@ -294,9 +310,7 @@ def check_server_message(message: dict[str, Any]) -> None:
         _require(is_hex(message.get("ref"), 16), "sale.rejected: bad ref")
         _require(message.get("code") in REJECT_CODES, "sale.rejected: bad code")
     elif kind == "sale.closed":
-        sale = message.get("sale")
-        _require(is_text(sale, SALE_ID_MAX_CHARS) and bool(sale), "sale.closed: bad sale")
-        _require(message.get("reason") in CLOSE_REASONS, "sale.closed: bad reason")
+        _check_closed_fields(message, "sale.closed")
     elif kind == "sale.paid":
         _check_paid(message)
     elif kind == "alert":

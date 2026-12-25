@@ -17,6 +17,13 @@ FACTORIES: dict[str, AdapterFactory] = {
     "mock": mock.build,
 }
 
+# The shortest time a shop may keep a sale open. The first status check comes
+# when the device's countdown ends, and NPCI allows the first one 90 s after a
+# transaction starts (docs/research/payment-gateways.md). With Cashfree the
+# countdown ends before the sale's own time.
+MIN_SALE_TTL = {name: 90 for name in FACTORIES}
+MIN_SALE_TTL["cashfree"] += cashfree.ATTEMPT_ENDS_EARLY_SECONDS
+
 
 def build_adapters(settings: Settings, clock: Clock) -> dict[str, GatewayAdapter]:
     """Build the adapters named in SOUNDBOX_GATEWAYS."""

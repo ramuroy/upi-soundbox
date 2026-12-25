@@ -13,6 +13,8 @@ from soundbox.gateways import build_adapters
 from soundbox.gateways.mock import DEV_WEBHOOK_SECRET
 
 TEST_KEY_HEX = "7e57" * 16  # a test value
+PRODUCTION = {"SOUNDBOX_MASTER_KEY": TEST_KEY_HEX, "SOUNDBOX_GATEWAYS": "cashfree"}
+DEMO = {**PRODUCTION, "SOUNDBOX_GATEWAYS": "mock", "SOUNDBOX_ALLOW_MOCK": "1"}
 
 
 def test_production_is_the_default_and_refuses_to_start_without_a_master_key() -> None:
@@ -23,7 +25,7 @@ def test_production_is_the_default_and_refuses_to_start_without_a_master_key() -
 
 
 def test_production_accepts_a_real_key() -> None:
-    settings = Settings.from_env({"SOUNDBOX_MASTER_KEY": TEST_KEY_HEX})
+    settings = Settings.from_env(PRODUCTION)
     assert settings.is_production
     assert settings.master_key == bytes.fromhex(TEST_KEY_HEX)
 
@@ -53,7 +55,7 @@ def test_unknown_mode_is_refused() -> None:
 
 
 def test_settings_repr_does_not_show_secrets() -> None:
-    env = {"SOUNDBOX_MASTER_KEY": TEST_KEY_HEX, "SOUNDBOX_MOCK_WEBHOOK_SECRET": "s3cret-test-value"}
+    env = {**PRODUCTION, "SOUNDBOX_MOCK_WEBHOOK_SECRET": "s3cret-test-value"}
     text = repr(Settings.from_env(env))
     assert TEST_KEY_HEX not in text
     assert str(bytes.fromhex(TEST_KEY_HEX)) not in text
@@ -96,7 +98,7 @@ def test_production_refuses_missing_short_or_default_gateway_secrets() -> None:
 
 
 def test_mock_gateway_in_production_needs_its_own_secret() -> None:
-    settings = Settings.from_env({"SOUNDBOX_MASTER_KEY": TEST_KEY_HEX})
+    settings = Settings.from_env(DEMO)
     with pytest.raises(ConfigError, match="SOUNDBOX_MOCK_WEBHOOK_SECRET"):
         build_adapters(settings, ManualClock())
 
@@ -108,7 +110,7 @@ def test_unknown_gateway_name_is_refused() -> None:
 
 
 def test_mock_pay_route_is_off_in_production_unless_a_token_is_set() -> None:
-    base = {"SOUNDBOX_MASTER_KEY": TEST_KEY_HEX}
+    base = DEMO
     assert mockpay.pay_token(Settings.from_env(base)) is None
     token = "a-long-private-test-token"
     settings = Settings.from_env({**base, "SOUNDBOX_MOCK_PAY_TOKEN": token})
@@ -132,3 +134,42 @@ def test_env_file_is_loaded_without_overriding_the_environment(tmp_path: Path) -
         "SOUNDBOX_LOG_LEVEL": "debug",
     }
     load_env_file(tmp_path / "missing.env", environ)
+
+
+def test_production_has_no_default_gateway() -> None:
+    """S-m7: forgetting the setting must not give a shop simulated payments."""
+    with pytest.raises(ConfigError, match="SOUNDBOX_GATEWAYS"):
+        Settings.from_env({"SOUNDBOX_MASTER_KEY": TEST_KEY_HEX})
+    assert Settings.from_env({"SOUNDBOX_ENV": "dev"}).gateways == ("mock",)
+
+
+def test_production_refuses_the_mock_gateway_without_a_second_setting() -> None:
+    env = {**PRODUCTION, "SOUNDBOX_GATEWAYS": "cashfree,mock"}
+    for value in ({}, {"SOUNDBOX_ALLOW_MOCK": "0"}, {"SOUNDBOX_ALLOW_MOCK": ""}):
+        with pytest.raises(ConfigError, match="SOUNDBOX_ALLOW_MOCK"):
+            Settings.from_env({**env, **value})
+    allowed = Settings.from_env({**env, "SOUNDBOX_ALLOW_MOCK": "1"})
+    assert allowed.gateways == ("cashfree", "mock")
+
+
+@pytest.mark.parametrize("value", ["*", "10.0.0.1, *", "0.0.0.0/0", "::/0"])
+def test_production_refuses_to_trust_every_proxy(value: str) -> None:
+    """S-M4: with `*` a client chooses the address its own failures are counted for."""
+    with pytest.raises(ConfigError, match="SOUNDBOX_TRUSTED_PROXIES"):
+        Settings.from_env({**PRODUCTION, "SOUNDBOX_FORWARDED_ALLOW_IPS": value})
+
+
+def test_the_proxy_is_named_by_address_or_by_number_not_both() -> None:
+    named = Settings.from_env({**PRODUCTION, "SOUNDBOX_FORWARDED_ALLOW_IPS": "10.0.0.0/8"})
+    assert (named.forwarded_allow_ips, named.trusted_proxies) == ("10.0.0.0/8", 0)
+    counted = Settings.from_env({**PRODUCTION, "SOUNDBOX_TRUSTED_PROXIES": "1"})
+    assert counted.trusted_proxies == 1
+    both = {"SOUNDBOX_FORWARDED_ALLOW_IPS": "10.0.0.1", "SOUNDBOX_TRUSTED_PROXIES": "1"}
+    with pytest.raises(ConfigError, match="not both"):
+        Settings.from_env({**PRODUCTION, **both})
+
+
+def test_old_data_is_kept_for_at_least_a_year() -> None:
+    assert Settings.from_env(PRODUCTION).retention_days == 400
+    with pytest.raises(ConfigError, match="SOUNDBOX_RETENTION_DAYS"):
+        Settings.from_env({**PRODUCTION, "SOUNDBOX_RETENTION_DAYS": "30"})

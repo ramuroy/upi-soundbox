@@ -10,6 +10,7 @@ import json
 import logging
 import random
 from collections.abc import AsyncIterator
+from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -167,6 +168,52 @@ async def test_production_passes_the_upi_string_on_unchanged(
 
 
 @pytest.mark.parametrize(
+    ("change", "problem"),
+    [
+        (("&am=125.50", ""), "exactly this amount"),  # S-m2: the customer would type the amount
+        (("am=125.50", "AM=125.50"), "exactly this amount"),
+        (("&cu=INR", ""), "not in rupees"),
+        (("cu=INR", "cu=USD"), "not in rupees"),
+        (("cu=INR", "cu=INR&cu=USD"), "not in rupees"),
+    ],
+)
+async def test_production_wants_one_amount_in_rupees(
+    live: CashfreeGateway,
+    fake: FakeCashfree,
+    clock: ManualClock,
+    change: tuple[str, str],
+    problem: str,
+) -> None:
+    assert change[0] in LIVE_UPI
+    fake.qr_text = LIVE_UPI.replace(*change)
+    with pytest.raises(GatewayError, match=problem):
+        await live.create_qr(_request(clock))
+
+
+@pytest.mark.parametrize(
+    ("times", "seconds"),
+    [
+        ({"payment_time": "2026-12-25T04:32:08+05:30"}, 1798153328),
+        ({"payment_time": "2026-12-24T23:02:08Z"}, 1798153328),
+        (
+            {
+                "payment_time": "2026-12-25T04:32:08+05:30",
+                "payment_completion_time": "2026-12-25T04:32:10+05:30",
+            },
+            1798153330,
+        ),
+        ({"payment_time": "2026-12-25T04:32:08"}, None),  # no zone: hours off if guessed
+        ({"payment_time": None}, None),
+        ({"payment_time": 1798153328}, None),
+        ({"payment_time": "yesterday"}, None),
+        ({}, None),
+    ],
+)
+def test_the_payment_time_is_read_with_its_zone(times: dict[str, Any], seconds: int | None) -> None:
+    assert cashfree._payment_time(times) == seconds
+
+
+@pytest.mark.parametrize(
     "text",
     [
         "https://payments.cashfree.com/pay/1489761950920808960",
@@ -183,12 +230,27 @@ async def test_production_refuses_a_qr_that_is_not_upi(
         await live.create_qr(_request(clock))
 
 
-@pytest.mark.parametrize("amount", ["125.51", "1", "12550", "0", "NaN", "1e3", "125.50&am=1.00"])
+@pytest.mark.parametrize(
+    "amount",
+    [
+        "125.51",
+        "1",
+        "12550",
+        "0",
+        "NaN",
+        "1e3",
+        "",
+        "125.50&am=1.00",
+        "125.50&am=125.50",
+        "125.50&AM=1.00",
+        "12_5.50",
+    ],
+)
 async def test_production_refuses_a_qr_for_another_amount(
     live: CashfreeGateway, fake: FakeCashfree, clock: ManualClock, amount: str
 ) -> None:
     fake.qr_text = LIVE_UPI.replace("am=125.50", f"am={amount}")
-    with pytest.raises(GatewayError, match="another amount"):
+    with pytest.raises(GatewayError, match="exactly this amount"):
         await live.create_qr(_request(clock))
 
 
@@ -287,6 +349,7 @@ async def test_a_recorded_success_is_read_correctly() -> None:
             payment_id="1489761950920808960",
             reference="upsb_20261224230158_wh",
             amount=100,
+            paid_at=int(datetime.fromisoformat("2026-12-25T04:32:08+05:30").timestamp()),
         ),
     )
 
@@ -482,11 +545,19 @@ async def test_status_follows_the_attempt(
     assert status.state is QrState.PAID
     (payment,) = status.payments
     assert payment == PaymentEvent(
-        payment_id=fake.orders[SALE_ID].payment_id, reference=SALE_ID, amount=12550
+        payment_id=fake.orders[SALE_ID].payment_id,
+        reference=SALE_ID,
+        amount=12550,
+        paid_at=payment.paid_at,
     )
+    assert payment.paid_at is not None
     # The same payment by both routes has the same ID, so it is counted once.
     headers, body = fake.webhooks(SALE_ID)[0]
-    assert gateway.verify_webhook(headers, body).payments == status.payments
+    (notified,) = gateway.verify_webhook(headers, body).payments
+    assert (notified.payment_id, notified.amount) == (payment.payment_id, payment.amount)
+    # The notification only knows when the attempt began, so it is never the later one.
+    assert notified.paid_at is not None
+    assert notified.paid_at <= payment.paid_at
 
 
 @pytest.mark.parametrize(

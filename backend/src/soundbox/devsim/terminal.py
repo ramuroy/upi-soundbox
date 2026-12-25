@@ -31,6 +31,7 @@ from soundbox.devsim.speech import rupees
 from soundbox.link import wire
 from soundbox.mockpay import DEV_PAY_TOKEN
 
+SPEAKING_TIME = 2.0  # seconds, about as long as the real voice takes
 _AMOUNT = re.compile(r"(\d{1,6})(?:\.(\d{1,2}))?")
 HELP = "Type an amount in rupees (for example 125.50), c = cancel, p = pay (mock), q = quit."
 
@@ -71,14 +72,15 @@ class Terminal:
 
     def render(self, device: SimDevice) -> None:
         self._print_qr(device)
-        line = f"[screen] {device.state}: {device.text}"
+        test = device.cfg.get("test", False)
+        line = f"[screen] {'TEST  ' if test else ''}{device.state}: {device.text}"
         if device.notice:
             line += f"  ({device.notice})"
         if line != self._last_line:
             print(line, flush=True)
             self._last_line = line
         for announcement in device.announcements[self._spoken :]:
-            self._speak(announcement)
+            self._speak(announcement, "Test. " if test else "")
         self._spoken = len(device.announcements)
 
     def _print_qr(self, device: SimDevice) -> None:
@@ -92,9 +94,9 @@ class Terminal:
         print(f"({len(sale.upi.encode())} bytes) {sale.upi}", flush=True)
 
     @staticmethod
-    def _speak(announcement: Announcement) -> None:
+    def _speak(announcement: Announcement, before: str) -> None:
         bell = "\a" if sys.stdout.isatty() else ""
-        print(f"{bell}[speaker] {announcement.text}", flush=True)
+        print(f"{bell}[speaker] {before}{announcement.text}", flush=True)
 
     async def pay(self, device: SimDevice, amount: int | None = None) -> str:
         """Play the customer: ask the mock gateway to pay the QR on screen."""
@@ -162,8 +164,12 @@ async def _demo(device: SimDevice, terminal: Terminal, amount: int) -> int:
     await device.wait_until(lambda d: d.state in (Screen.SHOWING, Screen.ERROR), within=15)
     if device.state is Screen.ERROR:
         return 1
+    handled = device.memory.last_msg
     print(await terminal.pay(device))
-    await device.wait_until(lambda d: d.state is not Screen.SHOWING, within=15)
+    # Not before the announcement is over, or the server would send it again next time.
+    await device.wait_until(
+        lambda d: d.memory.last_msg != handled or d.state is Screen.CLOSED, within=15
+    )
     return 0 if device.state is Screen.PAID else 1
 
 
@@ -201,6 +207,7 @@ async def _run(args: argparse.Namespace) -> int:
         device_id=args.id,
         k_dev=_read_key(args),
         memory=memory,
+        speaking_time=SPEAKING_TIME,
         on_change=terminal.render,
     )
     keep_connected = asyncio.create_task(device.run_forever())

@@ -8,8 +8,10 @@ or the outbox is a transaction in `soundbox.sales.ledger`.
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Callable
+from dataclasses import dataclass
 
-from soundbox.store.db import write_txn
+from soundbox.store.db import read_txn, write_txn
 from soundbox.store.models import (
     Device,
     FirmwareOffer,
@@ -24,6 +26,8 @@ from soundbox.store.models import (
     payment_from_row,
     sale_from_row,
 )
+
+OTA_RESULTS_KEPT = 20  # per device
 
 # --- merchants ---------------------------------------------------------------
 
@@ -97,6 +101,22 @@ def set_device_enabled(conn: sqlite3.Connection, device_id: str, enabled: bool) 
     return cursor.rowcount == 1
 
 
+def disabled_device_ids(conn: sqlite3.Connection) -> list[str]:
+    return [row[0] for row in conn.execute("SELECT id FROM devices WHERE enabled = 0")]
+
+
+def replace_device_keys(conn: sqlite3.Connection, rewrap: Callable[[str, bytes], bytes]) -> int:
+    """Store every device key as `rewrap(device_id, key_enc)` gives it: all of them or none."""
+    with write_txn(conn):
+        devices = list_devices(conn)
+        for device in devices:
+            conn.execute(
+                "UPDATE devices SET key_enc = ? WHERE id = ?",
+                (rewrap(device.id, device.key_enc), device.id),
+            )
+    return len(devices)
+
+
 def mark_device_seen(conn: sqlite3.Connection, device_id: str, fw: str, now: int) -> None:
     with write_txn(conn):
         conn.execute("UPDATE devices SET last_seen = ?, fw = ? WHERE id = ?", (now, fw, device_id))
@@ -151,6 +171,48 @@ def get_sale_by_gateway_ref(conn: sqlite3.Connection, gateway: str, reference: s
     return sale_from_row(row) if row else None
 
 
+def last_unpaid_sale(conn: sqlite3.Connection, device_id: str) -> Sale | None:
+    """The sale that this device showed last of those that closed without a payment.
+
+    A device has one open sale at a time, so the newest one is also the one that
+    closed last. A sale without a QR was never on the screen.
+    """
+    row = conn.execute(
+        "SELECT * FROM sales WHERE device_id = ? AND state IN ('EXPIRED', 'CANCELLED', 'FAILED') "
+        "AND upi IS NOT NULL ORDER BY created_at DESC, closed_at DESC LIMIT 1",
+        (device_id,),
+    ).fetchone()
+    return sale_from_row(row) if row else None
+
+
+@dataclass(frozen=True, slots=True)
+class DeviceSnapshot:
+    """What a device that has just connected must be told."""
+
+    merchant: Merchant
+    waiting: list[OutboxMessage]  # reliable messages it has not acknowledged
+    open_sale: Sale | None
+    last_unpaid: Sale | None
+
+
+def device_snapshot(conn: sqlite3.Connection, device_id: str) -> DeviceSnapshot | None:
+    """All of it as of one moment.
+
+    A payment stored between two of these reads would give a sale that is no
+    longer open and no message that says why.
+    """
+    with read_txn(conn):
+        owner = device_with_merchant(conn, device_id)
+        if owner is None:
+            return None
+        return DeviceSnapshot(
+            merchant=owner[1],
+            waiting=unacked_outbox(conn, device_id),
+            open_sale=get_open_sale(conn, device_id),
+            last_unpaid=last_unpaid_sale(conn, device_id),
+        )
+
+
 def list_sales(
     conn: sqlite3.Connection, *, device_id: str | None = None, limit: int = 50
 ) -> list[Sale]:
@@ -166,19 +228,28 @@ def list_sales(
     return [sale_from_row(row) for row in rows]
 
 
+def count_sales(conn: sqlite3.Connection, device_id: str | None = None) -> int:
+    if device_id is None:
+        return count_rows(conn, "sales")
+    row = conn.execute("SELECT COUNT(*) FROM sales WHERE device_id = ?", (device_id,)).fetchone()
+    return int(row[0])
+
+
 def sales_due_to_expire(conn: sqlite3.Connection, now: int) -> list[Sale]:
+    """Open sales whose time is up, without those that wait for their next status check."""
     rows = conn.execute(
         "SELECT * FROM sales WHERE state = ? AND upi IS NOT NULL AND expires_at <= ? "
-        "ORDER BY expires_at",
-        (SaleState.OPEN, now),
+        "AND (next_status_at IS NULL OR next_status_at <= ?) ORDER BY expires_at",
+        (SaleState.OPEN, now, now),
     ).fetchall()
     return [sale_from_row(row) for row in rows]
 
 
-def sales_stuck_creating(conn: sqlite3.Connection, created_before: int) -> list[Sale]:
+def sales_stuck_creating(conn: sqlite3.Connection, created_before: int | None) -> list[Sale]:
+    """Sales without a QR that were made before a moment. None: all of them."""
     rows = conn.execute(
-        "SELECT * FROM sales WHERE state = ? AND upi IS NULL AND created_at < ?",
-        (SaleState.OPEN, created_before),
+        "SELECT * FROM sales WHERE state = ? AND upi IS NULL AND (? IS NULL OR created_at < ?)",
+        (SaleState.OPEN, created_before, created_before),
     ).fetchall()
     return [sale_from_row(row) for row in rows]
 
@@ -193,10 +264,11 @@ def sales_with_qr_to_close(conn: sqlite3.Connection, now: int) -> list[Sale]:
 
 
 def sales_due_for_status_check(conn: sqlite3.Connection, now: int) -> list[Sale]:
+    """Sales that have closed. Open ones are in `sales_due_to_expire`."""
     rows = conn.execute(
         "SELECT * FROM sales WHERE next_status_at IS NOT NULL AND next_status_at <= ? "
-        "ORDER BY next_status_at",
-        (now,),
+        "AND state != ? ORDER BY next_status_at",
+        (now, SaleState.OPEN),
     ).fetchall()
     return [sale_from_row(row) for row in rows]
 
@@ -214,6 +286,12 @@ def list_payments(
             "SELECT * FROM payments WHERE kind = ? ORDER BY id DESC LIMIT ?", (kind, limit)
         ).fetchall()
     return [payment_from_row(row) for row in rows]
+
+
+def count_payments(conn: sqlite3.Connection, kind: str | None = None) -> int:
+    if kind is None:
+        return count_rows(conn, "payments")
+    return int(conn.execute("SELECT COUNT(*) FROM payments WHERE kind = ?", (kind,)).fetchone()[0])
 
 
 def count_rows(conn: sqlite3.Connection, table: str) -> int:
@@ -283,10 +361,23 @@ def get_firmware_offer(conn: sqlite3.Connection) -> FirmwareOffer | None:
 
 def insert_ota_result(
     conn: sqlite3.Connection, *, device_id: str, version: str, ok: bool, detail: str, now: int
-) -> None:
+) -> bool:
+    """Keep a device's report on the version on offer. False, and nothing kept, for any other.
+
+    Only the last few of each device stay, so one device cannot fill the disk.
+    """
     with write_txn(conn):
+        offer = get_firmware_offer(conn)
+        if offer is None or offer.version != version:
+            return False
         conn.execute(
             "INSERT INTO ota_results (device_id, version, ok, detail, received_at) "
             "VALUES (?, ?, ?, ?, ?)",
             (device_id, version, int(ok), detail, now),
         )
+        conn.execute(
+            "DELETE FROM ota_results WHERE device_id = ? AND id NOT IN "
+            "(SELECT id FROM ota_results WHERE device_id = ? ORDER BY id DESC LIMIT ?)",
+            (device_id, device_id, OTA_RESULTS_KEPT),
+        )
+        return True

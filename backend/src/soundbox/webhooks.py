@@ -8,11 +8,13 @@ fails the signature check leaves no trace in the database.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import Mapping
 
 from fastapi import APIRouter, BackgroundTasks, Request
 from fastapi.responses import JSONResponse
+from starlette.requests import ClientDisconnect
 
 from soundbox import log
 from soundbox.crypto import sha256_hex
@@ -22,18 +24,42 @@ from soundbox.sales import SalesService
 logger = logging.getLogger(__name__)
 
 
-async def read_limited(request: Request, limit: int) -> bytes | None:
-    """The raw request body, or None if it is larger than `limit` bytes."""
+class BodyRefused(Exception):
+    """The body did not arrive whole, small enough and in time."""
+
+    def __init__(self, status_code: int, reason: str) -> None:
+        super().__init__(reason)
+        self.status_code = status_code
+
+    def response(self) -> JSONResponse:
+        # Closing the connection keeps the rest of the body from being read as a request.
+        return JSONResponse(
+            {"error": str(self)}, status_code=self.status_code, headers={"connection": "close"}
+        )
+
+
+async def read_body(request: Request, *, limit: int, within: float) -> bytes:
+    """The raw request body. Raises `BodyRefused`."""
     body = bytearray()
-    async for chunk in request.stream():
-        body += chunk
-        if len(body) > limit:
-            return None
+    try:
+        async with asyncio.timeout(within):
+            async for chunk in request.stream():
+                body += chunk
+                if len(body) > limit:
+                    raise BodyRefused(413, "body too large")
+    except TimeoutError:
+        raise BodyRefused(408, "body too slow") from None
+    except ClientDisconnect:
+        raise BodyRefused(400, "body not complete") from None
     return bytes(body)
 
 
 def build_router(
-    *, gateways: Mapping[str, GatewayAdapter], sales: SalesService, max_bytes: int
+    *,
+    gateways: Mapping[str, GatewayAdapter],
+    sales: SalesService,
+    max_bytes: int,
+    body_timeout: float,
 ) -> APIRouter:
     router = APIRouter()
 
@@ -44,9 +70,10 @@ def build_router(
         adapter = gateways.get(adapter_name)
         if adapter is None:
             return JSONResponse({"error": "unknown gateway"}, status_code=404)
-        raw_body = await read_limited(request, max_bytes)
-        if raw_body is None:
-            return JSONResponse({"error": "body too large"}, status_code=413)
+        try:
+            raw_body = await read_body(request, limit=max_bytes, within=body_timeout)
+        except BodyRefused as exc:
+            return exc.response()
         headers = {name.lower(): value for name, value in request.headers.items()}
         try:
             verified = adapter.verify_webhook(headers, raw_body)

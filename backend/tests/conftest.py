@@ -42,6 +42,9 @@ TEST_MASTER_KEY = b"test-master-key-test-master-key!"
 TEST_WEBHOOK_SECRET = "test-webhook-secret-not-a-real-one"
 TEST_PAY_TOKEN = "test-pay-token-not-a-real-one"
 
+# Message numbers follow the clock, and `ManualClock` starts here.
+FIRST_MSG = ManualClock().now() * 1000
+
 VECTORS_PATH = Path(__file__).resolve().parents[2] / "docs" / "protocol-vectors.json"
 
 
@@ -191,9 +194,11 @@ class Harness:
         )
 
 
-def raw_socket(harness: Harness, subprotocol: str = wire.SUBPROTOCOL) -> ws_connect:
+def raw_socket(harness: Harness, subprotocol: str = wire.SUBPROTOCOL, **kwargs: Any) -> ws_connect:
     """A plain WebSocket to the device endpoint, for clients that do not follow the protocol."""
-    return ws_connect(harness.link_url, subprotocols=[Subprotocol(subprotocol)], compression=None)
+    return ws_connect(
+        harness.link_url, subprotocols=[Subprotocol(subprotocol)], compression=None, **kwargs
+    )
 
 
 async def drain(socket_: ClientConnection, within: float = 5.0) -> tuple[list[str | bytes], int]:
@@ -247,6 +252,8 @@ def test_settings(db_path: Path, **overrides: Any) -> Settings:
         address_fail_limit=1000,
         device_fail_limit=1000,
         sale_rate_limit=1000,
+        frame_burst=100_000,
+        repeat_answer_gap=0.0,
     )
     return dataclasses.replace(settings, **overrides)
 
@@ -260,11 +267,14 @@ async def running_backend(
     *,
     clock: ManualClock | None = None,
     run_reconciler: bool = False,
+    send_buffer: int | None = None,
     **overrides: Any,
 ) -> AsyncIterator[Harness]:
     """Serve the real app on a free local port for the length of the block."""
     listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    if send_buffer is not None:  # every connection gets this one; the kernel's own is megabytes
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, send_buffer)
     listener.bind(("127.0.0.1", 0))
     port = listener.getsockname()[1]
     base_url = f"http://127.0.0.1:{port}"

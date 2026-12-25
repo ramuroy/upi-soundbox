@@ -1,4 +1,4 @@
-"""Rate limiting of failed handshakes, held in memory (one process, section 5.1)."""
+"""Rate limits of the device link, held in memory (one process, architecture section 5.1)."""
 
 from __future__ import annotations
 
@@ -44,3 +44,21 @@ class FailureLimiter:
             self._drop_old(key, self._failures[key])
         if len(self._failures) >= MAX_TRACKED_KEYS:
             self._failures.clear()
+
+
+class FrameBudget:
+    """Frames that one session may send: some at once, then a steady rate."""
+
+    def __init__(self, *, burst: int, rate: float, monotonic: Callable[[], float]) -> None:
+        self._burst = burst
+        self._rate = rate
+        self._monotonic = monotonic
+        self._left = float(burst)
+        self._at = monotonic()
+
+    def take(self) -> float:
+        """Count one frame. Returns the seconds to wait before it may be read."""
+        now = self._monotonic()
+        self._left = min(self._burst, self._left + (now - self._at) * self._rate) - 1
+        self._at = now
+        return max(0.0, -self._left / self._rate)

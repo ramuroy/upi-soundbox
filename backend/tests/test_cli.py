@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import stat
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -10,6 +12,8 @@ import pytest
 from conftest import TEST_MASTER_KEY, Registered, read_until, running_backend
 from soundbox import cli, crypto
 from soundbox.devsim import LinkClosed
+from soundbox.gateways.base import PaymentEvent
+from soundbox.sales import ledger
 from soundbox.store import connect, queries
 
 
@@ -25,6 +29,7 @@ def ctl(
     monkeypatch.setenv("SOUNDBOX_DB_PATH", str(db_path))
     monkeypatch.setenv("SOUNDBOX_ENV", "production")
     monkeypatch.setenv("SOUNDBOX_MASTER_KEY", TEST_MASTER_KEY.hex())
+    monkeypatch.setenv("SOUNDBOX_ALLOW_MOCK", "1")
 
     def run(*argv: str) -> tuple[int, str, str]:
         code = cli.main(list(argv))
@@ -51,7 +56,9 @@ def test_master_key_prints_a_new_key_each_time(ctl) -> None:
 
 
 def test_merchant_add_and_list(ctl) -> None:
-    code, out, _ = ctl("merchant", "add", "--name", "Sharma General Store", "--max", "500000")
+    code, out, _ = ctl(
+        "merchant", "add", "--name", "Sharma General Store", "--gateway", "mock", "--max", "500000"
+    )
     assert (code, out.strip()) == (0, "merchant 1 created")
     code, out, _ = ctl("merchant", "list")
     assert code == 0
@@ -74,7 +81,7 @@ def test_merchant_add_and_list(ctl) -> None:
     ],
 )
 def test_merchant_add_refuses_bad_input(ctl, arguments: tuple[str, ...]) -> None:
-    code, out, err = ctl("merchant", "add", *arguments)
+    code, out, err = ctl("merchant", "add", "--gateway", "mock", *arguments)
     assert code == 1
     assert out == ""
     assert err.startswith("soundboxctl: ")
@@ -82,9 +89,9 @@ def test_merchant_add_refuses_bad_input(ctl, arguments: tuple[str, ...]) -> None
     assert "Shop" not in listing
 
 
-def test_device_add_shows_the_key_once_and_stores_it_encrypted(ctl, db_path: Path) -> None:
-    ctl("merchant", "add", "--name", "Shop")
-    code, out, _ = ctl("device", "add", "--merchant", "1")
+def test_device_add_can_show_the_key_once_and_stores_it_encrypted(ctl, db_path: Path) -> None:
+    ctl("merchant", "add", "--name", "Shop", "--gateway", "mock")
+    code, out, _ = ctl("device", "add", "--merchant", "1", "--show-key")
     assert code == 0
     lines = out.strip().splitlines()
     device_id = lines[0].split()[1]
@@ -104,7 +111,7 @@ def test_device_add_shows_the_key_once_and_stores_it_encrypted(ctl, db_path: Pat
 
 
 def test_device_add_can_write_the_key_to_a_private_file(ctl, tmp_path: Path) -> None:
-    ctl("merchant", "add", "--name", "Shop")
+    ctl("merchant", "add", "--name", "Shop", "--gateway", "mock")
     key_file = tmp_path / "bench" / "device.key"
     key_file.parent.mkdir()
     code, out, _ = ctl("device", "add", "--merchant", "1", "--key-out", str(key_file))
@@ -123,7 +130,7 @@ def test_device_add_can_write_the_key_to_a_private_file(ctl, tmp_path: Path) -> 
 
 
 def test_device_add_imports_a_key_made_elsewhere(ctl, tmp_path: Path, db_path: Path) -> None:
-    ctl("merchant", "add", "--name", "Shop")
+    ctl("merchant", "add", "--name", "Shop", "--gateway", "mock")
     key = bytes(range(32))
     key_file = tmp_path / "made-at-the-bench.key"
     key_file.write_text(key.hex() + "\n")
@@ -147,8 +154,8 @@ def test_device_add_imports_a_key_made_elsewhere(ctl, tmp_path: Path, db_path: P
     ],
 )
 def test_device_add_refuses_bad_input(ctl, arguments: tuple[str, ...]) -> None:
-    ctl("merchant", "add", "--name", "Shop")
-    code, _, err = ctl("device", "add", *arguments)
+    ctl("merchant", "add", "--name", "Shop", "--gateway", "mock")
+    code, _, err = ctl("device", "add", "--show-key", *arguments)
     assert code == 1
     assert err.startswith("soundboxctl: ")
     _, listing, _ = ctl("device", "list")
@@ -156,20 +163,20 @@ def test_device_add_refuses_bad_input(ctl, arguments: tuple[str, ...]) -> None:
 
 
 def test_device_add_refuses_a_short_key_and_a_duplicate_id(ctl, tmp_path: Path) -> None:
-    ctl("merchant", "add", "--name", "Shop")
+    ctl("merchant", "add", "--name", "Shop", "--gateway", "mock")
     short = tmp_path / "short.key"
     short.write_text("abcd")
     assert ctl("device", "add", "--merchant", "1", "--key-file", str(short))[0] == 1
-    assert ctl("device", "add", "--merchant", "1", "--id", "00000000000000aa")[0] == 0
-    code, _, err = ctl("device", "add", "--merchant", "1", "--id", "00000000000000aa")
+    assert ctl("device", "add", "--merchant", "1", "--id", "00000000000000aa", "--show-key")[0] == 0
+    code, _, err = ctl("device", "add", "--merchant", "1", "--id", "00000000000000aa", "--show-key")
     assert code == 1
     assert "exists already" in err
 
 
 def test_device_add_needs_the_master_key(ctl, monkeypatch: pytest.MonkeyPatch) -> None:
-    ctl("merchant", "add", "--name", "Shop")
+    ctl("merchant", "add", "--name", "Shop", "--gateway", "mock")
     monkeypatch.delenv("SOUNDBOX_MASTER_KEY")
-    code, out, err = ctl("device", "add", "--merchant", "1")
+    code, out, err = ctl("device", "add", "--merchant", "1", "--show-key")
     assert code == 1
     assert "SOUNDBOX_MASTER_KEY" in err
     assert out == ""
@@ -179,8 +186,8 @@ def test_device_add_needs_the_master_key(ctl, monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_enable_and_disable(ctl, db_path: Path) -> None:
-    ctl("merchant", "add", "--name", "Shop")
-    ctl("device", "add", "--merchant", "1", "--id", "00000000000000aa")
+    ctl("merchant", "add", "--name", "Shop", "--gateway", "mock")
+    ctl("device", "add", "--merchant", "1", "--id", "00000000000000aa", "--show-key")
     assert ctl("device", "disable", "00000000000000aa")[0] == 0
     device = _device_row(db_path, "00000000000000aa")
     assert device is not None
@@ -250,8 +257,8 @@ async def test_registered_device_connects_sells_and_shows_up_in_the_listings(
     ctl, db_path: Path
 ) -> None:
     """The bench flow of architecture 6.5: register with soundboxctl, then the device connects."""
-    ctl("merchant", "add", "--name", "Sharma General Store")
-    _, out, _ = ctl("device", "add", "--merchant", "1")
+    ctl("merchant", "add", "--name", "Sharma General Store", "--gateway", "mock")
+    _, out, _ = ctl("device", "add", "--merchant", "1", "--show-key")
     lines = out.strip().splitlines()
     device = Registered(id=lines[0].split()[1], key=bytes.fromhex(lines[-1]), merchant_id=1)
 
@@ -273,7 +280,7 @@ async def test_registered_device_connects_sells_and_shows_up_in_the_listings(
         payments = ctl("payment", "list")[1]
         assert "de***@mockbank" in payments
         assert "demo.customer" not in payments
-        assert ctl("payment", "list", "--kind", "orphan")[1].count("\n") == 1
+        assert "0 of 0 shown" in ctl("payment", "list", "--kind", "orphan")[1]
 
         # Disabled from the command line while the backend runs: the next handshake is refused.
         await link.close()
@@ -288,8 +295,8 @@ async def test_registered_device_connects_sells_and_shows_up_in_the_listings(
 async def test_firmware_offer_is_sent_after_ready_when_the_version_differs(
     ctl, db_path: Path
 ) -> None:
-    ctl("merchant", "add", "--name", "Shop")
-    _, out, _ = ctl("device", "add", "--merchant", "1")
+    ctl("merchant", "add", "--name", "Shop", "--gateway", "mock")
+    _, out, _ = ctl("device", "add", "--merchant", "1", "--show-key")
     lines = out.strip().splitlines()
     device = Registered(id=lines[0].split()[1], key=bytes.fromhex(lines[-1]), merchant_id=1)
     url = "https://fw.example.test/1.2.0.bin"
@@ -324,3 +331,95 @@ async def test_firmware_offer_is_sent_after_ready_when_the_version_differs(
             ]
         )
         assert results == [("1.2.0", 0, "bad hash")]
+
+
+def test_the_new_key_is_only_shown_when_asked_for(ctl) -> None:
+    """S-n5: on the screen it would stay in the terminal's history."""
+    ctl("merchant", "add", "--name", "Shop", "--gateway", "mock")
+    code, out, err = ctl("device", "add", "--merchant", "1")
+    assert code == 1
+    assert out == ""
+    assert "--key-out" in err
+    assert "0 of" not in ctl("device", "list")[1]
+
+
+def test_production_has_no_default_gateway_and_refuses_the_mock(
+    ctl, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """S-m7."""
+    code, _, err = ctl("merchant", "add", "--name", "Shop")
+    assert (code, "--gateway is missing" in err) == (1, True)
+    monkeypatch.delenv("SOUNDBOX_ALLOW_MOCK")
+    code, _, err = ctl("merchant", "add", "--name", "Shop", "--gateway", "mock")
+    assert (code, "SOUNDBOX_ALLOW_MOCK" in err) == (1, True)
+    assert ctl("merchant", "add", "--name", "Shop", "--gateway", "cashfree")[0] == 0
+    monkeypatch.setenv("SOUNDBOX_ENV", "dev")
+    assert ctl("merchant", "add", "--name", "Shop")[0] == 0
+
+
+def test_the_shortest_sale_depends_on_the_gateway(ctl) -> None:
+    """Note 15: with Cashfree the countdown ends 30 s before the sale does."""
+    shop = ("merchant", "add", "--name", "Shop", "--gateway")
+    assert ctl(*shop, "mock", "--ttl", "90")[0] == 0
+    code, _, err = ctl(*shop, "cashfree", "--ttl", "119")
+    assert (code, "120" in err) == (1, True)
+    assert ctl(*shop, "cashfree", "--ttl", "120")[0] == 0
+
+
+def test_a_listing_shows_control_characters_and_does_not_send_them(ctl, db_path: Path) -> None:
+    """S-m4: an old row may hold what `hello` no longer accepts."""
+    ctl("merchant", "add", "--name", "\x1b[2J\u202eShop राम", "--gateway", "mock")
+    listing = ctl("merchant", "list")[1]
+    assert "\x1b" not in listing
+    assert "\\x1b[2J\\u202eShop राम" in listing
+
+
+def test_a_cut_listing_says_so(ctl, db_path: Path) -> None:
+    """Correctness finding 10."""
+    ctl("sale", "list")  # makes the database
+    with closing(connect(db_path)) as conn:
+        for n in range(3):
+            payment = PaymentEvent(f"p{n}", None, 500)
+            ledger.record_notification(
+                conn, gateway="mock", event_id=f"e{n}", body_sha256="0" * 64,
+                payments=[payment], now=n,
+            )  # fmt: skip
+    assert "2 of 3 shown" in ctl("payment", "list", "--limit", "2")[1]
+    assert "3 of 3 shown" in ctl("payment", "list")[1]
+    assert "0 of 0 shown" in ctl("sale", "list")[1]
+
+
+async def test_sale_check_has_the_running_server_ask_the_gateway(
+    ctl, db_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async with running_backend(db_path, run_reconciler=True, reconcile_interval=0.05) as harness:
+        link, _ = await harness.connect(await harness.add_device())
+        sale = await harness.open_sale(link)
+        code, _, err = await asyncio.to_thread(ctl, "sale", "check", sale.id)
+        assert (code, "still open" in err) == (1, True)
+        await link.send({"t": "sale.cancel", "sale": sale.id})
+        await read_until(link, "sale.closed")
+        harness.mock.deliver_webhooks = False
+        await harness.mock.simulate_payment(sale.gateway_ref or "", after_close=True)
+        code, out, _ = await asyncio.to_thread(ctl, "sale", "check", sale.id)
+        assert (code, out.startswith(f"sale {sale.id} is PAID_LATE")) == (0, True)
+        assert (await read_until(link, "sale.paid"))[-1]["late"] is True
+        assert "is PAID_LATE" in ctl("sale", "check", sale.id)[1]
+        await link.close()
+    assert ctl("sale", "check", "s_none")[0] == 1
+
+
+def test_sale_check_says_when_no_server_is_running(
+    ctl, db_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctl("sale", "list")
+    monkeypatch.setattr(cli, "CHECK_PATIENCE", 0.3)
+    with closing(connect(db_path)) as conn:
+        conn.execute("PRAGMA foreign_keys = OFF")
+        conn.execute(
+            "INSERT INTO sales (id, device_id, ref, amount, state, gateway, gateway_ref, "
+            "created_at, expires_at) "
+            "VALUES ('s_1', 'd', '0123456789abcdef', 100, 'EXPIRED', 'mock', 'g', 1, 2)"
+        )
+    code, _, err = ctl("sale", "check", "s_1")
+    assert (code, "no server" in err) == (1, True)

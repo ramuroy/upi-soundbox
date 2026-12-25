@@ -13,20 +13,22 @@ import sqlite3
 import sys
 import time
 from collections.abc import Callable, Sequence
+from contextlib import closing
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 from soundbox import crypto
-from soundbox.config import ConfigError, Settings, load_env_file
-from soundbox.gateways import FACTORIES
+from soundbox.config import ConfigError, load_env_file, mock_allowed, read_master_key
+from soundbox.gateways import FACTORIES, MIN_SALE_TTL
 from soundbox.link import wire
-from soundbox.store import connect, migrate, queries
-from soundbox.store.models import FirmwareOffer, PaymentKind
+from soundbox.sales import ledger
+from soundbox.store import DatabaseInUse, connect, lock_database, migrate, queries
+from soundbox.store.models import PAID_STATES, FirmwareOffer, PaymentKind, SaleState
 
-# NPCI allows a first status check 90 s after a transaction starts, and the
-# backend asks once when a sale expires. A shorter sale would ask too early.
-MIN_SALE_TTL = 90
 MAX_SALE_TTL = 3600
+IST = timezone(timedelta(hours=5, minutes=30), "IST")
+CHECK_PATIENCE = 20.0  # seconds that `sale check` waits for the running server
 
 Handler = Callable[[sqlite3.Connection, argparse.Namespace], None]
 
@@ -35,20 +37,40 @@ class CliError(Exception):
     """A mistake in the command or its input. Printed without a traceback."""
 
 
+def _now() -> int:
+    return int(time.time())
+
+
+def _mode() -> str:
+    return os.environ.get("SOUNDBOX_ENV", "production").strip().lower()
+
+
 def _when(unix: int | None) -> str:
-    return "-" if unix is None else time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(unix))
+    """Indian time, whatever zone the server's computer is set to: the shops' own clocks."""
+    if unix is None:
+        return "-"
+    return datetime.fromtimestamp(unix, UTC).astimezone(IST).strftime("%Y-%m-%d %H:%M:%S IST")
 
 
 def _rupees(paise: int) -> str:
     return f"{paise // 100}.{paise % 100:02d}"
 
 
+def _printable(value: object) -> str:
+    """Text from outside, with every character a terminal might act on written as `\\x1b`."""
+    return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in str(value))
+
+
 def _table(header: Sequence[str], rows: Sequence[Sequence[object]]) -> None:
-    cells = [list(header)] + [[str(value) for value in row] for row in rows]
+    cells = [list(header)] + [[_printable(value) for value in row] for row in rows]
     widths = [max(len(row[i]) for row in cells) for i in range(len(header))]
     for row in cells:
         padded = (value.ljust(width) for value, width in zip(row, widths, strict=True))
         print("  ".join(padded).rstrip())
+
+
+def _print_count(shown: int, total: int) -> None:
+    print(f"{shown} of {total} shown" + ("; --limit shows more" if shown < total else ""))
 
 
 # --- merchants ---------------------------------------------------------------
@@ -58,21 +80,31 @@ def merchant_add(conn: sqlite3.Connection, args: argparse.Namespace) -> None:
     name = args.name.strip()
     if not 1 <= len(name) <= wire.PAYEE_MAX_CHARS:
         raise CliError("the shop name must be 1 to 32 characters")
-    if args.gateway not in FACTORIES:
-        raise CliError(f"unknown gateway {args.gateway!r} (known: {', '.join(sorted(FACTORIES))})")
+    mode = _mode()
+    gateway = args.gateway or ("mock" if mode != "production" else None)
+    if gateway not in FACTORIES:
+        what = "--gateway is missing" if gateway is None else f"unknown gateway {gateway!r}"
+        raise CliError(f"{what} (known: {', '.join(sorted(FACTORIES))})")
+    if gateway == "mock" and not mock_allowed(os.environ, mode):
+        raise CliError(
+            "payments of the mock gateway are not money. "
+            "Set SOUNDBOX_ALLOW_MOCK=1 as well if this production server is a demo."
+        )
     if not wire.AMOUNT_MIN <= args.min <= args.max <= wire.AMOUNT_MAX:
         raise CliError("limits must satisfy 100 <= min <= max <= 10000000 (paise)")
-    if not MIN_SALE_TTL <= args.ttl <= MAX_SALE_TTL:
-        raise CliError(f"ttl must be between {MIN_SALE_TTL} and {MAX_SALE_TTL} seconds")
+    if not MIN_SALE_TTL[gateway] <= args.ttl <= MAX_SALE_TTL:
+        raise CliError(
+            f"with {gateway}, ttl must be between {MIN_SALE_TTL[gateway]} and {MAX_SALE_TTL} s"
+        )
     merchant_id = queries.insert_merchant(
         conn,
         name=name,
-        gateway=args.gateway,
+        gateway=gateway,
         min_amount=args.min,
         max_amount=args.max,
         sale_ttl=args.ttl,
         lang=args.lang,
-        now=int(time.time()),
+        now=_now(),
     )
     print(f"merchant {merchant_id} created")
 
@@ -116,8 +148,13 @@ def _write_key_file(path: str, key: bytes) -> None:
 
 def device_add(conn: sqlite3.Connection, args: argparse.Namespace) -> None:
     """Register a device: store its key encrypted, and hand the key over once."""
+    if args.key_file is None and args.key_out is None and not args.show_key:
+        raise CliError(
+            "say where the new key goes: --key-out FILE (or --show-key, which leaves it in "
+            "the terminal's history)"
+        )
     try:
-        vault = crypto.KeyVault(Settings.from_env().master_key)
+        vault = crypto.KeyVault(read_master_key(os.environ, _mode()))
     except ConfigError as exc:
         raise CliError(str(exc)) from exc
     device_id = args.id or crypto.new_device_id()
@@ -136,7 +173,7 @@ def device_add(conn: sqlite3.Connection, args: argparse.Namespace) -> None:
         device_id=device_id,
         merchant_id=args.merchant,
         key_enc=vault.wrap(device_id, key),
-        now=int(time.time()),
+        now=_now(),
     )
     print(f"device {device_id} registered for merchant {args.merchant}")
     if generated and args.key_out is not None:
@@ -151,7 +188,7 @@ def device_list(conn: sqlite3.Connection, _: argparse.Namespace) -> None:
         (d.id, d.merchant_id, d.enabled, d.fw or "-", _when(d.last_seen), d.next_msg - 1)
         for d in queries.list_devices(conn)
     ]
-    _table(("id", "merchant", "enabled", "fw", "last seen", "messages"), rows)
+    _table(("id", "merchant", "enabled", "fw", "last seen", "last number"), rows)
 
 
 def device_enable(conn: sqlite3.Connection, args: argparse.Namespace) -> None:
@@ -170,6 +207,37 @@ def sale_list(conn: sqlite3.Connection, args: argparse.Namespace) -> None:
         for s in sales
     ]
     _table(("sale", "device", "rupees", "state", "created", "paid"), rows)
+    _print_count(len(rows), queries.count_sales(conn, args.device))
+
+
+def sale_check(conn: sqlite3.Connection, args: argparse.Namespace) -> None:
+    """Book a status check and wait for the running server to make it.
+
+    The server does the asking, so there is one place that counts payments and
+    tells devices.
+    """
+    sale = queries.get_sale(conn, args.id)
+    if sale is None:
+        raise CliError("no such sale")
+    if sale.state in PAID_STATES:
+        print(f"sale {sale.id} is {sale.state}")
+        return
+    if sale.state is SaleState.OPEN:
+        raise CliError("this sale is still open; the server asks when its time is up")
+    if not ledger.ask_again_now(conn, sale_id=sale.id, now=_now()):
+        raise CliError("this sale never had a QR, so it cannot have been paid")
+    waited_until = time.monotonic() + CHECK_PATIENCE
+    while time.monotonic() < waited_until:
+        time.sleep(0.2)
+        now = queries.get_sale(conn, sale.id)
+        if now is None or now.state in PAID_STATES or now.status_checks > sale.status_checks:
+            state = "gone" if now is None else now.state
+            answer = "" if now is None else f"; the gateway's answer: {now.status_answer}"
+            print(f"sale {sale.id} is {state}{answer}")
+            return
+        if now.status_misses:
+            raise CliError("the gateway did not answer; the server will try again for 3 days")
+    raise CliError("no server has asked yet; it will when it runs again")
 
 
 def payment_list(conn: sqlite3.Connection, args: argparse.Namespace) -> None:
@@ -187,6 +255,7 @@ def payment_list(conn: sqlite3.Connection, args: argparse.Namespace) -> None:
         for p in payments
     ]
     _table(("gateway", "payment", "rupees", "kind", "sale", "payer", "received"), rows)
+    _print_count(len(rows), queries.count_payments(conn, args.kind))
 
 
 # --- firmware ----------------------------------------------------------------
@@ -202,7 +271,7 @@ def firmware_offer(conn: sqlite3.Connection, args: argparse.Namespace) -> None:
     if args.size <= 0:
         raise CliError("size must be a positive number of bytes")
     offer = FirmwareOffer(version=args.version, url=args.url, sha256=args.sha256, size=args.size)
-    queries.set_firmware_offer(conn, offer, int(time.time()))
+    queries.set_firmware_offer(conn, offer, _now())
     print(f"firmware {args.version} is offered to devices that report another version")
 
 
@@ -219,12 +288,72 @@ def firmware_clear(conn: sqlite3.Connection, _: argparse.Namespace) -> None:
     print("no firmware is offered")
 
 
+# --- database ----------------------------------------------------------------
+
+
+def backup(conn: sqlite3.Connection, args: argparse.Namespace) -> None:
+    """Copy the database, also while the server runs. The file is complete or it is not there."""
+    target = Path(args.file)
+    try:
+        os.close(os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+    except FileExistsError as exc:
+        raise CliError(f"{target} already exists") from exc
+    except OSError as exc:
+        raise CliError(f"cannot create {target}: {exc.strerror}") from exc
+    try:
+        with closing(sqlite3.connect(target)) as copy:
+            conn.backup(copy)
+            copy.execute("PRAGMA journal_mode = DELETE")  # one file, nothing beside it
+            verdict = copy.execute("PRAGMA integrity_check").fetchone()[0]
+        if verdict != "ok":
+            raise CliError(f"the copy is damaged: {verdict}")
+        with target.open("rb") as handle:
+            os.fsync(handle.fileno())
+    except BaseException:
+        target.unlink()
+        raise
+    print(f"backup written to {target} ({target.stat().st_size} bytes)")
+    print("It holds device keys, but only encrypted. Keep the master key somewhere else.")
+
+
+def master_key(_: sqlite3.Connection, __: argparse.Namespace) -> None:
+    print(os.urandom(crypto.KEY_BYTES).hex())
+
+
+def master_key_rotate(conn: sqlite3.Connection, args: argparse.Namespace) -> None:
+    """Encrypt every device key under a new master key: all of them, or none."""
+    try:
+        old = read_master_key(os.environ, "production")
+        raw = Path(args.new_key_file).read_text(encoding="ascii")
+        new = read_master_key({"SOUNDBOX_MASTER_KEY": raw}, "production")
+    except (ConfigError, OSError, ValueError) as exc:
+        raise CliError(f"no usable key: {exc}") from exc
+    if new == old:
+        raise CliError("the new key is the present one")
+    old_vault, new_vault = crypto.KeyVault(old), crypto.KeyVault(new)
+    try:
+        lock = lock_database(_db_path())
+    except DatabaseInUse as exc:
+        raise CliError("stop the server first: it would go on with the old key") from exc
+    try:
+        done = queries.replace_device_keys(
+            conn, lambda device_id, enc: new_vault.wrap(device_id, old_vault.unwrap(device_id, enc))
+        )
+    except crypto.KeyVaultError as exc:
+        raise CliError(f"nothing was changed: {exc}") from exc
+    finally:
+        os.close(lock)
+    print(f"{done} device keys are now under the new master key")
+    print("Put it in SOUNDBOX_MASTER_KEY before you start the server. Backups made before")
+    print("now need the old key, so keep that until the last of them is deleted.")
+
+
 # --- parser ------------------------------------------------------------------
 
 
 def _add(group: Any, name: str, handler: Handler, help_: str) -> argparse.ArgumentParser:
     parser: argparse.ArgumentParser = group.add_parser(name, help=help_, description=help_)
-    parser.set_defaults(handler=handler)
+    parser.set_defaults(handler=handler, needs_database=True, as_it_is=False)
     return parser
 
 
@@ -232,7 +361,7 @@ def _merchant_commands(commands: Any) -> None:
     group = commands.add_parser("merchant", help="shops").add_subparsers(required=True)
     add = _add(group, "add", merchant_add, "create a merchant")
     add.add_argument("--name", required=True, help="shop name shown on the device, max 32 chars")
-    add.add_argument("--gateway", default="mock")
+    add.add_argument("--gateway", help="such as cashfree; only outside production: default mock")
     add.add_argument("--min", type=int, default=100, help="smallest sale in paise (default 100)")
     add.add_argument("--max", type=int, default=10_000_000, help="largest sale in paise")
     add.add_argument("--ttl", type=int, default=300, help="seconds a sale stays open (default 300)")
@@ -250,7 +379,8 @@ def _device_commands(commands: Any) -> None:
     add.add_argument("--merchant", type=int, required=True)
     add.add_argument("--id", help="16 hex characters; made at random if left out")
     add.add_argument("--key-file", help="import a key made elsewhere (64 hex characters)")
-    add.add_argument("--key-out", help="write the new key to this file instead of the screen")
+    add.add_argument("--key-out", help="write the new key to this file, readable by you only")
+    add.add_argument("--show-key", action="store_true", help="print the new key on the screen")
     _add(group, "list", device_list, "list devices")
     for name, enabled in (("enable", True), ("disable", False)):
         parser = _add(group, name, device_enable, f"{name} a device")
@@ -263,6 +393,8 @@ def _other_commands(commands: Any) -> None:
     listing = _add(sale, "list", sale_list, "list recent sales, newest first")
     listing.add_argument("--device")
     listing.add_argument("--limit", type=int, default=50)
+    check = _add(sale, "check", sale_check, "have the server ask the gateway about a closed sale")
+    check.add_argument("id")
     payment = commands.add_parser("payment", help="payments").add_subparsers(required=True)
     listing = _add(payment, "list", payment_list, "list recent payments, newest first")
     listing.add_argument("--kind", choices=[kind.value for kind in PaymentKind])
@@ -280,23 +412,35 @@ def _other_commands(commands: Any) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="soundboxctl", description=__doc__.split("\n")[0])
     commands = parser.add_subparsers(required=True)
-    key = commands.add_parser("master-key", help="print a new random master key and exit")
-    key.set_defaults(handler=None)
+    key = _add(commands, "master-key", master_key, "print a new random master key, or rotate it")
+    key.set_defaults(needs_database=False)
+    rotate = _add(key.add_subparsers(), "rotate", master_key_rotate, "encrypt all device keys anew")
+    rotate.add_argument("--new-key-file", required=True, help="a file with 64 hex characters")
+    rotate.set_defaults(needs_database=True)
+    copy = _add(commands, "backup", backup, "copy the database safely, also while the server runs")
+    copy.add_argument("file")
+    copy.set_defaults(as_it_is=True)
     _merchant_commands(commands)
     _device_commands(commands)
     _other_commands(commands)
     return parser
 
 
+def _db_path() -> Path:
+    return Path(os.environ.get("SOUNDBOX_DB_PATH", "data/soundbox.db"))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     load_env_file(Path(".env"))
     args = build_parser().parse_args(argv)
-    if args.handler is None:
-        print(os.urandom(crypto.KEY_BYTES).hex())
-        return 0
-    conn = connect(os.environ.get("SOUNDBOX_DB_PATH", "data/soundbox.db"))
+    if args.as_it_is and not _db_path().is_file():
+        # A new empty database would give a new empty backup, and a false sense of safety.
+        print(f"soundboxctl: there is no database at {_db_path()}", file=sys.stderr)
+        return 1
+    conn = connect(_db_path() if args.needs_database else ":memory:")
     try:
-        migrate(conn)
+        if not args.as_it_is:
+            migrate(conn)
         args.handler(conn, args)
     except CliError as exc:
         print(f"soundboxctl: {exc}", file=sys.stderr)

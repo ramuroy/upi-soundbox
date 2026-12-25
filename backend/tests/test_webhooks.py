@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from conftest import TEST_PAY_TOKEN, Harness, nothing_arrives, read_until
+from conftest import FIRST_MSG, TEST_PAY_TOKEN, Harness, nothing_arrives, read_until
 from soundbox.devsim import DeviceLink
 from soundbox.gateways import mock as mock_gateway
 from soundbox.gateways.base import PaymentEvent
@@ -60,7 +60,7 @@ async def test_signed_notification_marks_the_sale_paid_and_tells_the_device(
     paid = await link.recv()
     assert paid == {
         "t": "sale.paid",
-        "msg": 1,
+        "msg": FIRST_MSG + 7000,
         "sale": sale.id,
         "ref": sale.ref,
         "amount": 12550,
@@ -368,7 +368,12 @@ async def test_amount_mismatch_does_not_pay_the_sale(harness: Harness) -> None:
     link, sale = await _device_with_sale(harness, amount=12550)
     body = harness.mock.notification(_payment(sale, amount=12500))
     assert (await harness.post_webhook(body)).status_code == 200
-    assert await link.recv() == {"t": "alert", "msg": 1, "code": "mismatch", "amount": 12500}
+    assert await link.recv() == {
+        "t": "alert",
+        "msg": FIRST_MSG,
+        "code": "mismatch",
+        "amount": 12500,
+    }
     assert await nothing_arrives(link)
     assert (await harness.sale(sale.id)).state == "OPEN"
     (payment,) = await harness.db(queries.list_payments)
@@ -393,8 +398,8 @@ async def test_right_amount_after_a_mismatch_still_pays_the_sale(harness: Harnes
     await harness.post_webhook(harness.mock.notification(_payment(sale, amount=100)))
     await harness.post_webhook(harness.mock.notification(_payment(sale, payment_id="mp_test_0002")))
     first, second = await link.recv(), await link.recv()
-    assert (first["t"], first["msg"]) == ("alert", 1)
-    assert (second["t"], second["msg"], second["late"]) == ("sale.paid", 2, False)
+    assert (first["t"], first["msg"]) == ("alert", FIRST_MSG)
+    assert (second["t"], second["msg"], second["late"]) == ("sale.paid", FIRST_MSG + 1, False)
     assert (await harness.sale(sale.id)).state == "PAID"
     await link.close()
 
@@ -464,8 +469,8 @@ async def test_second_payment_for_a_paid_sale_is_flagged_not_announced_as_a_sale
     await harness.post_webhook(harness.mock.notification(_payment(sale)))
     await harness.post_webhook(harness.mock.notification(_payment(sale, payment_id="mp_test_0002")))
     first, second = await link.recv(), await link.recv()
-    assert (first["late"], first["msg"]) == (False, 1)
-    assert (second["t"], second["late"], second["msg"]) == ("sale.paid", True, 2)
+    assert (first["late"], first["msg"]) == (False, FIRST_MSG)
+    assert (second["t"], second["late"], second["msg"]) == ("sale.paid", True, FIRST_MSG + 1)
     assert (await harness.sale(sale.id)).state == "PAID"
     kinds = sorted(p.kind for p in await harness.db(queries.list_payments))
     assert kinds == ["extra", "sale"]
@@ -477,7 +482,12 @@ async def test_orphan_payment_that_names_a_device_alerts_that_device(harness: Ha
     link, _ = await harness.connect(device)
     orphan = PaymentEvent("mp_orphan", "MQ-NOT-OURS", 7700, PAYER, device.id)
     assert (await harness.post_webhook(harness.mock.notification(orphan))).status_code == 200
-    assert await link.recv() == {"t": "alert", "msg": 1, "code": "orphan", "amount": 7700}
+    assert await link.recv() == {
+        "t": "alert",
+        "msg": FIRST_MSG,
+        "code": "orphan",
+        "amount": 7700,
+    }
     (payment,) = await harness.db(queries.list_payments)
     assert (payment.kind, payment.sale_id, payment.device_id) == ("orphan", None, device.id)
     await link.close()

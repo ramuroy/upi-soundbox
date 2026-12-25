@@ -16,6 +16,7 @@ import contextlib
 import json
 import os
 import random
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -44,6 +45,7 @@ _CLOSED_TEXT = {
     "expired": "Not paid: expired",
     "cancelled": "Cancelled",
     "failed": "Not paid: failed",
+    "unknown": "Not confirmed",
 }
 
 
@@ -125,6 +127,7 @@ class SimDevice:
     memory: DeviceMemory = field(default_factory=DeviceMemory)
     request_timeout: float = REQUEST_TIMEOUT
     status_interval: float = STATUS_INTERVAL
+    speaking_time: float = 0.0  # seconds that one announcement takes
     # Test switch: handle and store reliable messages but never send the ack,
     # as if the connection dropped between the NVS write and the ack.
     send_acks: bool = True
@@ -147,6 +150,9 @@ class SimDevice:
     _pending: _Pending | None = field(default=None, repr=False)
     _reader: asyncio.Task[None] | None = field(default=None, repr=False)
     _status_task: asyncio.Task[None] | None = field(default=None, repr=False)
+    # Reliable messages not yet handled, with what the speaker says for each.
+    _to_speak: deque[tuple[int, Announcement | None]] = field(default_factory=deque, repr=False)
+    _speaker: asyncio.Task[None] | None = field(default=None, repr=False)
     _changed: asyncio.Event = field(default_factory=asyncio.Event, repr=False)
 
     # --- connection ----------------------------------------------------------
@@ -154,7 +160,8 @@ class SimDevice:
     async def connect(self) -> None:
         """Open the link and start reading. Raises `LinkClosed` if the server refuses."""
         await self._stop_tasks()
-        self.link = DeviceLink(self.url, self.device_id, self.k_dev, fw=self.fw)
+        last = self.memory.last_msg
+        self.link = DeviceLink(self.url, self.device_id, self.k_dev, fw=self.fw, last=last)
         self.ready, self.close_code = False, None
         try:
             await self.link.connect()
@@ -176,6 +183,12 @@ class SimDevice:
         if self.link is not None:
             await self.link.close()
         self._went_offline(Close.NORMAL)
+
+    async def power_off(self) -> None:
+        """Pull the plug, also in the middle of an announcement. Only `memory` survives."""
+        if self._speaker is not None:
+            self._speaker.cancel()
+        await self.disconnect()
 
     async def run_forever(self, rng: random.Random | None = None) -> None:
         """Stay connected, reconnecting with the back-off of protocol section 7."""
@@ -212,7 +225,7 @@ class SimDevice:
 
     async def cancel(self) -> None:
         """The Cancel key. The screen stays until the server answers."""
-        if self.state is Screen.SHOWING and self.sale is not None:
+        if self.state in (Screen.SHOWING, Screen.CHECKING) and self.sale is not None:
             await self._send({"t": "sale.cancel", "sale": self.sale.sale})
 
     def countdown_finished(self) -> None:
@@ -276,9 +289,12 @@ class SimDevice:
         open_sale = message["sale"]
         if open_sale is not None:
             self._adopt(open_sale)
-        elif self.state in (Screen.SHOWING, Screen.CHECKING):
-            # No open sale and no `sale.paid` came first: the server closed it while we were away.
-            self._set(Screen.CLOSED, "Not paid")
+        elif self.state in (Screen.SHOWING, Screen.CHECKING) and self.sale is not None:
+            # The server closed it while we were away, and no `sale.paid` came first.
+            # It is only "not paid" if the server says so for this very sale.
+            closed = message.get("closed") or {}
+            reason = closed["reason"] if closed.get("sale") == self.sale.sale else "unknown"
+            self._set(Screen.CLOSED, _CLOSED_TEXT[reason])
         elif self.state is Screen.REQUESTING and self._pending is not None:
             # The request may have been lost with the old connection; the same ref is safe.
             pending = self._pending
@@ -333,39 +349,57 @@ class SimDevice:
     # --- reliable messages (protocol section 6) ------------------------------
 
     async def _on_reliable(self, message: dict[str, Any]) -> None:
+        """Show a message at once, speak it when its turn comes, and only then acknowledge it."""
         msg = message["msg"]
-        if msg > self.memory.last_msg:
-            if message["t"] == "sale.paid":
-                self._on_paid(message)
-            else:
-                self._on_alert(message)
-            # Stored before the ack, so a crash in between cannot announce twice.
+        if msg <= self.memory.last_msg:
+            await self._ack(msg)  # handled before; the first ack did not arrive
+        elif all(msg != waiting for waiting, _ in self._to_speak):
+            said = (
+                self._on_paid(message) if message["t"] == "sale.paid" else self._on_alert(message)
+            )
+            self._to_speak.append((msg, said))
+            if self.speaking_time == 0:
+                await self._speak()
+            elif self._speaker is None or self._speaker.done():
+                self._speaker = asyncio.create_task(self._speak(), name="devsim-speaker")
+
+    async def _speak(self) -> None:
+        while self._to_speak:
+            msg, said = self._to_speak[0]
+            if said is not None:
+                self.announcements.append(said)
+                self._touch()
+                if self.speaking_time:
+                    await asyncio.sleep(self.speaking_time)
+            # Stored after it was heard, so that a power cut while speaking does not
+            # lose it, and before the ack, so that a lost ack does not repeat it.
             self.memory.store(msg)
+            self._to_speak.popleft()
+            await self._ack(msg)
+            self._touch()
+
+    async def _ack(self, msg: int) -> None:
         if self.send_acks:
             await self._send({"t": "ack", "msg": msg})
 
-    def _on_paid(self, message: dict[str, Any]) -> None:
+    def _on_paid(self, message: dict[str, Any]) -> Announcement | None:
         amount, current = message["amount"], self.sale
         is_current = current is not None and current.sale == message["sale"]
         if is_current and current is not None and amount != current.amount:
             self._clear_pending()
             self._set(Screen.ERROR, "Amount mismatch")
-            return
+            return None
         late = message["late"]
         words = "Late payment received" if late else "Received"
         line = f"{'Late payment received' if late else 'Paid'} {rupees(amount)}"
-        self._announce("late" if late else "paid", message, f"{words} {amount_in_words(amount)}")
         if is_current or self.state is Screen.IDLE:
             self._set(Screen.PAID, line)
         else:
             self._show_notice(line)
-
-    def _announce(self, kind: str, message: dict[str, Any], text: str) -> None:
+        kind, text = "late" if late else "paid", f"{words} {amount_in_words(amount)}"
         if message["age"] > VOICE_MAX_AGE:
             kind, text = "tone", "(tone)"
-        self.announcements.append(
-            Announcement(kind=kind, amount=message["amount"], text=text, sale=message["sale"])
-        )
+        return Announcement(kind=kind, amount=amount, text=text, sale=message["sale"])
 
     def _on_alert(self, message: dict[str, Any]) -> None:
         self.alerts.append(message)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import os
 import time
@@ -17,6 +18,7 @@ from conftest import Harness, Registered, drain, raw_socket, read_until, running
 from soundbox import crypto
 from soundbox.devsim import DeviceLink, LinkClosed
 from soundbox.link import wire
+from soundbox.link.address import client_address, limit_key
 from soundbox.store import queries
 
 FAIL_DELAY = 0.5  # protocol section 3, server rule 3
@@ -52,7 +54,9 @@ async def test_handshake_succeeds_and_ready_follows(harness: Harness) -> None:
         "max": 10_000_000,
         "ttl": 300,
         "lang": "en",
+        "test": True,  # the mock gateway: nothing paid here is money
     }
+    assert "closed" not in ready  # this device never had a sale
     assert harness.backend.hub.is_connected(device.id)
     await link.close()
 
@@ -179,6 +183,12 @@ async def test_server_proof_cannot_be_used_as_a_device_proof(harness: Harness) -
         _hello(nd="00" * 15),
         _hello(proof="00" * 31),
         _hello(fw="f" * 33),
+        _hello(fw="1.0\x1b[2J"),  # would clear the operator's screen
+        _hello(fw="1.0\u202e"),
+        _hello(last=-1),
+        _hello(last=2**53),
+        _hello(last="7"),
+        _hello(last=True),
         '{"t":"sale.create","ref":"00112233aabbccdd","amount":12550}',
         "x" * 2000,
     ],
@@ -220,19 +230,18 @@ async def test_handshake_timeout_closes_with_4408(db_path: Path) -> None:
         assert 0.3 <= time.monotonic() - started < 1.5
 
 
-async def test_rate_limit_per_address_closes_with_4429_before_hello(db_path: Path) -> None:
+async def test_over_the_address_limit_only_failures_are_told_to_back_off(db_path: Path) -> None:
+    """S-M4: whoever shares a shop's address could otherwise keep its device out."""
     async with running_backend(db_path, address_fail_limit=3, handshake_fail_delay=0.0) as harness:
         device = await harness.add_device()
         for _ in range(3):
             code, _, _ = await _refusal(harness.link(device), proof=os.urandom(32))
             assert code == 4401
-        async with raw_socket(harness) as ws:
-            # Closed at once: no challenge is sent and no hello is read.
-            assert await drain(ws) == ([], 4429)
-        # Even the right key is kept out while the address is over the limit.
-        with pytest.raises(LinkClosed) as caught:
-            await harness.link(device).connect()
-        assert caught.value.code == 4429
+        for _ in range(3):
+            code, _, _ = await _refusal(harness.link(device), proof=os.urandom(32))
+            assert code == 4429
+        link, _ = await harness.connect(device)  # the right key gets in all the same
+        await link.close()
 
 
 async def test_rate_limit_counts_malformed_and_timed_out_handshakes(db_path: Path) -> None:
@@ -245,6 +254,8 @@ async def test_rate_limit_counts_malformed_and_timed_out_handshakes(db_path: Pat
             received, code = await drain(ws)
             assert (len(received), code) == (1, 4408)  # the challenge, then the timeout
         async with raw_socket(harness) as ws:
+            await ws.recv()
+            await ws.send("garbage")
             assert await drain(ws) == ([], 4429)
 
 
@@ -253,13 +264,83 @@ async def test_rate_limit_window_passes(db_path: Path) -> None:
         db_path, address_fail_limit=1, fail_window=0.4, handshake_fail_delay=0.0
     ) as harness:
         device = await harness.add_device()
-        await _refusal(harness.link(device), proof=os.urandom(32))
-        with pytest.raises(LinkClosed) as caught:
-            await harness.link(device).connect()
-        assert caught.value.code == 4429
+        codes = [(await _refusal(harness.link(device), proof=os.urandom(32)))[0] for _ in range(2)]
+        assert codes == [4401, 4429]
         await asyncio.sleep(0.5)
-        link, _ = await harness.connect(device)
-        await link.close()
+        code, _, _ = await _refusal(harness.link(device), proof=os.urandom(32))
+        assert code == 4401
+
+
+async def test_the_oldest_unfinished_handshake_makes_room_for_a_new_one(db_path: Path) -> None:
+    """S-M3: sockets that never say `hello` are few, and they never keep a device out."""
+    async with running_backend(db_path, max_waiting_per_address=3) as harness:
+        device = await harness.add_device()
+        async with contextlib.AsyncExitStack() as stack:
+            silent = [await stack.enter_async_context(raw_socket(harness)) for _ in range(3)]
+            for ws in silent:
+                await ws.recv()  # the challenge
+            link, _ = await harness.connect(device)
+            assert await drain(silent[0], within=2) == ([], 1006)  # the oldest was dropped
+            assert len(harness.backend.hub._waiting) == 2
+            assert link.is_open
+            await link.close()
+
+
+async def test_unfinished_handshakes_are_limited_in_total(db_path: Path) -> None:
+    async with (
+        running_backend(db_path, max_waiting_handshakes=2) as harness,
+        contextlib.AsyncExitStack() as stack,
+    ):
+        silent = [await stack.enter_async_context(raw_socket(harness)) for _ in range(4)]
+        for ws in silent[2:]:
+            await ws.recv()
+        assert len(harness.backend.hub._waiting) == 2
+        for ws in silent[:2]:
+            assert (await drain(ws, within=2))[1] == 1006
+
+
+PROXIED = [(b"x-forwarded-for", b"203.0.113.9, 198.51.100.7")]
+
+
+@pytest.mark.parametrize(
+    ("headers", "proxies", "address"),
+    [
+        (PROXIED, 0, "192.0.2.1"),  # no proxy: the header is only what a client claims
+        (PROXIED, 1, "198.51.100.7"),  # written by our proxy; the first entry is the client's
+        (PROXIED, 2, "203.0.113.9"),
+        (PROXIED, 3, "192.0.2.1"),  # fewer entries than proxies: it came another way
+        ([], 1, "192.0.2.1"),
+        ([(b"x-forwarded-for", b"1.1.1.1"), (b"x-forwarded-for", b"2.2.2.2")], 1, "2.2.2.2"),
+    ],
+)
+def test_the_client_address_comes_from_our_own_proxy(
+    headers: list[tuple[bytes, bytes]], proxies: int, address: str
+) -> None:
+    assert client_address("192.0.2.1", headers, proxies) == address
+
+
+def test_failures_are_counted_per_network_that_one_customer_has() -> None:
+    assert limit_key("2001:db8:1:2::1") == limit_key("2001:db8:1:2:ffff:ffff:ffff:ffff")
+    assert limit_key("2001:db8:1:2::1") != limit_key("2001:db8:1:3::1")
+    assert limit_key("::ffff:192.0.2.1") == limit_key("192.0.2.1") == "192.0.2.1"
+    assert limit_key("192.0.2.1") != limit_key("192.0.2.2")
+    assert limit_key("not an address") == "not an address"
+
+
+async def test_an_attacker_behind_the_proxy_cannot_name_a_shops_address(db_path: Path) -> None:
+    async with running_backend(
+        db_path, trusted_proxies=1, address_fail_limit=1, handshake_fail_delay=0.0
+    ) as harness:
+        for claimed in ("203.0.113.1", "203.0.113.2", "203.0.113.3"):
+            # The client writes the first entry, the proxy adds the second.
+            headers = {"X-Forwarded-For": f"{claimed}, 198.51.100.7"}
+            async with raw_socket(harness, additional_headers=headers) as ws:
+                await ws.recv()
+                await ws.send("garbage")
+                await drain(ws)
+        failures = harness.backend.hub._address_failures
+        assert failures.blocked("198.51.100.7")
+        assert not failures.blocked("203.0.113.1")
 
 
 async def test_rate_limit_per_device_id(db_path: Path) -> None:

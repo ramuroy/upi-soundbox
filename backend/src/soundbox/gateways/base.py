@@ -83,6 +83,10 @@ class PaymentEvent:
     amount: int  # paise actually paid
     payer: str | None = None  # name or UPI address as given; the backend masks it before storing
     device_id: str | None = None  # set only if the gateway's data names the device itself
+    # Unix seconds. When the customer paid, or the nearest earlier moment the
+    # gateway states: too early only makes the device cautious, too late would let
+    # it speak an old payment as a new one. None if the gateway does not say.
+    paid_at: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,10 +98,12 @@ class VerifiedWebhook:
 
 
 class QrState(StrEnum):
-    PENDING = "pending"
+    PENDING = "pending"  # it can still be paid, or a payment is under way
     PAID = "paid"
+    # It was not paid and can no longer be. Only this answer lets the backend
+    # tell a shopkeeper "not paid", so an adapter must never guess it.
     CLOSED = "closed"
-    UNKNOWN = "unknown"
+    UNKNOWN = "unknown"  # the gateway does not know this QR
 
 
 @dataclass(frozen=True, slots=True)

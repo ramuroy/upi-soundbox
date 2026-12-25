@@ -23,9 +23,10 @@ from soundbox.gateways.base import (
     UPI_RECOMMENDED_MAX_BYTES,
     GatewayAdapter,
     GatewayError,
-    PaymentEvent,
     QrCode,
     QrRequest,
+    QrState,
+    QrStatus,
     VerifiedWebhook,
 )
 from soundbox.ids import new_sale_id
@@ -33,6 +34,7 @@ from soundbox.sales import ledger
 from soundbox.sales.ledger import Applied, Created, Existing, InFlight, NotificationResult, Rejected
 from soundbox.store import Database, queries
 from soundbox.store.models import PAID_STATES, OutboxMessage, PaymentKind, Sale, SaleState
+from soundbox.store.queries import DeviceSnapshot
 
 logger = logging.getLogger(__name__)
 
@@ -44,13 +46,19 @@ _CLOSE_REASON = {
 
 
 class DeviceNotifier(Protocol):
-    """What the sales service asks of the device link."""
+    """What the sales service asks of the device link.
+
+    The two calls that wait serve the device's own requests, so a device that
+    does not read holds up nobody but itself. Everything else uses the `_soon` calls.
+    """
 
     async def send(self, device_id: str, message: dict[str, Any]) -> bool: ...
 
-    async def flush(self, device_id: str) -> None: ...
-
     async def resend(self, device_id: str, item: OutboxMessage) -> bool: ...
+
+    def send_soon(self, device_id: str, message: dict[str, Any]) -> None: ...
+
+    def flush_soon(self, device_id: str) -> None: ...
 
 
 class SalesService:
@@ -68,6 +76,12 @@ class SalesService:
         self._notifier = notifier
         self._clock = clock
         self._settings = settings
+        self._check_rules = ledger.CheckRules(
+            answers_max=settings.status_answers_max,
+            pending_delay=settings.status_pending_delay,
+            silent_delay=settings.status_silent_delay,
+            late_delays=settings.status_recheck_delays,
+        )
         self._wake_reconcile: Callable[[], None] = lambda: None
 
     def on_work_for_reconcile(self, wake: Callable[[], None]) -> None:
@@ -87,7 +101,7 @@ class SalesService:
             now=self._clock.now(),
             rate_limit=self._settings.sale_rate_limit,
             rate_window=int(self._settings.sale_rate_window),
-            recheck_delay=self._first_recheck_delay(),
+            rules=self._check_rules,
         )
         if isinstance(outcome, InFlight):
             return
@@ -100,14 +114,13 @@ class SalesService:
             await self._open_new_sale(outcome)
 
     async def cancel_sale(self, device_id: str, sale_id: str) -> None:
-        """Handle `sale.cancel`. A sale that was paid first stays paid."""
-        now = self._clock.now()
+        """Handle `sale.cancel`. A sale that was paid first stays paid, and the device hears it."""
         outcome = await self._db.run(
             ledger.cancel_sale,
             device_id=device_id,
             sale_id=sale_id,
-            now=now,
-            next_status_at=self._recheck_at(now),
+            rules=self._check_rules,
+            now=self._clock.now(),
         )
         sale = outcome.sale
         if sale is None:
@@ -116,29 +129,39 @@ class SalesService:
         if outcome.cancelled:
             log.info(logger, "sale.cancelled", device=device_id, sale=sale.id)
             self._wake_reconcile()
-        if sale.state in _CLOSE_REASON:
+        if sale.state in PAID_STATES:
+            await self._resend_paid(sale)
+        elif sale.state in _CLOSE_REASON:
             await self._notifier.send(device_id, _closed(sale))
 
-    async def ready_message(self, device_id: str) -> dict[str, Any]:
-        """The `ready` message: time, the shop's settings and the open sale, if any."""
-        owner = await self._db.run(queries.device_with_merchant, device_id)
-        if owner is None:
-            raise RuntimeError("a connected device has no database row")
-        merchant = owner[1]
-        sale = await self._db.run(queries.get_open_sale, device_id)
+    def ready_message(self, snapshot: DeviceSnapshot) -> dict[str, Any]:
+        """The `ready` message: time, the shop's settings, and how the device's sales stand.
+
+        `closed` is for a device that still shows a sale which closed while it was
+        away. If it names that sale, it was not paid. If neither it nor `sale` does,
+        the device must not say "not paid".
+        """
+        merchant, sale, unpaid = snapshot.merchant, snapshot.open_sale, snapshot.last_unpaid
         now = self._clock.now()
-        return {
+        cfg: dict[str, Any] = {
+            "payee": merchant.name,
+            "min": merchant.min_amount,
+            "max": merchant.max_amount,
+            "ttl": merchant.sale_ttl,
+            "lang": merchant.lang,
+        }
+        gateway = self._gateways.get(merchant.gateway)
+        if gateway is not None and gateway.sandbox:
+            cfg["test"] = True  # nothing paid here is money, and the device shows that
+        message = {
             "t": "ready",
             "time": now,
-            "cfg": {
-                "payee": merchant.name,
-                "min": merchant.min_amount,
-                "max": merchant.max_amount,
-                "ttl": merchant.sale_ttl,
-                "lang": merchant.lang,
-            },
+            "cfg": cfg,
             "sale": _sale_fields(sale, now) if sale is not None and sale.has_qr else None,
         }
+        if unpaid is not None:
+            message["closed"] = {"sale": unpaid.id, "reason": _close_reason(unpaid)}
+        return message
 
     # --- payments ------------------------------------------------------------
 
@@ -160,49 +183,53 @@ class SalesService:
         self._log_applied(gateway, result.applied, "webhook")
         return result
 
-    async def record_status_payments(
-        self, gateway: str, payments: tuple[PaymentEvent, ...]
-    ) -> tuple[Applied, ...]:
-        """Count payments found by a status check, then tell the devices."""
-        if not payments:
-            return ()
-        applied = await self._db.run(
-            ledger.record_status_payments,
-            gateway=gateway,
-            payments=payments,
+    async def deliver(self, applied: tuple[Applied, ...]) -> None:
+        """Start sending the outbox of every device that just got a message."""
+        for device_id in {item.device_id for item in applied if item.device_id}:
+            self._notifier.flush_soon(device_id)
+
+    # --- status checks and expiry (called by reconcile) ----------------------
+
+    async def record_check(self, sale: Sale, answer: QrStatus | None) -> None:
+        """Store what a status check found, or that no answer came, and tell the device.
+
+        A sale whose time is up closes here, and only here. Without a clear "not
+        paid" from the gateway it closes as `unknown`.
+        """
+        checked = await self._db.run(
+            ledger.record_check,
+            sale_id=sale.id,
+            answer=answer,
+            rules=self._check_rules,
             now=self._clock.now(),
         )
-        self._log_applied(gateway, applied, "status")
-        await self.deliver(applied)
-        return applied
+        self._log_applied(sale.gateway, checked.applied, "status")
+        await self.deliver(checked.applied)
+        if checked.closed:
+            message = _closed(checked.sale)
+            reason = message["reason"]
+            log.info(logger, "sale.expired", device=sale.device_id, sale=sale.id, reason=reason)
+            self._notifier.send_soon(sale.device_id, message)
+            self._wake_reconcile()
+        if checked.gave_up:
+            log.error(
+                logger,
+                "sale.never_checked",
+                device=sale.device_id,
+                sale=sale.id,
+                gateway=sale.gateway,
+                hint="the gateway did not answer for days, so this sale may have been paid. "
+                "When it works again: soundboxctl sale check",
+            )
 
-    async def deliver(self, applied: tuple[Applied, ...]) -> None:
-        """Try to send the outbox of every device that just got a message."""
-        for device_id in {item.device_id for item in applied if item.device_id}:
-            await self._notifier.flush(device_id)
-
-    # --- expiry (called by reconcile) ----------------------------------------
-
-    async def expire_sale(self, sale: Sale) -> bool:
-        """OPEN becomes EXPIRED, and the device is told. False if it was no longer open."""
-        now = self._clock.now()
-        expired = await self._db.run(
-            ledger.expire_sale, sale_id=sale.id, now=now, next_status_at=self._recheck_at(now)
-        )
-        if expired is None:
-            return False
-        log.info(logger, "sale.expired", device=sale.device_id, sale=sale.id)
-        await self._notifier.send(sale.device_id, _closed(expired))
-        return True
-
-    async def fail_stuck_sales(self, created_before: int) -> None:
+    async def fail_stuck_sales(self, created_before: int | None) -> None:
         """Fail sales whose gateway call never returned, and tell their devices."""
         stuck = await self._db.run(
             ledger.fail_stuck_creating, created_before=created_before, now=self._clock.now()
         )
         for sale in stuck:
             log.warning(logger, "sale.failed", device=sale.device_id, sale=sale.id, why="stuck")
-            await self._notifier.send(sale.device_id, _rejected(sale.ref, "gateway"))
+            self._notifier.send_soon(sale.device_id, _rejected(sale.ref, "gateway"))
 
     # --- internals -----------------------------------------------------------
 
@@ -292,14 +319,6 @@ class SalesService:
             if json.loads(item.payload).get("t") == "sale.paid":
                 await self._notifier.resend(sale.device_id, item)
 
-    def _first_recheck_delay(self) -> int | None:
-        delays = self._settings.status_recheck_delays
-        return delays[0] if delays else None
-
-    def _recheck_at(self, closed_at: int) -> int | None:
-        delay = self._first_recheck_delay()
-        return None if delay is None else closed_at + delay
-
     def _log_applied(self, gateway: str, applied: tuple[Applied, ...], source: str) -> None:
         for item in applied:
             level = logging.INFO if item.kind is PaymentKind.SALE else logging.WARNING
@@ -344,4 +363,11 @@ def _rejected(ref: str, code: str) -> dict[str, Any]:
 
 
 def _closed(sale: Sale) -> dict[str, Any]:
-    return {"t": "sale.closed", "sale": sale.id, "reason": _CLOSE_REASON[sale.state]}
+    return {"t": "sale.closed", "sale": sale.id, "reason": _close_reason(sale)}
+
+
+def _close_reason(sale: Sale) -> str:
+    """`expired` tells the shopkeeper "not paid", so it needs the gateway's word for it."""
+    if sale.state is SaleState.EXPIRED and sale.status_answer != QrState.CLOSED:
+        return "unknown"
+    return _CLOSE_REASON[sale.state]

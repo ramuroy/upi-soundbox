@@ -80,7 +80,7 @@ class Installation:
         return str(done.stdout)
 
     def register_device(self) -> Registered:
-        self.ctl("merchant", "add", "--name", "Process Test Shop")
+        self.ctl("merchant", "add", "--name", "Process Test Shop", "--gateway", "mock")
         key_file = self.folder / "device.key"
         key_file.unlink(missing_ok=True)
         out = self.ctl("device", "add", "--merchant", "1", "--key-out", str(key_file))
@@ -162,6 +162,8 @@ def installation(tmp_path: Path) -> Iterator[Installation]:
         "PATH": os.environ.get("PATH", ""),
         # No SOUNDBOX_ENV: production, the default.
         "SOUNDBOX_MASTER_KEY": TEST_MASTER_KEY.hex(),
+        "SOUNDBOX_GATEWAYS": "mock",
+        "SOUNDBOX_ALLOW_MOCK": "1",  # and production refuses it without this
         "SOUNDBOX_MOCK_WEBHOOK_SECRET": TEST_WEBHOOK_SECRET,
         "SOUNDBOX_MOCK_PAY_TOKEN": TEST_PAY_TOKEN,
         "SOUNDBOX_PORT": str(port),
@@ -254,8 +256,8 @@ async def test_simulator_program_runs_a_whole_sale_against_the_server_program(
     )
     assert done.returncode == 0, done.stdout + done.stderr
     assert "upi://pay?pa=mock@upisb.invalid" in done.stdout
-    assert "[screen] PAID: Paid ₹125.50" in done.stdout
-    assert "[speaker] Received one hundred twenty five rupees and fifty paise" in done.stdout
+    assert "[screen] TEST  PAID: Paid ₹125.50" in done.stdout
+    assert "[speaker] Test. Received one hundred twenty five rupees and fifty paise" in done.stdout
     assert device.key.hex() not in done.stdout + done.stderr
     listing = installation.ctl("sale", "list")
     assert "PAID" in listing
@@ -303,6 +305,31 @@ async def test_sigterm_closes_devices_with_1012_and_stops_in_order(
     assert "Traceback" not in server.stderr.read()
     # The database was closed properly: it opens again and holds the device.
     assert device.id in installation.ctl("device", "list")
+
+
+async def test_an_unfinished_request_does_not_hold_up_a_restart(
+    installation: Installation,
+) -> None:
+    """S-M3: one request with a missing byte kept the old server running for ever."""
+    server = await installation.start_server()
+    reader, writer = await asyncio.open_connection("127.0.0.1", installation.port)
+    writer.write(b"POST /gw/mock/webhook HTTP/1.1\r\nHost: x\r\nContent-Length: 10\r\n\r\n1")
+    await writer.drain()
+    await asyncio.sleep(0.3)
+    server.send_signal(signal.SIGTERM)
+    assert await asyncio.to_thread(server.wait, 15) in (0, -signal.SIGTERM)
+    writer.close()
+    del reader
+
+
+async def test_a_second_server_on_the_same_database_exits(installation: Installation) -> None:
+    await installation.start_server()
+    other = {**installation.env, "SOUNDBOX_PORT": str(_free_port())}
+    done = await asyncio.to_thread(installation.run, "soundbox.server", env=other)
+    assert done.returncode != 0
+    assert "a server is already running on" in done.stderr
+    async with httpx.AsyncClient(base_url=installation.base_url) as http:
+        assert (await http.get("/healthz")).status_code == 200
 
 
 # --- crashes -----------------------------------------------------------------
@@ -380,7 +407,7 @@ async def test_open_sale_survives_a_kill_and_can_still_be_paid(
 async def test_kill_in_the_middle_of_a_burst_loses_nothing_and_doubles_nothing(
     installation: Installation,
 ) -> None:
-    """Forty payments arrive at once and the process is killed part-way.
+    """Payments arrive side by side until the process is killed in the middle of them.
 
     Whatever the gateway was told "200" for must be in the database after the
     restart. The gateway then retries everything; each payment must be counted
@@ -396,29 +423,31 @@ async def test_kill_in_the_middle_of_a_burst_loses_nothing_and_doubles_nothing(
 
     gateway = installation.gateway()
     reference = _reference(qr["upi"])
-    bodies = {
-        f"mp_burst_{n}": gateway.notification(
-            PaymentEvent(f"mp_burst_{n}", reference, 12550, None, None), event_id=f"evt_burst_{n}"
-        )
-        for n in range(40)
-    }
+    bodies: dict[str, bytes] = {}
     confirmed: set[str] = set()
 
-    async def post(http: httpx.AsyncClient, payment_id: str) -> None:
-        body = bodies[payment_id]
-        with contextlib.suppress(httpx.TransportError):
-            response = await http.post(
-                "/gw/mock/webhook", content=body, headers=gateway.signed_headers(body)
-            )
-            if response.status_code == 200:
-                confirmed.add(payment_id)
-                if len(confirmed) == 8:
-                    server.send_signal(signal.SIGKILL)
+    async def pay_until_the_server_dies(http: httpx.AsyncClient) -> None:
+        while True:
+            number = len(bodies)
+            payment = PaymentEvent(f"mp_burst_{number}", reference, 12550)
+            body = gateway.notification(payment, event_id=f"evt_burst_{number}")
+            bodies[payment.payment_id] = body
+            try:
+                response = await http.post(
+                    "/gw/mock/webhook", content=body, headers=gateway.signed_headers(body)
+                )
+            except httpx.TransportError:
+                return
+            assert response.status_code == 200
+            confirmed.add(payment.payment_id)
+            if len(confirmed) == 8:
+                server.send_signal(signal.SIGKILL)
 
+    # Nobody stops before the kill, so it always lands among unanswered payments.
     async with httpx.AsyncClient(base_url=installation.base_url, timeout=10) as http:
-        await asyncio.gather(*(post(http, payment_id) for payment_id in bodies))
+        await asyncio.gather(*(pay_until_the_server_dies(http) for _ in range(10)))
     server.wait(timeout=10)
-    assert 8 <= len(confirmed) < len(bodies), "the kill did not land inside the burst"
+    assert 8 <= len(confirmed) < len(bodies)
 
     # Durable: every payment the gateway got a 200 for is in the file.
     assert confirmed <= installation.payments()
@@ -438,7 +467,9 @@ async def test_kill_in_the_middle_of_a_burst_loses_nothing_and_doubles_nothing(
     await link.connect()
     messages = await read_until(link, "ready")
     reliable = messages[:-1]
-    assert [m["msg"] for m in reliable] == list(range(1, 41))
+    numbers = [m["msg"] for m in reliable]
+    assert len(numbers) == len(bodies)
+    assert numbers == sorted(set(numbers))
     assert all(m["t"] == "sale.paid" and m["amount"] == 12550 for m in reliable)
     assert [m["late"] for m in reliable].count(False) == 1
     await installation.acknowledge(link, reliable)

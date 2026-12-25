@@ -4,11 +4,16 @@ SQLite allows one writer at a time. The server keeps one connection and uses it
 from one worker thread, so database work never runs on the event loop and never
 competes with itself. `soundboxctl` opens its own connection from its own
 process; `BEGIN IMMEDIATE` and the busy timeout make the two take turns.
+
+Only one server may run on a database: device sessions live in its memory, so a
+payment stored by a second server would not reach the device. A lock on a file
+beside the database enforces that.
 """
 
 from __future__ import annotations
 
 import asyncio
+import fcntl
 import os
 import sqlite3
 import time
@@ -24,6 +29,28 @@ BUSY_TIMEOUT_MS = 5000
 
 class SchemaError(Exception):
     """The database file was written by a newer version of this code."""
+
+
+class DatabaseInUse(Exception):
+    """A server is already running on this database."""
+
+
+def lock_database(path: Path | str) -> int:
+    """Take `<database>.lock` for this process. Raises `DatabaseInUse`.
+
+    Returns the open file; closing it gives the lock back. The kernel does the
+    same when the process ends, however it ends, so the file that stays behind
+    never blocks a restart.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lock = os.open(f"{path}.lock", os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError as exc:
+        os.close(lock)
+        raise DatabaseInUse(f"a server is already running on {path}") from exc
+    return lock
 
 
 def connect(path: Path | str) -> sqlite3.Connection:
@@ -49,6 +76,16 @@ def _create_private(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with suppress(FileExistsError):
         os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+
+
+@contextmanager
+def read_txn(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
+    """Several reads that all see the database at the same moment."""
+    conn.execute("BEGIN")
+    try:
+        yield conn
+    finally:
+        conn.execute("COMMIT")
 
 
 @contextmanager
@@ -120,11 +157,20 @@ class Database:
         self._path = path
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="soundbox-db")
         self._conn: sqlite3.Connection | None = None
+        self._lock = -1
 
     async def open(self) -> None:
+        """Open the database for this process alone. Raises `DatabaseInUse`."""
+
         def _open() -> sqlite3.Connection:
-            conn = connect(self._path)
-            migrate(conn)
+            lock = lock_database(self._path)
+            try:
+                conn = connect(self._path)
+                migrate(conn)
+            except BaseException:
+                os.close(lock)
+                raise
+            self._lock = lock
             return conn
 
         self._conn = await self._submit(_open)
@@ -145,6 +191,7 @@ class Database:
         conn, self._conn = self._conn, None
         if conn is not None:
             await self._submit(conn.close)
+            os.close(self._lock)
         self._executor.shutdown(wait=True)
 
     async def _submit[T](self, call: Callable[[], T]) -> T:

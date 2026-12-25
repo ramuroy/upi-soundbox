@@ -431,7 +431,8 @@ async def test_background_loop_expires_sales_without_being_asked(db_path: Path) 
         link, _ = await harness.connect(device)
         sale = await harness.open_sale(link)
         harness.clock.advance(301)
-        assert (await read_until(link, "sale.closed"))[-1]["sale"] == sale.id
+        # A generous wait: this is about whether it happens, and the PC may be busy.
+        assert (await read_until(link, "sale.closed", within=40))[-1]["sale"] == sale.id
         await link.close()
 
 
@@ -510,7 +511,9 @@ async def test_payment_first_then_cancel_stays_paid(harness: Harness) -> None:
     await link.send({"t": "sale.cancel", "sale": sale.id})
     paid = await link.recv()
     assert (paid["t"], paid["sale"], paid["late"]) == ("sale.paid", sale.id, False)
-    assert await nothing_arrives(link)  # never "cancelled" for a sale that was paid
+    # The answer to Cancel is the truth again, and never "cancelled".
+    assert await link.recv() == paid
+    assert await nothing_arrives(link)
     assert (await harness.sale(sale.id)).state == "PAID"
     await link.close()
 

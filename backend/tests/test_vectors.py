@@ -62,6 +62,7 @@ def test_hello_built_from_the_vectors_parses_back(vectors: dict[str, Any]) -> No
         bytes.fromhex(vectors["nd"]),
         bytes.fromhex(vectors["proof_d"]),
         "1.0.0",
+        last=1_800_000_000_123,
     )
     assert json.loads(text) == {
         "t": "hello",
@@ -70,6 +71,7 @@ def test_hello_built_from_the_vectors_parses_back(vectors: dict[str, Any]) -> No
         "nd": vectors["nd"],
         "proof": vectors["proof_d"],
         "fw": "1.0.0",
+        "last": 1_800_000_000_123,
     }
     hello = wire.parse_hello(text)
     assert hello.proof.hex() == vectors["proof_d"]

@@ -19,7 +19,7 @@ from soundbox.config import Settings, secret_from_env
 from soundbox.crypto import constant_time_equal
 from soundbox.gateways.base import GatewayError
 from soundbox.gateways.mock import MockGateway
-from soundbox.webhooks import read_limited
+from soundbox.webhooks import BodyRefused, read_body
 
 DEV_PAY_TOKEN = "insecure-dev-mock-pay-token"  # noqa: S105 - public, dev only
 MAX_BODY_BYTES = 1024
@@ -42,10 +42,10 @@ def _authorised(request: Request, token: str) -> bool:
     return constant_time_equal(given.encode(), f"Bearer {token}".encode())
 
 
-def _parse(raw: bytes | None) -> tuple[str, int | None, bool] | None:
+def _parse(raw: bytes) -> tuple[str, int | None, bool] | None:
     """`{"reference": str, "amount"?: paise, "after_close"?: bool}`, or None if it is not that."""
     try:
-        body: Any = json.loads(raw or b"")
+        body: Any = json.loads(raw)
     except ValueError:
         return None
     if not isinstance(body, dict) or not isinstance(body.get("reference"), str):
@@ -58,14 +58,18 @@ def _parse(raw: bytes | None) -> tuple[str, int | None, bool] | None:
     return body["reference"], amount, after_close
 
 
-def build_router(*, gateway: MockGateway, token: str) -> APIRouter:
+def build_router(*, gateway: MockGateway, token: str, body_timeout: float) -> APIRouter:
     router = APIRouter()
 
     @router.post("/mock/pay")
     async def pay(request: Request) -> JSONResponse:
         if not _authorised(request, token):
             return JSONResponse({"error": "not authorised"}, status_code=401)
-        parsed = _parse(await read_limited(request, MAX_BODY_BYTES))
+        try:
+            raw = await read_body(request, limit=MAX_BODY_BYTES, within=body_timeout)
+        except BodyRefused as exc:
+            return exc.response()
+        parsed = _parse(raw)
         if parsed is None:
             return JSONResponse({"error": "bad request"}, status_code=400)
         reference, amount, after_close = parsed

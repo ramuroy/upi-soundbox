@@ -80,7 +80,7 @@ def _open_sale(
         now=1000,
         rate_limit=100,
         rate_window=60,
-        recheck_delay=600,
+        rules=ledger.CheckRules(3, 30, 5, (600, 3600)),
     )
     assert isinstance(outcome, ledger.Created)
     if with_qr:
@@ -91,7 +91,7 @@ def _open_sale(
 
 def test_migrate_creates_the_schema_and_records_its_version(open_db: OpenDb) -> None:
     conn = open_db()
-    assert schema_version(conn) == 1
+    assert schema_version(conn) == 2
     tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     expected = {"merchants", "devices", "sales", "payments", "webhook_events", "outbox"}
     assert expected <= tables
@@ -100,8 +100,8 @@ def test_migrate_creates_the_schema_and_records_its_version(open_db: OpenDb) -> 
 def test_migrate_twice_changes_nothing(open_db: OpenDb) -> None:
     conn = open_db()
     _device(conn)
-    assert migrate(conn) == 1
-    assert conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == 1
+    assert migrate(conn) == 2
+    assert conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == 2
     assert queries.count_rows(conn, "devices") == 1
 
 
@@ -181,7 +181,7 @@ def test_database_refuses_an_unknown_sale_state(open_db: OpenDb) -> None:
         )
 
 
-def test_message_numbers_go_up_by_one_and_are_never_reused(open_db: OpenDb) -> None:
+def test_message_numbers_only_grow_and_are_never_reused(open_db: OpenDb) -> None:
     conn = open_db()
     device_id = _device(conn)
     for n in range(1, 4):
@@ -189,14 +189,15 @@ def test_message_numbers_go_up_by_one_and_are_never_reused(open_db: OpenDb) -> N
         ledger.record_notification(
             conn, gateway="mock", event_id=f"e{n}", body_sha256="0" * 64, payments=[payment], now=n
         )
-    assert [item.msg for item in queries.unacked_outbox(conn, device_id)] == [1, 2, 3]
-    assert queries.ack_outbox(conn, device_id, 2, now=10) is True
-    assert queries.ack_outbox(conn, device_id, 2, now=11) is False
+    assert [item.msg for item in queries.unacked_outbox(conn, device_id)] == [1000, 2000, 3000]
+    assert queries.ack_outbox(conn, device_id, 2000, now=10) is True
+    assert queries.ack_outbox(conn, device_id, 2000, now=11) is False
     payment = PaymentEvent(payment_id="p4", reference=None, amount=100, device_id=device_id)
     ledger.record_notification(
-        conn, gateway="mock", event_id="e4", body_sha256="0" * 64, payments=[payment], now=12
+        conn, gateway="mock", event_id="e4", body_sha256="0" * 64, payments=[payment], now=2
     )
-    assert [item.msg for item in queries.unacked_outbox(conn, device_id)] == [1, 3, 4]
+    # The clock was set back in between, and still the number is a new one.
+    assert [item.msg for item in queries.unacked_outbox(conn, device_id)] == [1000, 3000, 3001]
 
 
 def test_two_connections_racing_one_notification_count_it_once(

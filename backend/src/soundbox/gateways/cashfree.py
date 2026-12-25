@@ -38,9 +38,9 @@ import logging
 import re
 from collections.abc import Mapping
 from datetime import UTC, datetime
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from typing import Any
-from urllib.parse import parse_qs, quote, urlsplit
+from urllib.parse import parse_qsl, quote, urlsplit
 
 import httpx
 import zxingcpp
@@ -220,9 +220,13 @@ class CashfreeGateway(GatewayAdapter):
             )
         if not text.startswith("upi://"):
             raise GatewayError("cashfree order pay: the QR is not a upi:// string")
-        amounts = parse_qs(urlsplit(text).query).get("am", [])
-        if any(_paise_or_none(amount) != request.amount for amount in amounts):
-            raise GatewayError("cashfree order pay: the QR is for another amount")
+        # Exactly one amount, and it is the sale's. Without one the customer would type
+        # it; with two (or an "AM" beside the "am") each app might read a different one.
+        amounts = _values(text, "am")
+        if len(amounts) != 1 or _paise_or_none(amounts[0]) != request.amount:
+            raise GatewayError("cashfree order pay: the QR is not for exactly this amount")
+        if _values(text, "cu") != ["INR"]:
+            raise GatewayError("cashfree order pay: the QR is not in rupees")
         return text
 
     # --- webhooks ------------------------------------------------------------
@@ -409,6 +413,7 @@ def _payment_event(payment: dict[str, Any], order_id: Any) -> PaymentEvent:
         amount=amount,
         # The sandbox puts the payment's own number here; a UPI address has an "@".
         payer=payer if isinstance(payer, str) and "@" in payer else None,
+        paid_at=_payment_time(payment),
     )
 
 
@@ -424,11 +429,34 @@ def _to_paise(value: Any) -> int:
     return int(paise)
 
 
-def _paise_or_none(text: str) -> int | None:
+def _values(upi: str, name: str) -> list[str | None]:
+    """The values of one field of a `upi://` string. None for one with a name in other letters."""
+    fields = parse_qsl(urlsplit(upi).query, keep_blank_values=True)
+    return [value if key == name else None for key, value in fields if key.lower() == name]
+
+
+def _payment_time(payment: dict[str, Any]) -> int | None:
+    """When the customer paid, as Unix seconds. None if Cashfree does not say it clearly.
+
+    `payment_time` is not that moment: in the recordings it is already there on
+    an attempt nobody has paid yet (`payments_not_attempted`), so it is the time
+    the QR was made, at most three minutes earlier. The status API also gives
+    `payment_completion_time`; the notification does not. Both carry "+05:30". A
+    time without a zone is not used, because reading it wrongly would be hours off.
+    """
+    value = payment.get("payment_completion_time") or payment.get("payment_time")
     try:
-        return _to_paise(Decimal(text))
-    except (InvalidOperation, ValueError):
+        moment = datetime.fromisoformat(value)
+        return int(moment.timestamp()) if moment.tzinfo is not None else None
+    except (TypeError, ValueError, OverflowError):
         return None
+
+
+def _paise_or_none(text: str | None) -> int | None:
+    """Plain digits only: `Decimal` alone would also take "1_00", "1e2" and other scripts."""
+    if text is None or not re.fullmatch(r"[0-9]{1,8}(\.[0-9]{1,2})?", text):
+        return None
+    return int(Decimal(text) * 100)
 
 
 # --- settings ----------------------------------------------------------------

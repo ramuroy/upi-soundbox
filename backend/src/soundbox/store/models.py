@@ -69,7 +69,10 @@ class Sale:
     closed_at: int | None
     paid_at: int | None
     close_attempts: int
-    status_checks: int
+    status_checks: int  # checks that the gateway answered
+    status_misses: int  # tries in a row that it did not
+    status_answer: str | None  # a `QrState`, from its last answer
+    next_status_at: int | None
 
     @property
     def has_qr(self) -> bool:
@@ -89,6 +92,7 @@ class Payment:
     kind: PaymentKind
     source: str
     received_at: int
+    paid_at: int | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,6 +102,7 @@ class OutboxMessage:
     payload: str
     sale_id: str | None
     created_at: int
+    paid_at: int
     acked_at: int | None
 
 
@@ -153,6 +158,9 @@ def sale_from_row(row: sqlite3.Row) -> Sale:
         paid_at=row["paid_at"],
         close_attempts=row["close_attempts"],
         status_checks=row["status_checks"],
+        status_misses=row["status_misses"],
+        status_answer=row["status_answer"],
+        next_status_at=row["next_status_at"],
     )
 
 
@@ -169,6 +177,7 @@ def payment_from_row(row: sqlite3.Row) -> Payment:
         kind=PaymentKind(row["kind"]),
         source=row["source"],
         received_at=row["received_at"],
+        paid_at=row["paid_at"],
     )
 
 
@@ -179,5 +188,6 @@ def outbox_from_row(row: sqlite3.Row) -> OutboxMessage:
         payload=row["payload"],
         sale_id=row["sale_id"],
         created_at=row["created_at"],
+        paid_at=row["paid_at"],
         acked_at=row["acked_at"],
     )

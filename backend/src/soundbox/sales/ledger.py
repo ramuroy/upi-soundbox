@@ -17,10 +17,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from soundbox.gateways.base import PaymentEvent
+from soundbox.gateways.base import PaymentEvent, QrState, QrStatus
 from soundbox.store import queries
 from soundbox.store.db import write_txn
 from soundbox.store.models import (
+    PAID_STATES,
     UNPAID_CLOSED,
     PaymentKind,
     Sale,
@@ -28,6 +29,16 @@ from soundbox.store.models import (
 )
 
 PAYER_MAX_CHARS = 32
+
+# JSON numbers are exact below 2^53 (protocol section 6). A device that reports a
+# number this close to it is not followed: too few numbers would be left.
+HIGHEST_MSG_TO_FOLLOW = 2**53 - 2**20
+
+# While the gateway does not answer: 1, 2, 4 ... 256 minutes, then every 6 hours.
+# The 21st try in a row comes after a little more than 3 days, and is the last.
+RETRY_FIRST = 60
+RETRY_LONGEST = 6 * 3600
+RETRIES = 21
 
 
 # --- creating a sale ---------------------------------------------------------
@@ -72,7 +83,7 @@ def begin_sale(
     now: int,
     rate_limit: int,
     rate_window: int,
-    recheck_delay: int | None,
+    rules: CheckRules,
 ) -> BeginOutcome:
     """Store a new open sale, or find the one this `ref` already made."""
     with write_txn(conn):
@@ -86,14 +97,13 @@ def begin_sale(
         merchant = owner[1]
         if not merchant.min_amount <= amount <= merchant.max_amount:
             return Rejected("amount")
-        if _sales_since(conn, device_id, now - rate_window) >= rate_limit:
+        if _sales_between(conn, device_id, now - rate_window, now) >= rate_limit:
             return Rejected("rate")
         open_sale = queries.get_open_sale(conn, device_id)
         if open_sale is not None and not open_sale.has_qr:
             return Rejected("busy")
         if open_sale is not None:
-            next_status_at = None if recheck_delay is None else now + recheck_delay
-            _close_unpaid(conn, open_sale.id, SaleState.CANCELLED, now, next_status_at)
+            _close_unpaid(conn, open_sale, SaleState.CANCELLED, now, rules)
         conn.execute(
             "INSERT INTO sales (id, device_id, ref, amount, state, gateway, created_at, "
             "expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -154,8 +164,14 @@ def keep_unused_qr(conn: sqlite3.Connection, *, sale_id: str, gateway_ref: str, 
         )
 
 
-def fail_stuck_creating(conn: sqlite3.Connection, *, created_before: int, now: int) -> list[Sale]:
-    """Fail sales whose gateway call never finished (the process died, or a bug)."""
+def fail_stuck_creating(
+    conn: sqlite3.Connection, *, created_before: int | None, now: int
+) -> list[Sale]:
+    """Fail sales whose gateway call never finished (the process died, or a bug).
+
+    `created_before=None` fails every sale without a QR, also one that a wrong
+    clock dated in the future.
+    """
     with write_txn(conn):
         stuck = queries.sales_stuck_creating(conn, created_before)
         for sale in stuck:
@@ -164,6 +180,108 @@ def fail_stuck_creating(conn: sqlite3.Connection, *, created_before: int, now: i
                 (SaleState.FAILED, now, sale.id, SaleState.OPEN),
             )
         return stuck
+
+
+# --- asking the gateway about a sale -----------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class CheckRules:
+    """How often the gateway may be asked about one sale (`Settings` holds the numbers)."""
+
+    answers_max: int  # answered checks in a sale's whole life
+    pending_delay: int  # seconds to the next check while the gateway says "pending"
+    silent_delay: int  # seconds to the second try when it did not answer
+    late_delays: tuple[int, ...]  # seconds after the sale closed
+
+
+@dataclass(frozen=True, slots=True)
+class Checked:
+    applied: tuple[Applied, ...]
+    sale: Sale  # as this check left it
+    closed: bool  # True if this check closed the sale without a payment
+    gave_up: bool  # True if the gateway has not answered for days and is not asked again
+
+
+def record_check(
+    conn: sqlite3.Connection, *, sale_id: str, answer: QrStatus | None, rules: CheckRules, now: int
+) -> Checked:
+    """Book one status check with everything it found. `answer` is None if none came.
+
+    The payments and the booking are one transaction: a check whose result was
+    not stored has not taken place, and is made again.
+    """
+    with write_txn(conn):
+        gateway = _require_sale(conn, sale_id).gateway
+        if answer is None:
+            applied: tuple[Applied, ...] = ()
+            conn.execute(
+                "UPDATE sales SET status_misses = status_misses + 1 WHERE id = ?", (sale_id,)
+            )
+        else:
+            applied = _apply_all(conn, gateway, answer.payments, "status", now)
+            conn.execute(
+                "UPDATE sales SET status_checks = status_checks + 1, status_misses = 0, "
+                "status_answer = ? WHERE id = ?",
+                (answer.state, sale_id),
+            )
+        sale = _require_sale(conn, sale_id)
+        closed = False
+        if sale.state is SaleState.OPEN:
+            delay = _delay_before_closing(sale, rules)
+            if delay is None:
+                closed = _close_unpaid(conn, sale, SaleState.EXPIRED, now, rules)
+            else:
+                _set_next_check(conn, sale_id, now + delay)
+        elif sale.state not in PAID_STATES:
+            _set_next_check(
+                conn, sale_id, _next_late_check(sale, sale.closed_at or now, now, rules)
+            )
+        sale = _require_sale(conn, sale_id)
+        gave_up = answer is None and sale.next_status_at is None and sale.state in UNPAID_CLOSED
+        return Checked(applied=applied, sale=sale, closed=closed, gave_up=gave_up)
+
+
+def _delay_before_closing(sale: Sale, rules: CheckRules) -> int | None:
+    """Seconds to wait before asking about a sale again whose time is up. None: close it now.
+
+    One answer is always kept back for after the sale has closed, or a payment
+    that was pending all the time would never be looked for again.
+    """
+    if sale.status_misses:
+        return rules.silent_delay if sale.status_misses == 1 else None
+    if sale.status_answer in (QrState.CLOSED, QrState.PAID):
+        return None  # PAID and still open: paid with another amount, and that was recorded
+    return rules.pending_delay if sale.status_checks < rules.answers_max - 1 else None
+
+
+def _next_late_check(sale: Sale, closed_at: int, now: int, rules: CheckRules) -> int | None:
+    """When to ask about a sale that closed unpaid. None: not again.
+
+    Only answers use up the few checks NPCI allows. A try without an answer is
+    repeated with growing gaps, because the payment may be there.
+    """
+    if sale.status_misses:
+        gap = min(RETRY_FIRST * 2 ** (sale.status_misses - 1), RETRY_LONGEST)
+        return now + gap if sale.status_misses < RETRIES else None
+    if sale.status_checks >= rules.answers_max:
+        return None
+    return next((closed_at + d for d in rules.late_delays if closed_at + d > now), None)
+
+
+def _set_next_check(conn: sqlite3.Connection, sale_id: str, at: int | None) -> None:
+    conn.execute("UPDATE sales SET next_status_at = ? WHERE id = ?", (at, sale_id))
+
+
+def ask_again_now(conn: sqlite3.Connection, *, sale_id: str, now: int) -> bool:
+    """For the operator: have the server ask the gateway about a sale that closed unpaid."""
+    with write_txn(conn):
+        cursor = conn.execute(
+            "UPDATE sales SET next_status_at = ?, status_misses = 0 WHERE id = ? "
+            "AND state IN ('EXPIRED', 'CANCELLED') AND gateway_ref IS NOT NULL",
+            (now, sale_id),
+        )
+        return cursor.rowcount == 1
 
 
 # --- closing a sale without payment ------------------------------------------
@@ -176,12 +294,7 @@ class CancelOutcome:
 
 
 def cancel_sale(
-    conn: sqlite3.Connection,
-    *,
-    device_id: str,
-    sale_id: str,
-    now: int,
-    next_status_at: int | None,
+    conn: sqlite3.Connection, *, device_id: str, sale_id: str, rules: CheckRules, now: int
 ) -> CancelOutcome:
     with write_txn(conn):
         sale = queries.get_sale(conn, sale_id)
@@ -189,33 +302,21 @@ def cancel_sale(
             return CancelOutcome(cancelled=False, sale=None)
         if sale.state is not SaleState.OPEN or not sale.has_qr:
             return CancelOutcome(cancelled=False, sale=sale)
-        _close_unpaid(conn, sale_id, SaleState.CANCELLED, now, next_status_at)
+        _close_unpaid(conn, sale, SaleState.CANCELLED, now, rules)
         return CancelOutcome(cancelled=True, sale=_require_sale(conn, sale_id))
 
 
-def expire_sale(
-    conn: sqlite3.Connection, *, sale_id: str, now: int, next_status_at: int | None
-) -> Sale | None:
-    """OPEN becomes EXPIRED. None if the sale had already left OPEN."""
-    with write_txn(conn):
-        changed = _close_unpaid(conn, sale_id, SaleState.EXPIRED, now, next_status_at)
-        return _require_sale(conn, sale_id) if changed else None
-
-
 def _close_unpaid(
-    conn: sqlite3.Connection,
-    sale_id: str,
-    state: SaleState,
-    now: int,
-    next_status_at: int | None,
+    conn: sqlite3.Connection, sale: Sale, state: SaleState, now: int, rules: CheckRules
 ) -> bool:
     """Leave OPEN without payment, and book the follow-up work for `reconcile`."""
+    next_check = _next_late_check(sale, now, now, rules)
     cursor = conn.execute(
         "UPDATE sales SET state = ?, closed_at = ?, "
         "next_close_at = CASE WHEN gateway_ref IS NULL THEN NULL ELSE ? END, "
         "next_status_at = CASE WHEN gateway_ref IS NULL THEN NULL ELSE ? END "
         "WHERE id = ? AND state = ?",
-        (state, now, now, next_status_at, sale_id, SaleState.OPEN),
+        (state, now, now, next_check, sale.id, SaleState.OPEN),
     )
     return cursor.rowcount == 1
 
@@ -240,14 +341,6 @@ def qr_close_failed(conn: sqlite3.Connection, *, sale_id: str, retry_at: int | N
         conn.execute(
             "UPDATE sales SET close_attempts = close_attempts + 1, next_close_at = ? WHERE id = ?",
             (retry_at, sale_id),
-        )
-
-
-def status_checked(conn: sqlite3.Connection, *, sale_id: str, next_status_at: int | None) -> None:
-    with write_txn(conn):
-        conn.execute(
-            "UPDATE sales SET status_checks = status_checks + 1, next_status_at = ? WHERE id = ?",
-            (next_status_at, sale_id),
         )
 
 
@@ -297,14 +390,6 @@ def record_notification(
         return NotificationResult(duplicate=False, applied=applied)
 
 
-def record_status_payments(
-    conn: sqlite3.Connection, *, gateway: str, payments: Sequence[PaymentEvent], now: int
-) -> tuple[Applied, ...]:
-    """Count payments learned from the gateway's status API, under the same rules."""
-    with write_txn(conn):
-        return _apply_all(conn, gateway, payments, "status", now)
-
-
 def _apply_all(
     conn: sqlite3.Connection,
     gateway: str,
@@ -336,7 +421,8 @@ def _apply_payment(
     payer = mask_payer(payment.payer)
     cursor = conn.execute(
         "INSERT INTO payments (gateway, gateway_payment_id, gateway_ref, amount, payer_masked, "
-        "sale_id, device_id, kind, source, received_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+        "sale_id, device_id, kind, source, received_at, paid_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
         "ON CONFLICT (gateway, gateway_payment_id) DO NOTHING",
         (
             gateway,
@@ -349,6 +435,7 @@ def _apply_payment(
             kind,
             source,
             now,
+            payment.paid_at,
         ),
     )
     if cursor.rowcount == 0:
@@ -357,7 +444,9 @@ def _apply_payment(
         _mark_paid(conn, sale, kind, now)
     if device_id is not None:
         message = _device_message(kind, sale, payment.amount, payer)
-        _enqueue(conn, device_id, message, sale.id if sale else None, now)
+        paid_at = now if payment.paid_at is None else payment.paid_at
+        sale_id = sale.id if sale else None
+        _enqueue(conn, device_id, message, sale_id=sale_id, paid_at=paid_at, now=now)
     return Applied(
         kind=kind,
         payment_id=payment.payment_id,
@@ -420,18 +509,95 @@ def _enqueue(
     conn: sqlite3.Connection,
     device_id: str,
     message: dict[str, Any],
+    *,
     sale_id: str | None,
+    paid_at: int,
     now: int,
 ) -> int:
-    """Put a reliable message in the device's outbox under its next number."""
+    """Put a reliable message in the device's outbox under its next number.
+
+    A device never forgets the highest number it has handled, and it
+    acknowledges a lower one without a word (protocol section 6). So numbers must
+    not start again when a backup is restored or a device is registered in a new
+    database. That is why they follow the clock: at least the present time in
+    milliseconds, which is above every number given before.
+
+    Messages that were already waiting when the backup was made come back with
+    their old numbers, and that is right. If the device's number is above them,
+    it handled them before the failure, because messages reach a device in the
+    order of their numbers; it acknowledges them again and stays silent. If not,
+    it has never heard them, and announces them now.
+    """
     row = conn.execute("SELECT next_msg FROM devices WHERE id = ?", (device_id,)).fetchone()
-    msg = int(row["next_msg"])
+    msg = max(int(row["next_msg"]), now * 1000)
     conn.execute(
-        "INSERT INTO outbox (device_id, msg, payload, sale_id, created_at) VALUES (?, ?, ?, ?, ?)",
-        (device_id, msg, json.dumps(message, ensure_ascii=False), sale_id, now),
+        "INSERT INTO outbox (device_id, msg, payload, sale_id, created_at, paid_at) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (device_id, msg, json.dumps(message, ensure_ascii=False), sale_id, now, paid_at),
     )
     conn.execute("UPDATE devices SET next_msg = ? WHERE id = ?", (msg + 1, device_id))
     return msg
+
+
+@dataclass(frozen=True, slots=True)
+class NumberClash:
+    """The device has handled a higher number than this database ever gave."""
+
+    next_msg: int  # what the next number was
+    waiting: int  # messages in the outbox that the device will take for old ones
+    followed: bool  # True if the next number is now above the device's
+
+
+def continue_above(conn: sqlite3.Connection, *, device_id: str, last: int) -> NumberClash | None:
+    """Make sure that the device's next message has a higher number than its `last`.
+
+    With numbers from the clock this only matters if the clock has gone back as
+    well. Messages made in between cannot be told from old ones that the device
+    has handled, so they keep their numbers and are counted for the operator.
+    """
+    with write_txn(conn):
+        row = conn.execute("SELECT next_msg FROM devices WHERE id = ?", (device_id,)).fetchone()
+        if last < row["next_msg"]:
+            return None
+        followed = last <= HIGHEST_MSG_TO_FOLLOW
+        if followed:
+            conn.execute("UPDATE devices SET next_msg = ? WHERE id = ?", (last + 1, device_id))
+        waiting = conn.execute(
+            "SELECT COUNT(*) FROM outbox WHERE device_id = ? AND acked_at IS NULL AND msg <= ?",
+            (device_id, last),
+        ).fetchone()[0]
+        return NumberClash(next_msg=row["next_msg"], waiting=waiting, followed=followed)
+
+
+# --- deleting old data -------------------------------------------------------
+
+
+def forget_old(conn: sqlite3.Connection, *, before: int, limit: int) -> int:
+    """Delete what is no longer needed from before a moment, at most `limit` rows of each kind.
+
+    Payers' masked names go, wherever they are kept, with acknowledged messages
+    and handled notifications. Sales and payments stay. Returns the rows changed.
+
+    A notification that comes again after its event was deleted still counts
+    once: the unique key of `payments` is what decides (architecture section 5.3).
+    """
+    statements = (
+        "UPDATE payments SET payer_masked = NULL WHERE id IN (SELECT id FROM payments "
+        "WHERE payer_masked IS NOT NULL AND received_at < ? LIMIT ?)",
+        "DELETE FROM webhook_events WHERE id IN "
+        "(SELECT id FROM webhook_events WHERE received_at < ? LIMIT ?)",
+        "DELETE FROM outbox WHERE (device_id, msg) IN "
+        "(SELECT device_id, msg FROM outbox WHERE created_at < ? AND acked_at IS NOT NULL LIMIT ?)",
+        # Never acknowledged: the device is gone, but its message holds a payer too.
+        "UPDATE outbox SET payload = json_remove(payload, '$.payer') WHERE (device_id, msg) IN "
+        "(SELECT device_id, msg FROM outbox WHERE created_at < ? "
+        "AND json_extract(payload, '$.payer') IS NOT NULL LIMIT ?)",
+    )
+    with write_txn(conn):
+        return sum(conn.execute(sql, (before, limit)).rowcount for sql in statements)
+
+
+# --- helpers -----------------------------------------------------------------
 
 
 def _known_device(conn: sqlite3.Connection, device_id: str | None) -> str | None:
@@ -440,9 +606,11 @@ def _known_device(conn: sqlite3.Connection, device_id: str | None) -> str | None
     return device_id
 
 
-def _sales_since(conn: sqlite3.Connection, device_id: str, since: int) -> int:
+def _sales_between(conn: sqlite3.Connection, device_id: str, after: int, until: int) -> int:
+    """Sales made in a period. Its end matters: a clock set back leaves sales in the future."""
     row = conn.execute(
-        "SELECT COUNT(*) FROM sales WHERE device_id = ? AND created_at > ?", (device_id, since)
+        "SELECT COUNT(*) FROM sales WHERE device_id = ? AND created_at > ? AND created_at <= ?",
+        (device_id, after, until),
     ).fetchone()
     return int(row[0])
 

@@ -15,8 +15,9 @@ from __future__ import annotations
 import base64
 import io
 import json
+import re
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,8 @@ import qrcode
 from soundbox.clock import Clock
 from soundbox.gateways.cashfree import BASE_URLS, CashfreeGateway, sign
 from soundbox.gateways.upi import rupees
+
+INDIA = timezone(timedelta(hours=5, minutes=30))
 
 RECORDED: dict[str, Any] = json.loads(
     (Path(__file__).parent / "recorded" / "cashfree.json").read_text(encoding="utf-8")
@@ -76,6 +79,19 @@ class Order:
     status: str = "ACTIVE"
     payment_id: str = ""
     payment_status: str = ""
+    began: int = 0  # `payment_time`: when the attempt was made, not when it was paid
+    completed: int = 0
+
+
+def _with_times(text: str, order: Order) -> str:
+    """A recorded body with this order's own times, written as Cashfree writes them."""
+    for name, moment in (
+        ("payment_time", order.began),
+        ("payment_completion_time", order.completed),
+    ):
+        iso = datetime.fromtimestamp(moment, INDIA).isoformat()
+        text = re.sub(rf'"{name}":"[^"]+"', f'"{name}":"{iso}"', text)
+    return text
 
 
 @dataclass
@@ -146,6 +162,7 @@ class FakeCashfree:
         assert body["payment_method"] == {"upi": {"channel": "qrcode"}}
         order.payment_id = str(1489761950920808960 + len(self.orders))
         order.payment_status = "NOT_ATTEMPTED"
+        order.began = self.clock.now()
         reply = json.loads(RECORDED["order_pay_qrcode"]["body"])
         reply["cf_payment_id"] = order.payment_id
         if self.qr_text is not None:
@@ -163,7 +180,7 @@ class FakeCashfree:
         text = text.replace(template["cf_payment_id"], order.payment_id)
         text = text.replace('"payment_status":"NOT_ATTEMPTED"', _status(order.payment_status))
         text = text.replace("1.00", f"{order.amount:.2f}")
-        return httpx.Response(200, content=text.encode())
+        return httpx.Response(200, content=_with_times(text, order).encode())
 
     def _simulate(self, body: dict[str, Any]) -> httpx.Response:
         assert body["entity"] == "PAYMENTS"
@@ -173,6 +190,7 @@ class FakeCashfree:
         # Also after a terminate request: the open attempt wins (recorded, transcripts 11 to 16).
         order.payment_status = body["entity_simulation"]["payment_status"]
         order.status = "PAID"
+        order.completed = self.clock.now()
         return _recorded("simulate_success")
 
     def _terminate(self, order_id: str) -> httpx.Response:
@@ -196,7 +214,7 @@ class FakeCashfree:
             data = json.loads(entry["body"])["data"]
             text = entry["body"].replace(data["order"]["order_id"], order_id)
             text = text.replace(data["payment"]["cf_payment_id"], order.payment_id)
-            text = text.replace("1.00", f"{order.amount:.2f}")
+            text = _with_times(text.replace("1.00", f"{order.amount:.2f}"), order)
             for key, value in changes.items():
                 before = f'"{key}":{order.amount:.2f}'
                 assert before in text

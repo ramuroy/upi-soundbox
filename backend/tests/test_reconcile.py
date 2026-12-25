@@ -96,15 +96,22 @@ async def test_unpaid_sale_is_checked_once_then_expired(
     await link.close()
 
 
-async def test_status_failure_does_not_block_expiry_and_never_marks_paid(
-    harness: Harness,
+async def test_status_failure_does_not_block_closing_and_never_marks_paid(
+    harness: Harness, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """No answer from the gateway is not a payment. The sale expires; it is not guessed paid."""
+    """No answer is neither a payment nor "not paid": one more try, then it closes as unknown."""
+    status = CountingStatus(harness, monkeypatch)
     link, sale = await _sale_with_lost_webhook(harness)
     harness.mock.fail_status = True
     harness.clock.advance(300)
     await harness.backend.reconciler.run_once()
-    assert await link.recv() == {"t": "sale.closed", "sale": sale.id, "reason": "expired"}
+    assert (await harness.sale(sale.id)).state == "OPEN"
+    harness.clock.advance(4)
+    await harness.backend.reconciler.run_once()
+    assert len(status.calls) == 1  # the second try waits a few seconds
+    harness.clock.advance(1)
+    await harness.backend.reconciler.run_once()
+    assert await link.recv() == {"t": "sale.closed", "sale": sale.id, "reason": "unknown"}
     assert (await harness.sale(sale.id)).state == "EXPIRED"
     assert await harness.count("payments") == 0
     await link.close()
@@ -113,13 +120,15 @@ async def test_status_failure_does_not_block_expiry_and_never_marks_paid(
 async def test_later_status_checks_find_a_late_payment_and_stop(
     harness: Harness, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """A sale closed as unpaid; the payment, which was under way, shows up ten minutes later."""
     status = CountingStatus(harness, monkeypatch)
-    link, sale = await _sale_with_lost_webhook(harness)
-    harness.mock.fail_status = True
+    link, _ = await harness.connect(await harness.add_device())
+    sale = await harness.open_sale(link)
     harness.clock.advance(300)
     await harness.backend.reconciler.run_once()
     assert (await link.recv())["reason"] == "expired"
-    harness.mock.fail_status = False
+    harness.mock.deliver_webhooks = False
+    await harness.mock.simulate_payment(sale.gateway_ref or "", after_close=True)
 
     harness.clock.advance(599)
     await harness.backend.reconciler.run_once()
@@ -250,21 +259,26 @@ async def test_paid_sale_is_never_closed_at_the_gateway(
 
 
 async def test_one_broken_sale_does_not_stop_the_others_from_expiring(
-    harness: Harness, monkeypatch: pytest.MonkeyPatch
+    db_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    async with running_backend(db_path, reconcile_retry_delay=0.0) as harness:
+        await _one_broken_sale(harness, monkeypatch)
+
+
+async def _one_broken_sale(harness: Harness, monkeypatch: pytest.MonkeyPatch) -> None:
     one, two = await harness.add_device(), await harness.add_device()
     link_one, _ = await harness.connect(one)
     link_two, _ = await harness.connect(two)
     sale_one = await harness.open_sale(link_one)
     sale_two = await harness.open_sale(link_two)
-    original = harness.backend.sales.expire_sale
+    original = harness.backend.sales.record_check
 
-    async def explode_for_one(sale: Sale) -> bool:
+    async def explode_for_one(sale: Sale, answer: QrStatus | None) -> None:
         if sale.id == sale_one.id:
             raise RuntimeError("unexpected bug")
-        return await original(sale)
+        await original(sale, answer)
 
-    monkeypatch.setattr(harness.backend.sales, "expire_sale", explode_for_one)
+    monkeypatch.setattr(harness.backend.sales, "record_check", explode_for_one)
     harness.clock.advance(300)
     await harness.backend.reconciler.run_once()
     assert (await harness.sale(sale_two.id)).state == "EXPIRED"

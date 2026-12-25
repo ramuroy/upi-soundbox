@@ -134,6 +134,8 @@ class MockGateway(GatewayAdapter):
         qr = self._qrs.get(reference)
         if qr is None:
             return QrStatus(QrState.UNKNOWN)
+        if qr.state is QrState.PENDING and self._clock.now() >= qr.expires_at:
+            return QrStatus(QrState.CLOSED)
         return QrStatus(qr.state, tuple(qr.payments))
 
     async def simulate_payment(
@@ -166,6 +168,7 @@ class MockGateway(GatewayAdapter):
             amount=qr.amount if amount is None else amount,
             payer=payer,
             device_id=qr.device_id,
+            paid_at=self._clock.now(),
         )
         qr.state = QrState.PAID
         qr.payments.append(payment)
@@ -198,6 +201,7 @@ class MockGateway(GatewayAdapter):
                 "currency": "INR",
                 "payer": payment.payer,
                 "device": payment.device_id,
+                "paid_at": payment.paid_at,
             },
         }
         return json.dumps(body, separators=(",", ":")).encode()
@@ -257,6 +261,7 @@ def _parse_payment(data: Any) -> PaymentEvent:
         raise WebhookMalformed("no payment data")
     payment_id, amount = data.get("payment_id"), data.get("amount")
     reference, payer, device = data.get("qr"), data.get("payer"), data.get("device")
+    paid_at = data.get("paid_at")
     if not isinstance(payment_id, str) or not payment_id:
         raise WebhookMalformed("no payment id")
     if type(amount) is not int or amount <= 0:
@@ -269,6 +274,7 @@ def _parse_payment(data: Any) -> PaymentEvent:
         amount=amount,
         payer=payer if isinstance(payer, str) else None,
         device_id=device if isinstance(device, str) else None,
+        paid_at=paid_at if type(paid_at) is int else None,
     )
 
 

@@ -56,11 +56,13 @@ class DeviceLink:
         k_dev: bytes,
         *,
         fw: str = DEFAULT_FW,
+        last: int = 0,
         handshake_timeout: float = HANDSHAKE_TIMEOUT,
     ) -> None:
         self.url = url
         self.device_id = device_id
         self.fw = fw
+        self.last = last  # the highest reliable message handled so far
         self.handshake_timeout = handshake_timeout
         self.k_s = b""
         self.send_seq = 0
@@ -98,8 +100,9 @@ class DeviceLink:
         nd = os.urandom(crypto.NONCE_BYTES) if nd is None else nd
         ctx = crypto.handshake_context(self.device_id, ns, nd)
         honest = crypto.device_proof(self._k_dev, ctx)
+        given_proof = honest if proof is None else proof
         await self.send_text(
-            wire.hello_text(self.device_id, nd, honest if proof is None else proof, self.fw)
+            wire.hello_text(self.device_id, nd, given_proof, self.fw, last=self.last)
         )
         given = wire.parse_welcome(await self._recv_text())
         if not crypto.constant_time_equal(given, crypto.server_proof(self._k_dev, ctx)):

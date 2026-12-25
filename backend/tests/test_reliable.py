@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from conftest import Harness, eventually, nothing_arrives, read_until, running_backend
+from conftest import FIRST_MSG, Harness, eventually, nothing_arrives, read_until, running_backend
 from soundbox.crypto import sha256_hex
 from soundbox.devsim import DeviceMemory, Screen
 from soundbox.gateways.base import PaymentEvent
@@ -52,7 +52,12 @@ async def test_paid_while_offline_is_delivered_after_reconnect_before_ready(
     link, messages = await harness.connect(device)
     assert [m["t"] for m in messages] == ["sale.paid", "ready"]
     paid, ready = messages
-    assert (paid["msg"], paid["sale"], paid["amount"], paid["late"]) == (1, sale.id, 12550, False)
+    assert (paid["msg"], paid["sale"], paid["amount"], paid["late"]) == (
+        FIRST_MSG,
+        sale.id,
+        12550,
+        False,
+    )
     assert paid["age"] == 42
     assert ready["sale"] is None  # the sale is no longer open
     await link.close()
@@ -70,13 +75,13 @@ async def test_unacknowledged_message_is_sent_again_on_every_new_connection(
     sale = await harness.open_sale(link)
     await _pay(harness, sale)
     first = await link.recv()
-    assert (first["t"], first["msg"]) == ("sale.paid", 1)
+    assert (first["t"], first["msg"]) == ("sale.paid", FIRST_MSG)
     await link.close()  # the device never acknowledged
 
     for _ in range(3):
         link, messages = await harness.connect(device)
         assert [m["t"] for m in messages] == ["sale.paid", "ready"]
-        assert (messages[0]["msg"], messages[0]["sale"]) == (1, sale.id)
+        assert (messages[0]["msg"], messages[0]["sale"]) == (FIRST_MSG, sale.id)
         await link.close()
     assert await _acked(harness, device.id) == []
 
@@ -107,14 +112,14 @@ async def test_unacknowledged_messages_come_back_in_msg_order(harness: Harness) 
         await _pay(harness, sale)
     link, messages = await harness.connect(device)
     assert [m["t"] for m in messages] == ["sale.paid"] * 3 + ["ready"]
-    assert [m["msg"] for m in messages[:3]] == [1, 2, 3]
+    assert [m["msg"] for m in messages[:3]] == [FIRST_MSG, FIRST_MSG + 1, FIRST_MSG + 2]
     assert [m["amount"] for m in messages[:3]] == [3000, 2000, 1000]
     # Acknowledge the middle one only: the other two come again.
-    await link.send({"t": "ack", "msg": 2})
+    await link.send({"t": "ack", "msg": FIRST_MSG + 1})
     await eventually(lambda: _acked(harness, device.id))
     await link.close()
     link, messages = await harness.connect(device)
-    assert [m.get("msg") for m in messages] == [1, 3, None]
+    assert [m.get("msg") for m in messages] == [FIRST_MSG, FIRST_MSG + 2, None]
     await link.close()
 
 
@@ -144,7 +149,8 @@ async def test_crash_between_commit_and_send_loses_nothing(db_path: Path) -> Non
         assert (await harness.sale(sale.id)).state == "PAID"
         link, messages = await harness.connect(device)
         assert [m["t"] for m in messages] == ["sale.paid", "ready"]
-        assert (messages[0]["sale"], messages[0]["msg"], messages[0]["age"]) == (sale.id, 1, 30)
+        assert (messages[0]["sale"], messages[0]["msg"]) == (sale.id, FIRST_MSG)
+        assert messages[0]["age"] == 30
         await link.close()
 
 
@@ -192,7 +198,7 @@ async def test_device_announces_once_when_its_ack_was_lost(harness: Harness) -> 
     await _pay(harness, sale)
     await sim.wait_state(Screen.PAID)
     assert len(sim.announcements) == 1
-    assert memory.last_msg == 1
+    assert memory.last_msg == FIRST_MSG
     await sim.disconnect()  # the ack never left the device
     assert await _acked(harness, device.id) == []
 
@@ -203,7 +209,7 @@ async def test_device_announces_once_when_its_ack_was_lost(harness: Harness) -> 
     assert len(paid_messages) == 2  # the server did send it again
     assert len(sim.announcements) == 1  # the device did not announce it again
     await eventually(lambda: _acked(harness, device.id))
-    assert await _acked(harness, device.id) == [1]
+    assert await _acked(harness, device.id) == [FIRST_MSG]
     await sim.disconnect()
 
 
@@ -234,11 +240,11 @@ async def test_ack_for_a_message_never_sent_is_ignored(harness: Harness) -> None
     device = await harness.add_device()
     link, _ = await harness.connect(device)
     sale = await harness.open_sale(link)
-    await link.send({"t": "ack", "msg": 1})  # nothing has number 1 yet
-    await link.send({"t": "ack", "msg": 999})
+    await link.send({"t": "ack", "msg": FIRST_MSG})  # nothing has this number yet
+    await link.send({"t": "ack", "msg": FIRST_MSG + 999})
     await _pay(harness, sale)
     paid = await link.recv()
-    assert paid["msg"] == 1
+    assert paid["msg"] == FIRST_MSG
     assert await _acked(harness, device.id) == []
     await link.close()
     link, messages = await harness.connect(device)
@@ -255,9 +261,14 @@ async def test_ack_for_a_stored_but_unsent_message_does_not_lose_it(harness: Har
     payment = PaymentEvent(payment_id="early-ack", reference=sale.gateway_ref, amount=sale.amount)
     # Committed straight to the store, so the open connection has not been told.
     await harness.db(
-        ledger.record_status_payments, gateway="mock", payments=[payment], now=harness.clock.now()
+        ledger.record_notification,
+        gateway="mock",
+        event_id="early-ack",
+        body_sha256="0" * 64,
+        payments=[payment],
+        now=harness.clock.now(),
     )
-    await link.send({"t": "ack", "msg": 1})
+    await link.send({"t": "ack", "msg": FIRST_MSG})
     # The server reads frames in order: once this is answered, the ack has been handled.
     await link.send({"t": "sale.create", "ref": "f" * 16, "amount": 100})
     await read_until(link, "sale.qr")
@@ -265,7 +276,7 @@ async def test_ack_for_a_stored_but_unsent_message_does_not_lose_it(harness: Har
     await link.close()
     link, messages = await harness.connect(device)
     assert messages[0]["t"] == "sale.paid"
-    assert messages[0]["msg"] == 1
+    assert messages[0]["msg"] == FIRST_MSG
     await link.close()
 
 
@@ -290,7 +301,7 @@ async def test_device_stores_the_message_number_before_it_acks(
     assert sim.sale is not None
     await _pay(harness, await harness.sale(sim.sale.sale))
     await eventually(lambda: _acked(harness, device.id))
-    assert stored_when_acking == [1]
+    assert stored_when_acking == [FIRST_MSG]
     await sim.disconnect()
 
 
@@ -300,9 +311,9 @@ async def test_ack_from_one_device_does_not_touch_anothers_outbox(harness: Harne
     link_two, _ = await harness.connect(two)
     await _pay(harness, await harness.open_sale(link_one))
     await _pay(harness, await harness.open_sale(link_two))
-    assert (await link_one.recv())["msg"] == 1
-    assert (await link_two.recv())["msg"] == 1
-    await link_two.send({"t": "ack", "msg": 1})
+    assert (await link_one.recv())["msg"] == FIRST_MSG
+    assert (await link_two.recv())["msg"] == FIRST_MSG
+    await link_two.send({"t": "ack", "msg": FIRST_MSG})
     await eventually(lambda: _acked(harness, two.id))
     assert await _acked(harness, one.id) == []
     await link_one.close()
@@ -319,10 +330,10 @@ async def test_message_numbers_are_per_device_and_keep_rising(harness: Harness) 
         paid = (await read_until(link, "sale.paid"))[-1]
         numbers.append(paid["msg"])
         await link.send({"t": "ack", "msg": paid["msg"]})
-    assert numbers == [1, 2, 3, 4]
+    assert numbers == [FIRST_MSG + n for n in range(4)]
     stored = await harness.db(queries.get_device, device.id)
     assert stored is not None
-    assert stored.next_msg == 5
+    assert stored.next_msg == FIRST_MSG + 4
     await link.close()
 
 
