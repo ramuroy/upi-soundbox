@@ -57,6 +57,7 @@ KINDS: dict[str, Part] = {
     "C10u": Part("10 µF 16 V X7R", MUR, "GCJ31CR71C106KA15K", "murata-GCJ31CR71C106KA15-02B.pdf", "C", "C_Murata_GCJ_1206"),
     "C22u": Part("22 µF 25 V X7S", MUR, "GCJ32EC71E226KE02L", "murata-GCJ32EC71E226KE02-01A.pdf", "C", "C_Murata_GCJ_1210"),
     "C100n": Part("0.1 µF 100 V X7R", MUR, "GCJ188R72A104KA01D", "murata-GCJ188R72A104KA01-02B.pdf", "C", "C_Murata_GCJ_0603"),
+    "C4n7": Part("4.7 nF 50 V X7R", MUR, "GCJ188R71H472KA01D", "murata-GCJ188R71H472KA01-02D.pdf", "C", "C_Murata_GCJ_0603"),
     "C10n": Part("10 nF 50 V X7R", MUR, "GCJ188R71H103KA01D", "murata-GCJ188R71H103KA01-02D.pdf", "C", "C_Murata_GCJ_0603"),
     # resistors
     "5.1k": _r("5.1 kΩ 1 %", "RK73H1JRTTD5101F"),
@@ -69,7 +70,7 @@ KINDS: dict[str, Part] = {
     "49R9": _r("49.9 Ω 1 %", "RK73H1JRTTD49R9F"),
     "2.2k": _r("2.2 kΩ 1 %", "RK73H1JRTTD2201F"),
     "130R": _r("130 Ω 1 % 0.25 W", "RK73H2BTTD1300F", ds="koa-RK73H.pdf", fp=R1206),
-    "2R2": _r("2.2 Ω 5 % 1 W pulse", "SG73P2BTTD2R2J", ds="koa-SG73P.pdf", fp=R1206),
+    "2R7": _r("2.7 Ω 5 % 1 W pulse", "SG73P2BTTD2R7J", ds="koa-SG73P.pdf", fp=R1206),
     "43.2k": _r("43.2 kΩ 0.1 %", "RG1608P-4322-B-T5", SUS, SUS_DS),
     "11.5k": _r("11.5 kΩ 0.1 %", "RG1608P-1152-B-T5", SUS, SUS_DS),
     "10.0k": _r("10.0 kΩ 0.1 %", "RG1608P-103-B-T5", SUS, SUS_DS),

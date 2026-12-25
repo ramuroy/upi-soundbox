@@ -48,7 +48,8 @@
 #define SB_PIN_I2S_BCLK 4
 #define SB_PIN_I2S_LRCLK 5
 #define SB_PIN_I2S_DOUT 6
-#define SB_PIN_AMP_SD_MODE 39 /* low = off; high = on, left channel */
+#define SB_PIN_AMP_SD_MODE 47 /* low = off; high = on, left channel */
+/* Not GPIO39: its pull-up in reset would switch the amplifier on. */
 /* Datasheet: 7.5 ms at most from SD_MODE high to sound. */
 #define SB_AMP_WAKE_MS 8
 /*
@@ -72,7 +73,7 @@
 
 /* ---- other ------------------------------------------------------------ */
 /* UART0 (console header): 43 TX, 44 RX. USB: 19, 20. GPIO0: boot strap.
- * Never touch 3, 45, 46 (straps). Spare: 18, 47, 48. 35, 36, 37 are lost with
+ * Never touch 3, 45, 46 (straps). Spare: 18, 39, 48. 35, 36, 37 are lost with
  * an octal-PSRAM module. */
 
 /* ---- limits on a weak USB source (UP-008): PAPER VALUES --------------- */

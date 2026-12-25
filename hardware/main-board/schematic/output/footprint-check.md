@@ -336,7 +336,7 @@ Source: murata GCJ sheets, Land Dimensions, reflow (GCJ188 p.26, GCJ31 and GCJ32
 
 ## ESP32-S3-WROOM-1
 
-Source: espressif-ESP32-S3-WROOM-1_WROOM-1U-v1.8 p.45. 53 dimensions, 0 differ.
+Source: espressif-ESP32-S3-WROOM-1_WROOM-1U-v1.8 p.45, solder must not run down the vias. 58 dimensions, 0 differ.
 
 | Dimension | Footprint | Maker | Allowed ± | |
 |---|---|---|---|---|
@@ -352,6 +352,11 @@ Source: espressif-ESP32-S3-WROOM-1_WROOM-1U-v1.8 p.45. 53 dimensions, 0 differ.
 | bottom pads past the lower module edge | 0.500 | 0.500 | 0.010 | ok |
 | exposed pad overall (one pad in KiCad) | 3.900 | 3.700 | 0.210 | ok |
 | paste windows on the exposed pad | 9.000 | 9.000 | 0.000 | ok |
+| mask windows on the exposed pad | 9.000 | 9.000 | 0.000 | ok |
+| mask window size | 0.900 | 0.900 | 0.005 | ok |
+| mask windows overall | 3.700 | 3.700 | 0.010 | ok |
+| mask window next to window | 0.500 | 0.500 | 0.010 | ok |
+| vias under the module with open mask | 0.000 | 0.000 | 0.000 | ok |
 | pad 1 there | 1.000 | 1.000 | 0.000 | ok |
 | pad 2 there | 1.000 | 1.000 | 0.000 | ok |
 | pad 3 there | 1.000 | 1.000 | 0.000 | ok |

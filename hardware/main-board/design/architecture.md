@@ -1,12 +1,13 @@
 # Main board architecture
 
 25 Dec 2026. This is the design record for the schematic. It merges the October design, both paper reviews and the
-passives note. Pending schematic review; UP-013 to UP-017 are not closed.
+passives note. The schematic had two independent reviews on 25 Dec 2026; their changes are in here and listed in
+`review-resolution.md` section 8. UP-013 to UP-017 wait for the owner.
 
 | File | Holds |
 |---|---|
 | `parts.md` | Every part, rating, margin, stock; changes from October |
-| `budget/budget.py`, `budget/budget-output.txt` | 70 checks against datasheet limits. Run 25 Dec 2026, Python 3.15.3, all pass |
+| `budget/budget.py`, `budget/budget-output.txt` | 73 checks against datasheet limits. Run 25 Dec 2026, Python 3.15.3, all pass |
 | `review-resolution.md` | One row per review finding |
 | `owner-decisions.md` | Choices the owner may change. This file uses the recommended option in each |
 | [`docs/decisions.md`](../../../docs/decisions.md) | UP-027 to UP-033 record these changes |
@@ -17,7 +18,7 @@ Page numbers are PDF pages of files in `../datasheets/`. **TYP** = not guarantee
 
 ```
 USB-C J1 ─VBUS─┬─ C11 0.1 µF ───────────┐
-               ├─ R101‖R102 1.1 Ω ─ C1   │
+               ├─ R101‖R102 1.35 Ω ─ C1  │
                └──────────── U2 eFuse ───┴─ 5V0 ─┬─ U3 buck ── 3V3 ─┬─ U1 ESP32-S3 module
                  1.55–1.905 A limit              │  3.135–3.239 V   ├─ display logic (DS1)
                  off above 5.59–5.88 V           ├─ U5 amplifier ─ J3 ─ LS1 speaker
@@ -37,40 +38,45 @@ U1 ─ I2S + SD_MODE ─ U5                            U1 ─ 49.9 Ω ×8 ─ U7
 |---|---|---|
 | VBUS | J1 A4, A9, B4, B9 → U2 IN | 5 A for the four pins together (`gct-USB4105-spec-revA3.pdf` p.2) |
 | VBUS | C11 0.1 µF at U2 IN and GND | TI asks ≥ 0.1 µF there (`ti-TPS2597-SLVSGG5D.pdf` p.42) |
-| VBUS_DAMP | VBUS → R101 ‖ R102 (2 × 2.2 Ω) → C1 4.7 µF → GND | Stops the cable from ringing with C1. Two resistors share the pulse: 183 W each at worst (budget 2) |
+| VBUS_DAMP | VBUS → R101 ‖ R102 (2 × 2.7 Ω) → C1 4.7 µF → GND | Stops the cable from ringing with C1. Two resistors share the pulse: 173 W each at worst (budget 2). Not 3.3 Ω or more: VBUS would fall faster than TI's −10 V/µs on a short cable |
 | CC1, CC2 | J1 A5 / B5 → R1 / R2 5.1 kΩ → GND; ESD in U6 | Tells the source a sink is present |
 | CC1_SENSE, CC2_SENSE | CC → 100 kΩ (R15 / R16) → GPIO1 / GPIO2; 100 kΩ (R17 / R18) and 0.1 µF (C15 / C16) to GND | Pin ≤ 1.04 V with any source, under Espressif's 1.4 V start-up rule (budget 7) |
 | USB_DP, USB_DN | J1 A6 + B6, A7 + B7 → U6 → R19 / R20 22 Ω → GPIO20 / GPIO19 | Both rows joined so either plug side works. Series resistor per Espressif (HDG p.22) |
 | Shell, GND | J1 shell and A1, A12, B1, B12 → ground plane | |
 | SBU | J1 A8, B8 open | USB 2.0 does not use them |
 
-No TVS on VBUS. The 28 V eFuse and the damping hold a live 21 V plug-in to 26.1 V (budget 2). Mains-surge immunity
-(IEC 61000-4-5) is not claimed.
+No TVS on VBUS. A live 21 V plug-in peaks at 26.1 V on a cable of 3 µH and 26.9 V at 4 µH, against 28 V (budget 2). If C1
+loses more capacitance than its typical curve shows, the same cables give 26.9 V and 27.8 V. So paper does not prove this
+case; section 11 has the test. Mains-surge immunity (IEC 61000-4-5) is not claimed.
 
 ### 2.2 eFuse U2, TPS25974LRPWR
 
 | Pin | Name | Net | Value and reason |
 |---|---|---|---|
-| 1 | EN/UVLO | EFUSE_EN | R4 499 kΩ from VBUS, R5 200 kΩ to GND. On by 4.57 V, off between 3.52 V and 4.17 V at end of life. 6.32 V at a 21 V fault, limit 6.5 V |
-| 2 | OVLO | EFUSE_OVLO | R11 43.2 kΩ, R12 11.5 kΩ, both 0.1 %; C13 10 nF. Off above 5.592–5.878 V |
+| 1 | EN/UVLO | EFUSE_EN | R4 499 kΩ from VBUS, R5 200 kΩ and C17 10 nF to GND. On by 4.57 V, off between 3.52 V and 4.17 V at end of life. 6.32 V at a 21 V fault, limit 6.5 V |
+| 2 | OVLO | EFUSE_OVLO | R11 43.2 kΩ, R12 11.5 kΩ, both 0.1 %; C13 4.7 nF. Off above 5.592–5.878 V |
 | 3 | PG | GND | Open drain, not used |
 | 4 | PGTH | GND | Not used. An analog input, so it is tied: 0 V is inside its −0.3 to 6.5 V rating (p.5) |
 | 5 | IN | VBUS | |
 | 6 | OUT | 5V0 | |
-| 7 | DVDT | EFUSE_DVDT | C12 10 nF: 5 V in 8–40 ms, 15 mA charging current |
+| 7 | DVDT | EFUSE_DVDT | C12 4.7 nF: 5 V in 4–19 ms, at most 31 mA charging current. TI wants 100 Ω in series above 10 nF (p.25) |
 | 8 | GND | GND | |
 | 9 | ILM | EFUSE_ILM | R3 3.32 kΩ, a value TI tests: 1.55–1.905 A |
 | 10 | ITIMER | EFUSE_ITIMER | C14 10 nF: overloads shorter than 4.0 ms pass, at 12.8 ms at the latest it trips |
 
 - **Why separate dividers for EN and OVLO.** TI wants at least 350 kΩ above EN on supplies over 5 V (p.6 note 2). At
   that impedance the 0.1 µA pin leakage would take the over-voltage margin.
-- **Why C13.** The lockout releases only when the input falls below 5.09–5.36 V. Plug-in ringing lifts the pin to 1.326 V
+- **Why C13.** The lockout releases only when the input falls below 5.09–5.36 V. Plug-in ringing lifts the pin to 1.28 V
   on a 5.25 V charger (trip is 1.183 V), so without C13 a good charger could leave the terminal off. With C13 the
-  worst case at 5.5 V is 1.163 V. Neither review raised this.
-- **Cost of C13.** The lockout acts about 100 µs late. A source that runs away faster than 1.2 V/ms can lift 5V0 above
-  the amplifier's 6 V absolute maximum for that time. At plug-in it does not matter: the output has risen by less than
-  0.1 V when the lockout acts.
-- **After a trip.** Overload, short and overheating latch the output off until the cable is unplugged (p.30–31).
+  worst plug-in at 5.5 V is 1.163 V.
+- **Why 4.7 nF.** The lockout acts about 47 µs late, so a charger that runs away upwards faster than 2.5 V/ms can lift 5V0
+  above the amplifier's 6 V absolute maximum for that long. 10 nF allowed only 1.2 V/ms. 2.2 nF would allow 5.3 V/ms, but
+  then a 5.5 V charger could lock the terminal out whenever a load stops: 1.214 V at the pin (budget 2).
+- **Why C17.** EN stands 6.5 V at most. Without C17 it follows the ringing of a live 21 V plug-in to 8.1 V. C17 also makes
+  the lockout act before EN switches on, so a wrong charger never reaches 5V0 at plug-in.
+- **After a trip.** Overload, short and overheating latch the output off (p.30–31). It clears when VBUS falls under about
+  1.6 V: tell the user to **unplug the cable for 5 seconds**. A weak charger that sags under a short does not latch; the
+  terminal then tries again and again.
   Over-voltage does not latch, but a source that stays above 5.09 V may need a replug.
 
 ### 2.3 Buck U3, TPS629210DRLR
@@ -102,7 +108,8 @@ No TVS on VBUS. The 28 V eFuse and the damping hold a live 21 V plug-in to 26.1 
 ### 2.5 Display and backlight
 
 - SPI: SCLK through R21 22 Ω at the module, MOSI, CS, D/C, /RES. SDO and TE return to GPIO41 and GPIO42.
-- R35, R36 5.1 kΩ pull CSX and /RES to 3V3, so the panel ignores the bus and keeps its picture while the MCU resets.
+- R35 5.1 kΩ pulls CSX to 3V3, so the panel ignores noise on the bus while the MCU resets. /RES needs no pull-up: the
+  backlight is off then and the firmware resets the panel at every start (F9).
 - IM1 and IM2 together go to 3V3 through R37 1.02 kΩ. High level 0.83 × VDDI against 0.7. If an old Rev1A panel is fitted,
   R37 limits the short to 3.3 mA.
 - LED-A = 5V0. Each cathode → 130 Ω (R61–R64) → Q1 drain. Q1 source = GND. GPIO38 → R38 1.02 kΩ → gate; R7 100 kΩ gate to
@@ -113,8 +120,8 @@ No TVS on VBUS. The 28 V eFuse and the damping hold a live 21 V plug-in to 26.1 
 ### 2.6 Audio
 
 - U5 VDD = 5V0 with C5 10 µF and C9 0.1 µF. GAIN_SLOT = GND (12 dB). Exposed pad = GND.
-- GPIO4 BCLK, GPIO5 LRCLK, GPIO6 DIN. GPIO39 → R8 5.1 kΩ → SD_MODE. The chip's own 100 kΩ pull-down keeps the amplifier
-  off in reset.
+- GPIO4 BCLK, GPIO5 LRCLK, GPIO6 DIN. GPIO47 → R8 5.1 kΩ → SD_MODE. The amplifier's own 100 kΩ pull-down keeps it off
+  in reset, because GPIO47 has no pull then. **Never GPIO39**: its pull-up in reset would switch the amplifier on.
 - U5 pins 5, 6, 12, 13 (N.C.) open. J3 pin 1 = OUTP, pin 2 = OUTN.
 - OUTP, OUTN → J3 → LS1. No resistor, no filter. LS1 has 0.6 mH and 7.2 Ω (Visaton product page), over the 10 µH the
   amplifier needs (`adi-MAX98357A-MAX98357B-rev16.pdf` p.33).
@@ -132,7 +139,7 @@ No TVS on VBUS. The 28 V eFuse and the damping hold a live 21 V plug-in to 26.1 
 
 ## 3. Module pin map (every pin of U1)
 
-Reset state from HDG Tables 9, 10 and 12 (p.19–22). "Glitch" = a low pulse of about 60 µs at power-up.
+Reset state from HDG Tables 9, 10 and 12 (p.19–22) and from the chip datasheet p.16–19, whose notes the HDG leaves out. "Glitch" = a low pulse of about 60 µs at power-up.
 
 | Pin | Name | Net | Dir. | At reset | External parts, notes |
 |---|---|---|---|---|---|
@@ -157,14 +164,15 @@ Reset state from HDG Tables 9, 10 and 12 (p.19–22). "Glitch" = a low pulse of 
 | 19 | IO11 | LCD_MOSI | out | input, glitch | |
 | 20 | IO12 | LCD_SCLK | out | input, glitch | R21 |
 | 21 | IO13 | LCD_DC | out | input, glitch | |
-| 22 | IO14 | LCD_RES | out | input, glitch | R36 pull-up. The glitch is a valid reset pulse; harmless |
+| 22 | IO14 | LCD_RES | out | input, glitch | The glitch is a valid reset pulse; harmless |
 | 23 | IO21 | KEY_COL2 | in | input | R28, R32 |
-| 24, 25 | IO47, IO48 | not connected | – | input | Spare |
+| 24 | IO47 | AMP_SD | out | input, no pull, no glitch | R8. Not driven in USB-OTG download mode |
+| 25 | IO48 | not connected | – | input | Spare |
 | 26 | IO45 | not connected | – | strap, weak pull-down | Sets flash voltage. No trace, no pad |
 | 27 | IO0 | BOOT | in | strap, weak pull-up | R34 pull-up, test pad, **no capacitor** (HDG p.18) |
 | 28–30 | IO35, 36, 37 | not connected | – | input | Keep free: lost with an octal-PSRAM module |
 | 31 | IO38 | BL_PWM | out | input, no pull | R38, R7. Driven low in USB-OTG download mode |
-| 32 | IO39 | AMP_SD | out | input, no pull | R8. Driven low in USB-OTG download mode |
+| 32 | IO39 | not connected | – | input, **pull-up** | Spare. The pull-up stays until `EFUSE_DIS_PAD_JTAG` is burnt (`espressif-ESP32-S3-v2.2.pdf` p.17, p.18 note 7) |
 | 33 | IO40 | KEY_COL3 | in | input | R29, R33. Driven high in USB-OTG download mode; harmless |
 | 34 | IO41 | LCD_SDO | in | input | |
 | 35 | IO42 | LCD_TE | in | input | |
@@ -174,7 +182,7 @@ Reset state from HDG Tables 9, 10 and 12 (p.19–22). "Glitch" = a low pulse of 
 | 39 | IO1 | CC1_SENSE | analogue in | input, glitch | R15, R17, C15 |
 | 41 | EPAD | GND | – | – | Soldered, with vias |
 
-Spare: GPIO18, 47, 48 (and 35–37 with the note above).
+Spare: GPIO18, 39, 48 (and 35–37 with the note above).
 
 **Two sides of a series part.** The name in the table is the module side. The far side has its own name: `LCD_SCLK_J2` (R21),
 `USB_DP_J1` and `USB_DN_J1` (R19, R20), `AMP_SD_MODE` (R8), `SUPERVISOR_RESET` (R39, U4 side), `SW_ROW0`–`3` and `SW_COL0`–`3`
@@ -216,7 +224,7 @@ Labelled round pads on one side. 40 in total.
 
 | Name | Net | Purpose, limits |
 |---|---|---|
-| VBUS, 5V0, 3V3 | same | Rails. 3V3 must read 3.13–3.24 V |
+| VBUS, 5V0, 3V3 | same | Rails, **measure only**. 3V3 must read 3.13–3.24 V. Power the board through J1 or the VBUS pad, never through 5V0 or 3V3: that would drive U2 and U3 backwards past their limits |
 | GND ×4 | GND | At J1, U1, U5 and J2 |
 | CHIP_PU | CHIP_PU | Reset. May be pulled low; never drive high |
 | BOOT | GPIO0 | Low at power-up = download mode |
@@ -231,12 +239,12 @@ Labelled round pads on one side. 40 in total.
 | KEY_ROW0–3, KEY_COL0–3 | GPIO side of the 49.9 Ω | |
 
 - **Fixture group:** 3V3, GND, CHIP_PU, BOOT, U0TXD, U0RXD in one row on a 2.54 mm grid. It replaces a Tag-Connect
-  footprint.
+  footprint. Print "3V3 OUT" at its first pad; the supply wire of a programming adapter stays open.
 - **No pad on:** EFUSE_ILM (TI: under 50 pF, p.30, p.42; probe R3 if needed), BUCK_SW, GPIO3, GPIO45, GPIO46.
 
 ## 6. Layout rules
 
-1. C11 between U2 IN and GND with the smallest loop. R3, C12, C13, C14 and both dividers next to U2, returned to its GND pin, away from BUCK_SW (`ti-TPS2597-SLVSGG5D.pdf` p.42).
+1. C11 between U2 IN and GND with the smallest loop. R3, C12, C13, C14, C17 and both dividers next to U2, returned to its GND pin, away from BUCK_SW (`ti-TPS2597-SLVSGG5D.pdf` p.42). U3 and C2 directly beside U2 OUT: TI wants at least 1 µF there (p.40, p.42), and C2 serves both. If they cannot sit there, add 1 µF at U2 OUT.
 2. ILM trace as short as possible, under 50 pF. Thermal vias under IN and OUT (p.42).
 3. R101, R102 and C1 beside J1.
 4. C2 against U3 VIN and GND. EN and MODE tied at C2. C3 ground at U3 ground (`ti-TPS629210-SLVSGE0B.pdf` p.40).
@@ -277,7 +285,7 @@ Labelled round pads on one side. 40 in total.
 | F5 | Never burn `EFUSE_STRAP_JTAG_SEL`. Burn `EFUSE_VDD_SPI_FORCE` + `TIEH` and `EFUSE_DIS_USB_OTG_DOWNLOAD_MODE` at provisioning |
 | F6 | LRCLK and BCLK start together. SD_MODE low before I2S stops or is re-routed. 16 kHz with BCLK 512 kHz or 1.024 MHz. Left slot. Wait 7.5 ms after enabling |
 | F7 | Audio limited in firmware so the average stays at or below 1.5 W |
-| F8 | Keypad rows open drain, idle rows released. At least 10 µs from driving a row to reading it. A key changes state only after readings that outlast the switch's 5 ms bounce (the tested `sb_keypad` scan: one row per 1 ms, four equal samples per key). Ignore new keys while more than two are down |
+| F8 | Keypad rows open drain, idle rows released. At least 10 µs from driving a row to reading it. A key changes state only after readings that outlast the switch's 5 ms bounce (the tested `sb_keypad` scan: one row per 1 ms, four equal samples per key). Refuse a new key only if it could be a phantom: it would complete a rectangle with three keys that are down |
 | F9 | Hardware reset of the panel at every start. Read its ID over SDO; report a missing panel with an alert tone. Send the picture all the same, so a broken read line does not cost the display |
 | F10 | Backlight PWM ≥ 20 kHz. Dim when idle |
 | F11 | Power-loss-safe storage only: power can fail in any write |
@@ -292,13 +300,13 @@ Labelled round pads on one side. 40 in total.
 | Item | Limit | Here | Result |
 |---|---|---|---|
 | Pin table p.4 against section 2.2 | 10 pins | All assigned | ok |
-| IN absolute maximum p.5 | 28 V | 26.1 V peak | ok |
-| IN slew p.5 | +100 / −10 V/µs | +54 / −1.4 V/µs at plug-in | ok. A dead short of VBUS at J1 may exceed −10 V/µs: **not covered** |
-| EN, OVLO, PG, PGTH absolute p.5 | 6.5 V | 6.32 / 4.44 / 0 / 0 V at 21 V | ok |
+| IN absolute maximum p.5 | 28 V | 26.9 V peak on a 4 µH cable | ok on paper; test 6 in section 11 |
+| IN slew p.5 | +100 / −10 V/µs | +61 / −4.7 V/µs at plug-in | ok. A dead short of VBUS at J1 may exceed −10 V/µs: **not covered** |
+| EN, OVLO, PG, PGTH absolute p.5 | 6.5 V | 6.32 / 4.44 / 0 / 0 V at 21 V, also while VBUS rings (C13, C17) | ok |
 | EN recommended p.5 | 5 V, or ≥ 350 kΩ on top | 481 kΩ at lowest | ok |
 | OVLO recommended p.5 | 0.5–1.5 V | 1.18 V at 5.5 V | ok in use; 4.44 V only in a fault |
 | dVdt, ITIMER capacitor rating p.5 | VIN + 5 V; 4 V | 50 V | ok |
-| dVdt above 10 nF needs 100 Ω (p.25) | > 10 nF | 10 nF nominal | ok |
+| dVdt above 10 nF needs 100 Ω (p.25) | > 10 nF | 4.7 nF | ok |
 | RILM p.6 | 715–6650 Ω | 3320 Ω | ok |
 | Response times p.8 | TYP only | – | A hard short is limited by the source for a time TI does not bound |
 
@@ -318,9 +326,25 @@ Labelled round pads on one side. 40 in total.
 
 - The buck's droop and overshoot in a Wi-Fi burst. Typical pictures only.
 - Hot-plug peaks: ideal model, no contact bounce.
-- Static discharge into VBUS: 18 V at the eFuse by calculation with ideal parts (budget 2), no datasheet rating. Test it.
+- Static discharge into VBUS: 20 V at the eFuse by calculation with ideal parts (budget 2), no datasheet rating. Test it.
 - 500 mA operation: rests on Espressif's typical current.
 - DC in a stalled speaker coil. Visaton gives no DC rating and no tolerance on 7.2 Ω.
 - Soldering the B3W on a multilayer board: checked on the first assembled board.
 - The supervisor may trip as low as 2.871 V; the module's minimum is 3.0 V.
 - A 20 V short from VBUS to D+ or D− inside a damaged plug. The ESD array stands off 5.5 V only.
+
+## 11. Tests on the first board, in this order
+
+The last two can destroy the board.
+
+| # | Open point | Test | Pass |
+|---|---|---|---|
+| 1 | Amplifier quiet in reset | Hold CHIP_PU low, release, watch AMP_SD and listen. Repeat with BOOT held low | Under 0.08 V until the firmware speaks, no click |
+| 2 | Good chargers | 5.25 V and 5.5 V sources: 50 plug-ins each, then full volume, muted at its loudest | Always starts, never drops out |
+| 3 | Buck droop in a Wi-Fi burst | Probe 3V3 while sending, with sound and backlight on | 3.04–3.30 V |
+| 4 | Heat | One hour at full load in the closed case, in the warmest room expected | U2 and U3 under 105 °C |
+| 5 | Shorts | 5V0 and 3V3 each, on a strong and a weak charger. Then unplug for 5 seconds | Recovers, nothing hot |
+| 6 | Live 20 V plug-in | 20 plug-ins each with 0.3, 1, 2 and 3 m cables: first 9 V, then 12 V, then 21 V. Probe VBUS at C11 with a short ground spring, and EFUSE_EN | VBUS under 28 V, EN under 6.5 V, 5V0 stays at 0 V |
+| 7 | Charger running away | Terminal on. Ramp the supply from 5 V to 9 V at 1 and 2 V/ms. Probe 5V0 | 5V0 under 6.0 V |
+
+Static discharge into VBUS, the shell and the keys, and the radio pre-scan, belong to the lab tests.

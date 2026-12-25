@@ -31,6 +31,8 @@ class Meas:
         self.drill: dict[str, list[float]] = {}
         self.holes: list[tuple[float, float, float]] = []          # unplated: x, y, diameter
         self.paste: list[tuple[float, float, float, float]] = []
+        self.mask: list[tuple[float, float, float, float]] = []      # openings in the top solder mask
+        self.via_mask = 0                                            # plated holes with the mask open on either side
         self.keepouts: list[tuple[float, float, float, float]] = []
         for p in fp.Pads():
             b = p.GetBoundingBox()
@@ -40,6 +42,10 @@ class Meas:
                 continue
             if p.IsOnLayer(pcbnew.F_Paste):
                 self.paste.append(box)
+            if p.IsOnLayer(pcbnew.F_Mask):
+                self.mask.append(box)
+            if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH and (p.IsOnLayer(pcbnew.F_Mask) or p.IsOnLayer(pcbnew.B_Mask)):
+                self.via_mask += 1
             if p.GetNumber() and p.IsOnLayer(pcbnew.F_Cu):
                 self.cu.setdefault(p.GetNumber(), []).append(box)
                 self.drill.setdefault(p.GetNumber(), []).append(p.GetDrillSize().x / MM)
@@ -179,6 +185,10 @@ def esp(m: Meas) -> list[Row]:
                        ("exposed pad overall (one pad in KiCad)", m.w("41"), 3.7, 0.21, s),
                        ("paste windows on the exposed pad", sum(1 for q in m.paste if m.box("41")[0] < q[0] and q[2] < m.box("41")[2]
                                                                 and m.box("41")[1] < q[1] and q[3] < m.box("41")[3]), 9, 0, s)]
+    inside = sorted(q for q in m.mask if m.box("41")[0] <= q[0] and q[2] <= m.box("41")[2] and m.box("41")[1] <= q[1] and q[3] <= m.box("41")[3])
+    rows += [("mask windows on the exposed pad", len(inside), 9, 0, s), ("mask window size", max(q[2] - q[0] for q in inside), 0.9, 0.005, s),
+             ("mask windows overall", inside[-1][2] - inside[0][0], 3.7, 0.01, s), ("mask window next to window", inside[3][0] - inside[0][2], 0.5, 0.01, s),
+             ("vias under the module with open mask", m.via_mask, 0, 0, "solder must not run down the vias")]
     rows += [(f"pad {n} there", len(m.cu.get(str(n), [])) > 0, 1, 0, s) for n in range(1, 42)]
     return rows
 

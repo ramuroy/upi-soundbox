@@ -2206,12 +2206,6 @@
 		(uuid "631134b0-cf84-55e7-b9d3-f593ddc183f6")
 	)
 	(junction
-		(at 279.4 107.95)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "6380fd0b-88ac-5c9c-b82a-2527df2b7276")
-	)
-	(junction
 		(at 314.96 77.47)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2676,16 +2670,6 @@
 			(type default)
 		)
 		(uuid "75e09b78-d083-56dc-a1a0-f0a7e3cb4552")
-	)
-	(wire
-		(pts
-			(xy 279.4 104.14) (xy 279.4 107.95)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "819bcfc7-12c0-53b3-9f02-4613fc041bfc")
 	)
 	(wire
 		(pts
@@ -4132,7 +4116,7 @@
 	)
 	(symbol
 		(lib_id "soundbox:GND")
-		(at 60.96 41.91 0)
+		(at 96.52 41.91 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4142,7 +4126,7 @@
 		(dnp no)
 		(uuid "40241597-cc7e-52a7-82c3-91aca0d4114f")
 		(property "Reference" "#PWR515"
-			(at 60.96 36.83 0)
+			(at 96.52 36.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4153,7 +4137,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 60.96 45.593 0)
+			(at 96.52 45.593 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4163,7 +4147,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 60.96 41.91 0)
+			(at 96.52 41.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4174,7 +4158,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 60.96 41.91 0)
+			(at 96.52 41.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4185,7 +4169,7 @@
 			)
 		)
 		(property "Description" "power net"
-			(at 60.96 41.91 0)
+			(at 96.52 41.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5241,7 +5225,7 @@
 	)
 	(symbol
 		(lib_id "soundbox:3V3")
-		(at 279.4 96.52 0)
+		(at 280.67 113.03 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5251,7 +5235,7 @@
 		(dnp no)
 		(uuid "7f19b792-493c-563f-b919-129320f06cfb")
 		(property "Reference" "#PWR508"
-			(at 279.4 91.44 0)
+			(at 280.67 107.95 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5262,7 +5246,7 @@
 			)
 		)
 		(property "Value" "3V3"
-			(at 279.4 92.837 0)
+			(at 275.5265 113.03 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5272,7 +5256,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 279.4 96.52 0)
+			(at 280.67 113.03 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5283,7 +5267,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 279.4 96.52 0)
+			(at 280.67 113.03 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5294,7 +5278,7 @@
 			)
 		)
 		(property "Description" "power net"
-			(at 279.4 96.52 0)
+			(at 280.67 113.03 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5394,8 +5378,8 @@
 		)
 	)
 	(symbol
-		(lib_id "soundbox:5V0")
-		(at 314.96 128.27 90)
+		(lib_id "soundbox:GND")
+		(at 332.74 146.05 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5405,7 +5389,7 @@
 		(dnp no)
 		(uuid "8881580e-537c-5f16-9907-010e88b2284b")
 		(property "Reference" "#PWR510"
-			(at 314.96 123.19 90)
+			(at 332.74 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5415,8 +5399,8 @@
 				)
 			)
 		)
-		(property "Value" "5V0"
-			(at 309.8165 128.27 90)
+		(property "Value" "GND"
+			(at 332.74 149.733 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5426,7 +5410,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 314.96 128.27 90)
+			(at 332.74 146.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5437,7 +5421,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 314.96 128.27 90)
+			(at 332.74 146.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5448,7 +5432,7 @@
 			)
 		)
 		(property "Description" "power net"
-			(at 314.96 128.27 90)
+			(at 332.74 146.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5542,197 +5526,6 @@
 			(project "soundbox-main"
 				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/8a6d0a30-f056-51fa-a6e2-a847d8b6f968"
 					(reference "TP28")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "soundbox:GND")
-		(at 271.78 214.63 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "9c509d03-8dc1-58f4-88e8-e606183c8db4")
-		(property "Reference" "#PWR517"
-			(at 271.78 209.55 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 271.78 218.313 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 271.78 214.63 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 271.78 214.63 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "power net"
-			(at 271.78 214.63 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f3f4ab7a-29b3-52b8-85e2-d13d978ac9fb")
-		)
-		(instances
-			(project "soundbox-main"
-				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/8a6d0a30-f056-51fa-a6e2-a847d8b6f968"
-					(reference "#PWR517")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "soundbox:R")
-		(at 279.4 100.33 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "a1ace36d-aee8-51f5-9d19-687f89442690")
-		(property "Reference" "R36"
-			(at 281.559 99.187 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "5.1 kΩ 1 %"
-			(at 281.559 101.346 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "soundbox:R_0603_1608Metric"
-			(at 279.4 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf"
-			(at 279.4 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "panel keeps its picture while the module resets"
-			(at 279.4 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "RK73H1JRTTD5101F"
-			(at 279.4 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "KOA Speer"
-			(at 279.4 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet file" "koa-RK73-RT.pdf"
-			(at 279.4 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d3134d5f-ad15-52f7-880b-80c2bfffee0f")
-		)
-		(pin "2"
-			(uuid "8519095b-d163-57ad-a47b-32a9adf0f717")
-		)
-		(instances
-			(project "soundbox-main"
-				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/8a6d0a30-f056-51fa-a6e2-a847d8b6f968"
-					(reference "R36")
 					(unit 1)
 				)
 			)
@@ -5853,8 +5646,8 @@
 		)
 	)
 	(symbol
-		(lib_id "soundbox:3V3")
-		(at 45.72 30.48 0)
+		(lib_id "soundbox:GND")
+		(at 60.96 41.91 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5864,7 +5657,7 @@
 		(dnp no)
 		(uuid "ae4efc5c-f5f8-58fc-904d-75582f18c068")
 		(property "Reference" "#PWR514"
-			(at 45.72 25.4 0)
+			(at 60.96 36.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5874,8 +5667,8 @@
 				)
 			)
 		)
-		(property "Value" "3V3"
-			(at 45.72 26.797 0)
+		(property "Value" "GND"
+			(at 60.96 45.593 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5885,7 +5678,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 45.72 30.48 0)
+			(at 60.96 41.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5896,7 +5689,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 45.72 30.48 0)
+			(at 60.96 41.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5907,7 +5700,7 @@
 			)
 		)
 		(property "Description" "power net"
-			(at 45.72 30.48 0)
+			(at 60.96 41.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6198,8 +5991,8 @@
 		)
 	)
 	(symbol
-		(lib_id "soundbox:GND")
-		(at 233.68 180.34 0)
+		(lib_id "soundbox:3V3")
+		(at 45.72 30.48 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6209,7 +6002,7 @@
 		(dnp no)
 		(uuid "be638c65-1203-53df-b9db-607a4e9b4790")
 		(property "Reference" "#PWR513"
-			(at 233.68 175.26 0)
+			(at 45.72 25.4 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6219,8 +6012,8 @@
 				)
 			)
 		)
-		(property "Value" "GND"
-			(at 233.68 184.023 0)
+		(property "Value" "3V3"
+			(at 45.72 26.797 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6230,7 +6023,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 233.68 180.34 0)
+			(at 45.72 30.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6241,7 +6034,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 233.68 180.34 0)
+			(at 45.72 30.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6252,7 +6045,7 @@
 			)
 		)
 		(property "Description" "power net"
-			(at 233.68 180.34 0)
+			(at 45.72 30.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6275,8 +6068,8 @@
 		)
 	)
 	(symbol
-		(lib_id "soundbox:3V3")
-		(at 280.67 113.03 90)
+		(lib_id "soundbox:5V0")
+		(at 314.96 128.27 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6286,7 +6079,7 @@
 		(dnp no)
 		(uuid "c7ab1f77-f63c-5094-8c29-a77350d47306")
 		(property "Reference" "#PWR509"
-			(at 280.67 107.95 90)
+			(at 314.96 123.19 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6296,8 +6089,8 @@
 				)
 			)
 		)
-		(property "Value" "3V3"
-			(at 275.5265 113.03 90)
+		(property "Value" "5V0"
+			(at 309.8165 128.27 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6307,7 +6100,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 280.67 113.03 90)
+			(at 314.96 128.27 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6318,7 +6111,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 280.67 113.03 90)
+			(at 314.96 128.27 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6329,7 +6122,7 @@
 			)
 		)
 		(property "Description" "power net"
-			(at 280.67 113.03 90)
+			(at 314.96 128.27 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6353,7 +6146,7 @@
 	)
 	(symbol
 		(lib_id "soundbox:GND")
-		(at 96.52 41.91 0)
+		(at 271.78 214.63 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6363,7 +6156,7 @@
 		(dnp no)
 		(uuid "ce59e668-c775-5871-84cd-635500ba9a80")
 		(property "Reference" "#PWR516"
-			(at 96.52 36.83 0)
+			(at 271.78 209.55 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6374,7 +6167,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 96.52 45.593 0)
+			(at 271.78 218.313 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6384,7 +6177,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 96.52 41.91 0)
+			(at 271.78 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6395,7 +6188,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 41.91 0)
+			(at 271.78 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6406,7 +6199,7 @@
 			)
 		)
 		(property "Description" "power net"
-			(at 96.52 41.91 0)
+			(at 271.78 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6661,7 +6454,7 @@
 	)
 	(symbol
 		(lib_id "soundbox:GND")
-		(at 259.08 173.99 0)
+		(at 233.68 180.34 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6671,7 +6464,7 @@
 		(dnp no)
 		(uuid "dbc328b7-684f-5032-a170-aa1510ab8e62")
 		(property "Reference" "#PWR512"
-			(at 259.08 168.91 0)
+			(at 233.68 175.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6682,7 +6475,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 259.08 177.673 0)
+			(at 233.68 184.023 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6692,7 +6485,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 259.08 173.99 0)
+			(at 233.68 180.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6703,7 +6496,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 259.08 173.99 0)
+			(at 233.68 180.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6714,7 +6507,7 @@
 			)
 		)
 		(property "Description" "power net"
-			(at 259.08 173.99 0)
+			(at 233.68 180.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6964,7 +6757,7 @@
 	)
 	(symbol
 		(lib_id "soundbox:GND")
-		(at 332.74 146.05 0)
+		(at 259.08 173.99 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6974,7 +6767,7 @@
 		(dnp no)
 		(uuid "e7dd5275-6a8a-5782-9b77-31198c1b3e48")
 		(property "Reference" "#PWR511"
-			(at 332.74 140.97 0)
+			(at 259.08 168.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6985,7 +6778,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 332.74 149.733 0)
+			(at 259.08 177.673 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6995,7 +6788,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 332.74 146.05 0)
+			(at 259.08 173.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7006,7 +6799,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 332.74 146.05 0)
+			(at 259.08 173.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7017,7 +6810,7 @@
 			)
 		)
 		(property "Description" "power net"
-			(at 332.74 146.05 0)
+			(at 259.08 173.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

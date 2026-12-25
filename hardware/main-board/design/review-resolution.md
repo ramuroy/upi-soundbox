@@ -149,3 +149,30 @@ The power review's verdicts A1–A6, C1–C4 and D1–D3 answer the S and L rows
 | **Total** | **91** |
 
 Plus the four new findings in section 6.
+
+## 8. Independent schematic reviews, 25 December 2026
+
+Reports: [signals half](../reviews/2026-12-25-schematic-review-signals/README.md),
+[power half](../reviews/2026-12-25-schematic-review-power/README.md). No blocker. Three majors, all fixed the same day.
+Every major was checked again in the datasheets and with a separate calculation before the change.
+
+| ID | Finding | Result | What was done |
+|---|---|---|---|
+| SD-M1 | The amplifier is switched on while the module resets: GPIO39 has a pull-up | adopted | AMP_SD moved to GPIO47 (module pin 24). New gate "off in reset", with a planted fault |
+| SP-M1 | U2's EN pin passes 6.5 V when a live 20 V charger is plugged in | adopted | C17 10 nF at EN. Own calculation: 8.1 V without it, 6.32 V with it (budget 2) |
+| SP-M2 | C13 delays the over-voltage cut-off too long | changed | **4.7 nF, not the 2.2 nF proposed.** The review left out the capacitors on 5V0. With them 2.2 nF gives 1.214 V at the pin when a load stops on a 5.5 V charger, over the 1.183 V trip |
+| SP-m1 | 26.1 V holds for cables up to 2 µH only | adopted | R101, R102 2.7 Ω. The record gives the peak per cable and says that paper does not prove it |
+| SP-m2 | No capacitor at U2 OUT | adopted | Layout rule 1: U3 and C2 beside U2 OUT |
+| SP-m3 | Test pads 3V3 and 5V0 invite feeding the board | adopted | Arch 5: measure only; label "3V3 OUT" |
+| SP-m4 | A short does not always latch off | adopted | Arch 2.2; "unplug the cable for 5 seconds" |
+| SP-m5, SD-n3 | KOA does publish land patterns | adopted | In the library: `koa-land-patterns-appendix-B.pdf`. Pads stay |
+| SD-m1 | Chip select to clock is 12.5 ns, the panel wants 15 ns | adopted | One clock before and after, in `sb_panel.c` |
+| SD-m2 | Solder mask open over the whole ground pad and its vias | adopted | Nine mask windows of 0.9 mm, vias covered, holes 0.3 mm |
+| SP-n1 | C12 sits exactly at TI's limit | adopted | 4.7 nF, the same part as C13 |
+| SD-n1 | R35, R36 do not do what the record says | changed | R36 removed. R35 stays, with its real reason |
+| SD-n2 | Rule F8 and the firmware differ | adopted | F8 now says what the tested code does |
+| SD-n4 | J3 holes | adopted | 1.0 mm is the finished size after plating; goes into the fabrication notes |
+| SD-n5, n6 | Display bend, antenna area | adopted | Input for the placement |
+| SD-n7, n8, SP-n2 to n7 | Notes | no change | The reviewers ask for none |
+
+Section 11 of `architecture.md` collects the tests that paper cannot replace.

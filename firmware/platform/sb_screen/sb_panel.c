@@ -157,6 +157,10 @@ bool sb_panel_init(size_t max_bytes, bool *answers)
         .mode = 0,
         .spics_io_num = SB_PIN_LCD_CS,
         .queue_size = 1,
+        /* The panel wants chip select low 15 ns before the first clock edge and
+         * after the last one (rev11 p.10). Half a clock is 12.5 ns: too short. */
+        .cs_ena_pretrans = 1,
+        .cs_ena_posttrans = 1,
         /* Write only: the read limit of the shared pins does not apply. */
         .flags = SPI_DEVICE_HALFDUPLEX | SPI_DEVICE_NO_DUMMY,
         .pre_cb = before,

@@ -41,7 +41,7 @@ SIDE_NAMES = {"LCD_SCLK": "LCD_SCLK_J2", "USB_DP": "USB_DP_J1", "USB_DN": "USB_D
 SENTENCES: list[tuple[str, dict[str, tuple[str, str]], dict[str, str]]] = [
     ("J1 A4, A9, B4, B9 → U2 IN", {}, {f"J1.{p}": VBUS for p in ("A4", "A9", "B4", "B9")}),
     ("C11 0.1 µF at U2 IN and GND", {"C11": (VBUS, GND)}, {}),
-    ("VBUS → R101 ‖ R102 (2 × 2.2 Ω) → C1 4.7 µF → GND", {"R101": (VBUS, "VBUS_DAMP"), "R102": (VBUS, "VBUS_DAMP"), "C1": ("VBUS_DAMP", GND)}, {}),
+    ("VBUS → R101 ‖ R102 (2 × 2.7 Ω) → C1 4.7 µF → GND", {"R101": (VBUS, "VBUS_DAMP"), "R102": (VBUS, "VBUS_DAMP"), "C1": ("VBUS_DAMP", GND)}, {}),
     ("J1 A5 / B5 → R1 / R2 5.1 kΩ → GND; ESD in U6", {"R1": ("CC1", GND), "R2": ("CC2", GND)},
      {"J1.A5": "CC1", "J1.B5": "CC2", "U6.1": "CC1", "U6.10": "CC1", "U6.5": "CC2", "U6.6": "CC2"}),
     ("CC → 100 kΩ (R15 / R16) → GPIO1 / GPIO2; 100 kΩ (R17 / R18) and 0.1 µF (C15 / C16) to GND",
@@ -51,9 +51,9 @@ SENTENCES: list[tuple[str, dict[str, tuple[str, str]], dict[str, str]]] = [
      {"J1.A6": "USB_DP_J1", "J1.B6": "USB_DP_J1", "J1.A7": "USB_DN_J1", "J1.B7": "USB_DN_J1",
       "U6.2": "USB_DN_J1", "U6.9": "USB_DN_J1", "U6.4": "USB_DP_J1", "U6.7": "USB_DP_J1"}),
     ("J1 shell and A1, A12, B1, B12 → ground plane", {}, {f"J1.{p}": GND for p in ("A1", "A12", "B1", "B12", "SH")}),
-    ("R4 499 kΩ from VBUS, R5 200 kΩ to GND", {"R4": (VBUS, "EFUSE_EN"), "R5": ("EFUSE_EN", GND)}, {}),
-    ("R11 43.2 kΩ, R12 11.5 kΩ, both 0.1 %; C13 10 nF", {"R11": (VBUS, "EFUSE_OVLO"), "R12": ("EFUSE_OVLO", GND), "C13": ("EFUSE_OVLO", GND)}, {}),
-    ("C12 10 nF: 5 V in 8–40 ms", {"C12": ("EFUSE_DVDT", GND)}, {}),
+    ("R4 499 kΩ from VBUS, R5 200 kΩ and C17 10 nF to GND", {"R4": (VBUS, "EFUSE_EN"), "R5": ("EFUSE_EN", GND), "C17": ("EFUSE_EN", GND)}, {}),
+    ("R11 43.2 kΩ, R12 11.5 kΩ, both 0.1 %; C13 4.7 nF", {"R11": (VBUS, "EFUSE_OVLO"), "R12": ("EFUSE_OVLO", GND), "C13": ("EFUSE_OVLO", GND)}, {}),
+    ("C12 4.7 nF: 5 V in 4–19 ms", {"C12": ("EFUSE_DVDT", GND)}, {}),
     ("R3 3.32 kΩ, a value TI tests", {"R3": ("EFUSE_ILM", GND)}, {}),
     ("C14 10 nF: overloads shorter than 4.0 ms pass", {"C14": ("EFUSE_ITIMER", GND)}, {}),
     ("R13 43.2 kΩ to 3V3, R14 10.0 kΩ to GND", {"R13": ("BUCK_FB", V33), "R14": ("BUCK_FB", GND)}, {}),
@@ -63,14 +63,14 @@ SENTENCES: list[tuple[str, dict[str, tuple[str, str]], dict[str, str]]] = [
      {"U4.3": V33, "U4.1": GND, "U4.2": "SUPERVISOR_RESET"}),
     ("Power LED: 3V3 → R9 1.02 kΩ → D1 → GND", {"R9": (V33, "PWR_LED_A")}, {"D1.2": "PWR_LED_A", "D1.1": GND}),
     ("SCLK through R21 22 Ω at the module", {"R21": ("LCD_SCLK", "LCD_SCLK_J2")}, {}),
-    ("R35, R36 5.1 kΩ pull CSX and /RES to 3V3", {"R35": ("LCD_CS", V33), "R36": ("LCD_RES", V33)}, {}),
+    ("R35 5.1 kΩ pulls CSX to 3V3", {"R35": ("LCD_CS", V33)}, {}),
     ("IM1 and IM2 together go to 3V3 through R37 1.02 kΩ", {"R37": ("LCD_IM1_IM2", V33)}, {}),
     ("Each cathode → 130 Ω (R61–R64) → Q1 drain. Q1 source = GND. GPIO38 → R38 1.02 kΩ → gate; R7 100 kΩ gate to GND",
      {**{f"R6{i}": (f"LED_K{i}", "BL_DRAIN") for i in range(1, 5)}, "R38": ("BL_PWM", "BL_GATE"), "R7": ("BL_GATE", GND)},
      {"Q1.1": "BL_GATE", "Q1.2": GND, "Q1.3": "BL_DRAIN"}),
     ("U5 VDD = 5V0 with C5 10 µF and C9 0.1 µF. GAIN_SLOT = GND (12 dB). Exposed pad = GND", {"C5": (V50, GND), "C9": (V50, GND)},
      {"U5.7": V50, "U5.8": V50, "U5.2": GND, "U5.17": GND, "U5.3": GND, "U5.11": GND, "U5.15": GND}),
-    ("GPIO4 BCLK, GPIO5 LRCLK, GPIO6 DIN. GPIO39 → R8 5.1 kΩ → SD_MODE", {"R8": ("AMP_SD", "AMP_SD_MODE")},
+    ("GPIO4 BCLK, GPIO5 LRCLK, GPIO6 DIN. GPIO47 → R8 5.1 kΩ → SD_MODE", {"R8": ("AMP_SD", "AMP_SD_MODE")},
      {"U5.16": "I2S_BCLK", "U5.14": "I2S_LRCLK", "U5.1": "I2S_DOUT", "U5.4": "AMP_SD_MODE"}),
     ("OUTP, OUTN → J3 → LS1. No resistor, no filter", {},
      {"U5.9": "SPK_P", "U5.10": "SPK_N", "J3.1": "SPK_P", "J3.2": "SPK_N", "LS1.1": "SPK_P", "LS1.2": "SPK_N"}),
@@ -104,6 +104,12 @@ J2_CELLS = {
     "LCD_SCLK_J2 (the clock in SPI mode)": ("LCD_SCLK_J2", {}), "LCD_DC (data/command in SPI mode)": ("LCD_DC", {}),
     "Joined, R37 to 3V3. Never to LED-A": ("LCD_IM1_IM2", {}), "R61–R64": ("LED_K#", {}),
 }
+# Outputs that must stay off until the firmware runs, and the module pins that are high or pulse high before that.
+# espressif-ESP32-S3-v2.2.pdf p.16-19 (tables 2-1 and 2-2 with their notes).
+OFF_IN_RESET = ("AMP_SD", "BL_PWM")
+HIGH_IN_RESET = {"U1.27": "GPIO0, pull-up", "U1.32": "GPIO39, pull-up until EFUSE_DIS_PAD_JTAG is burnt", "U1.36": "U0RXD, pull-up",
+                 "U1.37": "U0TXD, pull-up", "U1.11": "GPIO18, high glitch at power-up", "U1.13": "GPIO19, high glitch at power-up",
+                 "U1.14": "GPIO20, USB pull-up and high glitch"}
 FIXTURE = ["3V3", "GND", "CHIP_PU", "BOOT", "U0TXD", "U0RXD"]
 NC_COUNT, TP_COUNT = 19, 40
 
@@ -364,6 +370,7 @@ class Gates:
         self._names()
         self._panel()
         self._test_points()
+        self._reset()
         self._firmware()
         return self
 
@@ -562,6 +569,15 @@ class Gates:
             bad.append("fixture sentence no longer in the record")
         self.no_tp = sorted(n for n in self.net.nets if not got[n])
         self.add("test points", f"{sum(got.values())} pads on {len(got)} nets, each on the net it is labelled with; {len(self.no_tp)} nets have none by the record", bad)
+
+    def _reset(self) -> None:
+        bad = []
+        for n in OFF_IN_RESET:
+            pins = {p for p in self.net.nets.get(n, set()) if p.startswith("U1.")}
+            if len(pins) != 1:
+                bad.append(f"{n} sits on {sorted(pins)}, expected one module pin")
+            bad += [f"{n} is on {p[3:]}: {HIGH_IN_RESET[p]}" for p in sorted(pins) if p in HIGH_IN_RESET]
+        self.add("off in reset", f"{', '.join(OFF_IN_RESET)}: on module pins that neither pull nor pulse high before the firmware runs", bad)
 
     def _firmware(self) -> None:
         bad = []

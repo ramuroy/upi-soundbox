@@ -132,6 +132,10 @@ def swapped_efuse_pins(c: Copy) -> None:
     _renumber(c, [c.kicad / "soundbox.kicad_sym", c.sheet("power-input")], "TPS25974LRPWR", lambda n: {"9": "10", "10": "9"}.get(n, n))
 
 
+def amplifier_on_pull_up(c: Copy) -> None:
+    _renumber(c, [c.kicad / "soundbox.kicad_sym", c.sheet("module")], "ESP32-S3-WROOM-1-N16", lambda n: {"24": "32", "32": "24"}.get(n, n))
+
+
 def moved_test_pad(c: Copy) -> None:
     x, y = c.pos("power-input", "TP18")
     b = c.at("power-input", "label", x, y + 2, "EFUSE_EN")
@@ -176,7 +180,7 @@ def boot_capacitor(c: Copy) -> None:
         b = re.sub(r'\(uuid "[^"]+"\)', lambda k: f'(uuid "00000000-0000-4000-8000-{n:02d}{next(i):010d}")', b)
         return b.replace(f'"{ref_old}"', f'"{ref_new}"')
     gref = re.search(r'\(property "Reference" "([^"]+)"', gnd)[1]
-    add = shift(c.part("module", "C6"), "C6", "C17", 11) + shift(gnd, gref, "#PWR0999", 12)
+    add = shift(c.part("module", "C6"), "C6", "C99", 11) + shift(gnd, gref, "#PWR0999", 12)
     c.edit(c.sheet("module"), gnd, gnd + add)
 
 
@@ -215,7 +219,7 @@ def record_pin_changed(c: Copy) -> None:
 
 
 def record_sentence_changed(c: Copy) -> None:
-    c.edit(c.design / "architecture.md", "R35, R36 5.1 kΩ pull CSX and /RES to 3V3", "R35, R36 5.1 kΩ pull CSX and /RES to GND")
+    c.edit(c.design / "architecture.md", "R35 5.1 kΩ pulls CSX to 3V3", "R35 5.1 kΩ pulls CSX to GND")
 
 
 def record_part_changed(c: Copy) -> None:
@@ -236,6 +240,7 @@ FAULTS: list[tuple[str, Callable[[Copy], None], str]] = [
     ("J2 numbered the other way round (circuit = panel pin)", reversed_connector, "pin names"),
     ("J2 footprint with circuit 1 on the wrong side", reversed_footprint, "panel to connector"),
     ("U2 pins 9 and 10 (ILM, ITIMER) swapped in the symbol", swapped_efuse_pins, "pin names"),
+    ("AMP_SD on GPIO39, which has a pull-up in reset", amplifier_on_pull_up, "off in reset"),
     ("Test pad TP18 on EFUSE_OVLO instead of EFUSE_EN", moved_test_pad, "test points"),
     ("A no-connect flag missing at the module", missing_no_connect, "no-connects"),
     ("U2 footprint numbered mirrored, as seen from below", mirrored_footprint, "footprint drawings"),
@@ -248,7 +253,7 @@ FAULTS: list[tuple[str, Callable[[Copy], None], str]] = [
     ("R37 (IM1, IM2) pulled to 5V0 instead of 3V3", strap_to_5v, "connections"),
     ("Ground missing at R12, so the lockout never trips correctly", open_ground, "connections"),
     ("Design record: IO5 carries another net", record_pin_changed, "connections"),
-    ("Design record: sentence about R35 and R36 changed", record_sentence_changed, "record"),
+    ("Design record: sentence about R35 changed", record_sentence_changed, "record"),
     ("Design record: another coil", record_part_changed, "bom"),
     ("Firmware: LCD_DC on another GPIO", firmware_pin_changed, "firmware"),
 ]

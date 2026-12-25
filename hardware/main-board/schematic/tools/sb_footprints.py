@@ -302,6 +302,19 @@ OWN = [rpw0010a, t1633, dbz0003a, aos_sot23, drl0008a, dqa0010a, molex_54132, b3
        lambda: murata_cap("1210", 3.2, 2.5, 2.2, 1.1, 2.2)]
 
 
+def tent_module(text: str) -> str:
+    """KiCad opens the solder mask over the whole ground pad of the module, vias included. Espressif draws nine 0.9 mm squares
+    (espressif-ESP32-S3-WROOM-1_WROOM-1U-v1.8.pdf p.45). Here: copper stays one square, mask opens only where paste goes,
+    the vias are covered on both sides and have 0.3 mm holes."""
+    for old, new, count in (('(drill 0.2)\n\t\t(property pad_prop_heatsink)\n\t\t(layers "*.Cu" "F.Mask")', '(drill 0.3)\n\t\t(property pad_prop_heatsink)\n\t\t(layers "*.Cu")', 12),
+                            ('(size 0.9 0.9)\n\t\t(layers "F.Paste")', '(size 0.9 0.9)\n\t\t(layers "F.Mask" "F.Paste")', 9),
+                            ('(size 3.9 3.9)\n\t\t(property pad_prop_heatsink)\n\t\t(layers "F.Cu" "F.Mask")', '(size 3.9 3.9)\n\t\t(property pad_prop_heatsink)\n\t\t(layers "F.Cu")', 1)):
+        if text.count(old) != count:
+            raise ValueError(f"KiCad's module footprint has changed: {text.count(old)} times {old!r}, expected {count}")
+        text = text.replace(old, new)
+    return text
+
+
 def build(pretty: Path = PRETTY) -> dict:
     if pretty.exists():
         shutil.rmtree(pretty)
@@ -313,7 +326,8 @@ def build(pretty: Path = PRETTY) -> dict:
         names["own"].append(f.name)
     run(["kicad-cli", "fp", "upgrade", str(pretty)])
     for name, lib in STOCK.items():
-        shutil.copyfile(STOCK_DIR / f"{lib}.pretty" / f"{name}.kicad_mod", pretty / f"{name}.kicad_mod")
+        text = (STOCK_DIR / f"{lib}.pretty" / f"{name}.kicad_mod").read_text(encoding="utf-8")
+        (pretty / f"{name}.kicad_mod").write_text(tent_module(text) if name.startswith("ESP32") else text, encoding="utf-8")
     return names
 
 

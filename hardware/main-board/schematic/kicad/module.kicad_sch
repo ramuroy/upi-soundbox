@@ -794,7 +794,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 20.32 -11.43 180)
+					(at 20.32 -3.81 180)
 					(length 3.81)
 					(name "IO47"
 						(effects
@@ -938,7 +938,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 20.32 -3.81 180)
+					(at 20.32 -11.43 180)
 					(length 3.81)
 					(name "IO39"
 						(effects
@@ -1595,6 +1595,17 @@
 		)
 		(uuid "441032f2-8900-5779-bb62-c75b023bcd00")
 	)
+	(text "GPIO18, 39, 48: spare. GPIO39 has a pull-up in reset (chip datasheet p.17)"
+		(exclude_from_sim no)
+		(at 269.24 106.934 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "4d39dbc6-89ff-52c2-bd20-33ece06273e2")
+	)
 	(text "display, SPI at up to 40 MHz; R21 stands at pin 20"
 		(exclude_from_sim no)
 		(at 269.24 68.834 0)
@@ -1666,17 +1677,6 @@
 			(justify left top)
 		)
 		(uuid "b03cdf62-af6d-5622-a8e9-c00e7016c099")
-	)
-	(text "GPIO18, 47, 48: spare"
-		(exclude_from_sim no)
-		(at 269.24 106.934 0)
-		(effects
-			(font
-				(size 1.6 1.6)
-			)
-			(justify left top)
-		)
-		(uuid "b2956f4a-23cb-5078-8b1d-d2ad24a77fa1")
 	)
 	(junction
 		(at 93.98 69.85)

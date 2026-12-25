@@ -1431,7 +1431,7 @@
 		)
 		(uuid "411273ea-05b4-55d5-95d9-e766aa9eab9c")
 	)
-	(text "1. U5 runs straight from 5V0. The eFuse switches off above 5.592 to 5.878 V, under the amplifier's 6 V absolute maximum (adi-MAX98357A p.4).\n2. GAIN_SLOT to ground = 12 dB (Table 8). Firmware limits the average to 1.5 W (rule F7).\n3. AMP_SD low = off. The chip has its own 100 k pull-down, so the amplifier stays off while the module resets. High through 5.1 k = left channel (Table 5).\n4. No output filter: LS1 has 0.6 mH, the amplifier needs at least 10 µH (p.33). Keep the leads short.\n5. The exposed pad is not connected inside the chip; it goes to the ground plane for heat (p.15).\n6. I2S_DOUT is the module's data output and the amplifier's DIN: one net."
+	(text "1. U5 runs straight from 5V0. The eFuse switches off above 5.592 to 5.878 V, under the amplifier's 6 V absolute maximum (adi-MAX98357A p.4).\n2. GAIN_SLOT to ground = 12 dB (Table 8). Firmware limits the average to 1.5 W (rule F7).\n3. AMP_SD low = off. The chip has its own 100 k pull-down, and GPIO47 has no pull in reset, so the amplifier stays off until the firmware starts. High through 5.1 k = left channel (Table 5).\n4. No output filter: LS1 has 0.6 mH, the amplifier needs at least 10 µH (p.33). Keep the leads short.\n5. The exposed pad is not connected inside the chip; it goes to the ground plane for heat (p.15).\n6. I2S_DOUT is the module's data output and the amplifier's DIN: one net."
 		(exclude_from_sim no)
 		(at 27.94 168.91 0)
 		(effects

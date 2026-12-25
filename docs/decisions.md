@@ -22,11 +22,11 @@ table below is the only part that is updated in place; it shows which decisions 
 | UP-010 | 66 mm speaker | Speaker part replaced by UP-030 (recommended) |
 | UP-011 | ESD protection on the keypad | Holds; series resistors added by UP-032 (recommended) |
 | UP-012 | Razorpay paused; find a no-KYC sandbox; no live merchant account just for the project | Holds |
-| UP-013 | MCU: ESP32-S3-WROOM-1-N16 | Holds, pending schematic review; pins added by UP-031 and UP-033 (recommended) |
-| UP-014 | Display: 2.8 in IPS panel, one resistor per backlight LED | Holds, pending schematic review; amended by UP-031 (recommended) |
-| UP-015 | Audio: MAX98357A into 8 Ω | Holds, pending schematic review; speaker fault corrected by UP-030 (recommended) |
-| UP-016 | Keypad: 16 sealed discrete switches | Holds, pending schematic review; pull-ups amended by UP-032 (recommended) |
-| UP-017 | Power chain and protection | Holds, pending schematic review; eFuse, buck and CC sensing replaced by UP-027 to UP-029 (recommended) |
+| UP-013 | MCU: ESP32-S3-WROOM-1-N16 | Confirmed by the schematic reviews of 25 December 2026; owner may change it. Also: pins added by UP-031 and UP-033 (recommended) |
+| UP-014 | Display: 2.8 in IPS panel, one resistor per backlight LED | Confirmed by the schematic reviews of 25 December 2026; owner may change it. Also: amended by UP-031 (recommended) |
+| UP-015 | Audio: MAX98357A into 8 Ω | Confirmed by the schematic reviews of 25 December 2026; owner may change it. Also: speaker fault corrected by UP-030 (recommended) |
+| UP-016 | Keypad: 16 sealed discrete switches | Confirmed by the schematic reviews of 25 December 2026; owner may change it. Also: pull-ups amended by UP-032 (recommended) |
+| UP-017 | Power chain and protection | Confirmed by the schematic reviews of 25 December 2026; owner may change it. Also: eFuse, buck and CC sensing replaced by UP-027 to UP-029 (recommended) |
 | UP-018 | Repository layout: `backend/`, `firmware/`, `hardware/main-board/`, `case/` | Going ahead as recommended (see note); owner may change it |
 | UP-019 | Backend: Python, FastAPI, SQLite, one instance | Going ahead as recommended (see note); owner may change it |
 | UP-020 | Device link: WebSocket over TLS, per-device key, every frame authenticated | Going ahead as recommended (see note); owner may change it |
@@ -44,11 +44,12 @@ table below is the only part that is updated in place; it shows which decisions 
 | UP-032 | Keypad: resistors in every line, 2.2 kΩ pull-ups | Recommended; owner may change it |
 | UP-033 | Reset, boot and test access | Recommended; owner may change it |
 | UP-034 | Firmware behaviour settled while the application was written | Recommended; owner may change it |
+| UP-035 | Changes after the independent schematic reviews | Recommended; owner may change it |
 
 **Note on "going ahead as recommended".** On 25 December 2026 another of the owner's working
 sessions passed on his instruction to go ahead with recommendations. He has not read these entries
 one by one or confirmed them directly here, so each stays open to change. UP-013 to UP-017 are not
-covered: they still wait for the schematic review.
+covered by that. Two independent schematic reviews on 25 December 2026 confirmed them, with the changes in UP-035.
 
 ## UP-001 · Take real payments through a licensed payment gateway
 
@@ -552,6 +553,8 @@ Replaces the eFuse and VBUS parts of UP-017.
 - **Damping:** two 2.2 Ω resistors in series with the input capacitor, and 0.1 µF at the eFuse.
 - **10 nF on the lockout pin**, so plug-in ringing does not lock out a good charger.
 
+UP-035 later changed the damping to 2.7 Ω and the lockout capacitor to 4.7 nF, and added one at the enable pin.
+
 **Why:** the old part turns extra voltage into heat. On a 12 V adapter it would sit near 149 °C. Its 20 V limit is also
 passed when a live 12 V cable is plugged in.
 
@@ -684,3 +687,22 @@ Fills in points that UP-022 to UP-024 left open. Details are in `docs/architectu
 
 **Given up:** Cashfree's sandbox QR holds an `https://` link, so that sandbox can be tested with the device simulator but not
 shown on the device's screen. A host with another certificate authority needs a firmware update first.
+
+## UP-035 · Changes after the independent schematic reviews
+
+*25 December 2026 · recommended after two independent reviews of the drawn schematic · owner may change it*
+
+Amends UP-027, UP-031 and UP-032. One part more, one part less.
+
+- **Amplifier enable moves from GPIO39 to GPIO47.** GPIO39 has a pull-up while the chip resets, so the amplifier was on
+  at every start.
+- **10 nF at the eFuse's enable pin.** A live 20 V charger would push that pin to 8.1 V; it stands 6.5 V.
+- **Lockout capacitor 4.7 nF instead of 10 nF.** The terminal cuts off a runaway charger twice as fast.
+- **Damping resistors 2.7 Ω instead of 2.2 Ω.** About 1 V more margin when a live 20 V charger is plugged in.
+- **The pull-up on the display's reset line goes.** It had no use.
+- **A key is refused only if it could be a phantom.** This replaces "no new key counts while more than two are down".
+
+**Given up:** nothing in use. The lockout capacitor is a compromise: a charger that runs away faster than 2.5 V per
+millisecond can still pass the amplifier's 6 V limit for about 50 microseconds.
+
+**Paper cannot prove** that the input survives a live 20 V plug-in with every cable. The first board gets that test.

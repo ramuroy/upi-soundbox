@@ -10,7 +10,7 @@ Source: espressif-ESP32-S3-WROOM-1 v1.8 p.11-12.
 | Pin | Datasheet | Symbol | Net | On the same net |
 |---|---|---|---|---|
 | 1 | GND | GND | GND |  |
-| 2 | 3V3 | 3V3 | 3V3 | C3 22 µF 25 V X7S to GND; C4 22 µF 25 V X7S to GND; C6 0.1 µF 100 V X7R to GND; C7 0.1 µF 100 V X7R to GND; C8 0.1 µF 100 V X7R to GND; C10 0.1 µF 100 V X7R to GND; L1 2.2 µH 20 % to BUCK_SW; R9 1.02 kΩ to PWR_LED_A; and 9 more [TP3] |
+| 2 | 3V3 | 3V3 | 3V3 | C3 22 µF 25 V X7S to GND; C4 22 µF 25 V X7S to GND; C6 0.1 µF 100 V X7R to GND; C7 0.1 µF 100 V X7R to GND; C8 0.1 µF 100 V X7R to GND; C10 0.1 µF 100 V X7R to GND; L1 2.2 µH 20 % to BUCK_SW; R9 1.02 kΩ to PWR_LED_A; and 8 more [TP3] |
 | 3 | EN | EN | CHIP_PU | R39 1.02 kΩ to SUPERVISOR_RESET [TP8] |
 | 4 | IO4 | IO4 | I2S_BCLK | U5.16 [TP29] |
 | 5 | IO5 | IO5 | I2S_LRCLK | U5.14 [TP30] |
@@ -30,9 +30,9 @@ Source: espressif-ESP32-S3-WROOM-1 v1.8 p.11-12.
 | 19 | IO11 | IO11 | LCD_MOSI | J2.32 [TP21] |
 | 20 | IO12 | IO12 | LCD_SCLK | R21 22 Ω to LCD_SCLK_J2 [TP20] |
 | 21 | IO13 | IO13 | LCD_DC | J2.29 [TP23] |
-| 22 | IO14 | IO14 | LCD_RES | J2.11; R36 5.1 kΩ to 3V3 [TP24] |
+| 22 | IO14 | IO14 | LCD_RES | J2.11 [TP24] |
 | 23 | IO21 | IO21 | KEY_COL2 | R28 49.9 Ω to SW_COL2 [TP39] |
-| 24 | IO47 | IO47 | open |  |
+| 24 | IO47 | IO47 | AMP_SD | R8 5.1 kΩ to AMP_SD_MODE [TP32] |
 | 25 | IO48 | IO48 | open |  |
 | 26 | IO45 | IO45 | open |  |
 | 27 | IO0 | IO0 | BOOT | R34 5.1 kΩ to 3V3 [TP9] |
@@ -40,7 +40,7 @@ Source: espressif-ESP32-S3-WROOM-1 v1.8 p.11-12.
 | 29 | IO36 | IO36 | open |  |
 | 30 | IO37 | IO37 | open |  |
 | 31 | IO38 | IO38 | BL_PWM | R38 1.02 kΩ to BL_GATE |
-| 32 | IO39 | IO39 | AMP_SD | R8 5.1 kΩ to AMP_SD_MODE [TP32] |
+| 32 | IO39 | IO39 | open |  |
 | 33 | IO40 | IO40 | KEY_COL3 | R29 49.9 Ω to SW_COL3 [TP40] |
 | 34 | IO41 | IO41 | LCD_SDO | J2.35 [TP25] |
 | 35 | IO42 | IO42 | LCD_TE | J2.1 [TP26] |
@@ -57,13 +57,13 @@ Source: ti-TPS2597-SLVSGG5D p.4.
 
 | Pin | Datasheet | Symbol | Net | On the same net |
 |---|---|---|---|---|
-| 1 | EN/UVLO | EN/UVLO | EFUSE_EN | R4 499 kΩ to VBUS; R5 200 kΩ to GND [TP18] |
-| 2 | OVLO | OVLO | EFUSE_OVLO | C13 10 nF 50 V X7R to GND; R11 43.2 kΩ 0.1 % to VBUS; R12 11.5 kΩ 0.1 % to GND [TP19] |
+| 1 | EN/UVLO | EN/UVLO | EFUSE_EN | C17 10 nF 50 V X7R to GND; R4 499 kΩ to VBUS; R5 200 kΩ to GND [TP18] |
+| 2 | OVLO | OVLO | EFUSE_OVLO | C13 4.7 nF 50 V X7R to GND; R11 43.2 kΩ 0.1 % to VBUS; R12 11.5 kΩ 0.1 % to GND [TP19] |
 | 3 | PG | PG | GND |  |
 | 4 | PGTH | PGTH | GND |  |
-| 5 | IN | IN | VBUS | C11 0.1 µF 100 V X7R to GND; R4 499 kΩ to EFUSE_EN; R11 43.2 kΩ 0.1 % to EFUSE_OVLO; R101 2.2 Ω 5 % 1 W pulse to VBUS_DAMP; R102 2.2 Ω 5 % 1 W pulse to VBUS_DAMP [TP1] |
+| 5 | IN | IN | VBUS | C11 0.1 µF 100 V X7R to GND; R4 499 kΩ to EFUSE_EN; R11 43.2 kΩ 0.1 % to EFUSE_OVLO; R101 2.7 Ω 5 % 1 W pulse to VBUS_DAMP; R102 2.7 Ω 5 % 1 W pulse to VBUS_DAMP [TP1] |
 | 6 | OUT | OUT | 5V0 | C2 10 µF 16 V X7R to GND; C5 10 µF 16 V X7R to GND; C9 0.1 µF 100 V X7R to GND [TP2] |
-| 7 | DVDT | DVDT | EFUSE_DVDT | C12 10 nF 50 V X7R to GND |
+| 7 | DVDT | DVDT | EFUSE_DVDT | C12 4.7 nF 50 V X7R to GND |
 | 8 | GND | GND | GND |  |
 | 9 | ILM | ILM | EFUSE_ILM | R3 3.32 kΩ to GND |
 | 10 | ITIMER | ITIMER | EFUSE_ITIMER | C14 10 nF 50 V X7R to GND |
@@ -76,7 +76,7 @@ Source: ti-TPS629210-SLVSGE0B p.3.
 |---|---|---|---|---|
 | 1 | FB/VSET | FB | BUCK_FB | R13 43.2 kΩ 0.1 % to 3V3; R14 10.0 kΩ 0.1 % to GND |
 | 2 | PG | PG | GND |  |
-| 3 | VOS | VOS | 3V3 | C3 22 µF 25 V X7S to GND; C4 22 µF 25 V X7S to GND; C6 0.1 µF 100 V X7R to GND; C7 0.1 µF 100 V X7R to GND; C8 0.1 µF 100 V X7R to GND; C10 0.1 µF 100 V X7R to GND; L1 2.2 µH 20 % to BUCK_SW; R9 1.02 kΩ to PWR_LED_A; and 9 more [TP3] |
+| 3 | VOS | VOS | 3V3 | C3 22 µF 25 V X7S to GND; C4 22 µF 25 V X7S to GND; C6 0.1 µF 100 V X7R to GND; C7 0.1 µF 100 V X7R to GND; C8 0.1 µF 100 V X7R to GND; C10 0.1 µF 100 V X7R to GND; L1 2.2 µH 20 % to BUCK_SW; R9 1.02 kΩ to PWR_LED_A; and 8 more [TP3] |
 | 4 | SW | SW | BUCK_SW | L1 2.2 µH 20 % to 3V3 |
 | 5 | GND | GND | GND |  |
 | 6 | VIN | VIN | 5V0 | C2 10 µF 16 V X7R to GND; C5 10 µF 16 V X7R to GND; C9 0.1 µF 100 V X7R to GND [TP2] |
@@ -91,7 +91,7 @@ Source: ti-TLV803E p.4 figure 6-1.
 |---|---|---|---|---|
 | 1 | GND | GND | GND |  |
 | 2 | ~{RESET} | ~{RESET} | SUPERVISOR_RESET | R39 1.02 kΩ to CHIP_PU |
-| 3 | VDD | VDD | 3V3 | C3 22 µF 25 V X7S to GND; C4 22 µF 25 V X7S to GND; C6 0.1 µF 100 V X7R to GND; C7 0.1 µF 100 V X7R to GND; C8 0.1 µF 100 V X7R to GND; C10 0.1 µF 100 V X7R to GND; L1 2.2 µH 20 % to BUCK_SW; R9 1.02 kΩ to PWR_LED_A; and 9 more [TP3] |
+| 3 | VDD | VDD | 3V3 | C3 22 µF 25 V X7S to GND; C4 22 µF 25 V X7S to GND; C6 0.1 µF 100 V X7R to GND; C7 0.1 µF 100 V X7R to GND; C8 0.1 µF 100 V X7R to GND; C10 0.1 µF 100 V X7R to GND; L1 2.2 µH 20 % to BUCK_SW; R9 1.02 kΩ to PWR_LED_A; and 8 more [TP3] |
 
 ## U5 MAX98357AETE+T
 
@@ -184,7 +184,7 @@ Source: newhaven rev11 p.5, molex SD-54132-064.
 | 8 | P33_IM2 | P33_IM2 | LCD_IM1_IM2 | R37 1.02 kΩ to 3V3 |
 | 9 | P32_IM1 | P32_IM1 | LCD_IM1_IM2 | R37 1.02 kΩ to 3V3 |
 | 10 | P31_IM0 | P31_IM0 | GND |  |
-| 11 | P30_/RES | P30_/RES | LCD_RES | R36 5.1 kΩ to 3V3; U1.22 [TP24] |
+| 11 | P30_/RES | P30_/RES | LCD_RES | U1.22 [TP24] |
 | 12 | P29_DB15 | P29_DB15 | GND |  |
 | 13 | P28_DB14 | P28_DB14 | GND |  |
 | 14 | P27_DB13 | P27_DB13 | GND |  |
@@ -206,8 +206,8 @@ Source: newhaven rev11 p.5, molex SD-54132-064.
 | 30 | P11_DCX | P11_DCX | LCD_SCLK_J2 | R21 22 Ω to LCD_SCLK |
 | 31 | P10_CSX | P10_CSX | LCD_CS | R35 5.1 kΩ to 3V3; U1.18 [TP22] |
 | 32 | P9_SDA | P9_SDA | LCD_MOSI | U1.19 [TP21] |
-| 33 | P8_VDDI | P8_VDDI | 3V3 | C3 22 µF 25 V X7S to GND; C4 22 µF 25 V X7S to GND; C6 0.1 µF 100 V X7R to GND; C7 0.1 µF 100 V X7R to GND; C8 0.1 µF 100 V X7R to GND; C10 0.1 µF 100 V X7R to GND; L1 2.2 µH 20 % to BUCK_SW; R9 1.02 kΩ to PWR_LED_A; and 9 more [TP3] |
-| 34 | P7_VDD | P7_VDD | 3V3 | C3 22 µF 25 V X7S to GND; C4 22 µF 25 V X7S to GND; C6 0.1 µF 100 V X7R to GND; C7 0.1 µF 100 V X7R to GND; C8 0.1 µF 100 V X7R to GND; C10 0.1 µF 100 V X7R to GND; L1 2.2 µH 20 % to BUCK_SW; R9 1.02 kΩ to PWR_LED_A; and 9 more [TP3] |
+| 33 | P8_VDDI | P8_VDDI | 3V3 | C3 22 µF 25 V X7S to GND; C4 22 µF 25 V X7S to GND; C6 0.1 µF 100 V X7R to GND; C7 0.1 µF 100 V X7R to GND; C8 0.1 µF 100 V X7R to GND; C10 0.1 µF 100 V X7R to GND; L1 2.2 µH 20 % to BUCK_SW; R9 1.02 kΩ to PWR_LED_A; and 8 more [TP3] |
+| 34 | P7_VDD | P7_VDD | 3V3 | C3 22 µF 25 V X7S to GND; C4 22 µF 25 V X7S to GND; C6 0.1 µF 100 V X7R to GND; C7 0.1 µF 100 V X7R to GND; C8 0.1 µF 100 V X7R to GND; C10 0.1 µF 100 V X7R to GND; L1 2.2 µH 20 % to BUCK_SW; R9 1.02 kΩ to PWR_LED_A; and 8 more [TP3] |
 | 35 | P6_SDO | P6_SDO | LCD_SDO | U1.34 [TP25] |
 | 36 | P5_NC | P5_NC | open |  |
 | 37 | P4_NC | P4_NC | open |  |
@@ -223,20 +223,20 @@ Source: drawing without readable text; compared by eye with gct-USB4105-drawing-
 | Pin | Datasheet | Symbol | Net | On the same net |
 |---|---|---|---|---|
 | A1 | – | GND | GND |  |
-| A4 | – | VBUS | VBUS | C11 0.1 µF 100 V X7R to GND; R4 499 kΩ to EFUSE_EN; R11 43.2 kΩ 0.1 % to EFUSE_OVLO; R101 2.2 Ω 5 % 1 W pulse to VBUS_DAMP; R102 2.2 Ω 5 % 1 W pulse to VBUS_DAMP [TP1] |
+| A4 | – | VBUS | VBUS | C11 0.1 µF 100 V X7R to GND; R4 499 kΩ to EFUSE_EN; R11 43.2 kΩ 0.1 % to EFUSE_OVLO; R101 2.7 Ω 5 % 1 W pulse to VBUS_DAMP; R102 2.7 Ω 5 % 1 W pulse to VBUS_DAMP [TP1] |
 | A5 | – | CC1 | CC1 | R1 5.1 kΩ to GND; R15 100 kΩ to CC1_SENSE; U6.1; U6.10 [TP14] |
 | A6 | – | Dp1 | USB_DP_J1 | R19 22 Ω to USB_DP; U6.4; U6.7 |
 | A7 | – | Dn1 | USB_DN_J1 | R20 22 Ω to USB_DN; U6.2; U6.9 |
 | A8 | – | SBU1 | open |  |
-| A9 | – | VBUS | VBUS | C11 0.1 µF 100 V X7R to GND; R4 499 kΩ to EFUSE_EN; R11 43.2 kΩ 0.1 % to EFUSE_OVLO; R101 2.2 Ω 5 % 1 W pulse to VBUS_DAMP; R102 2.2 Ω 5 % 1 W pulse to VBUS_DAMP [TP1] |
+| A9 | – | VBUS | VBUS | C11 0.1 µF 100 V X7R to GND; R4 499 kΩ to EFUSE_EN; R11 43.2 kΩ 0.1 % to EFUSE_OVLO; R101 2.7 Ω 5 % 1 W pulse to VBUS_DAMP; R102 2.7 Ω 5 % 1 W pulse to VBUS_DAMP [TP1] |
 | A12 | – | GND | GND |  |
 | B1 | – | GND | GND |  |
-| B4 | – | VBUS | VBUS | C11 0.1 µF 100 V X7R to GND; R4 499 kΩ to EFUSE_EN; R11 43.2 kΩ 0.1 % to EFUSE_OVLO; R101 2.2 Ω 5 % 1 W pulse to VBUS_DAMP; R102 2.2 Ω 5 % 1 W pulse to VBUS_DAMP [TP1] |
+| B4 | – | VBUS | VBUS | C11 0.1 µF 100 V X7R to GND; R4 499 kΩ to EFUSE_EN; R11 43.2 kΩ 0.1 % to EFUSE_OVLO; R101 2.7 Ω 5 % 1 W pulse to VBUS_DAMP; R102 2.7 Ω 5 % 1 W pulse to VBUS_DAMP [TP1] |
 | B5 | – | CC2 | CC2 | R2 5.1 kΩ to GND; R16 100 kΩ to CC2_SENSE; U6.5; U6.6 [TP15] |
 | B6 | – | Dp2 | USB_DP_J1 | R19 22 Ω to USB_DP; U6.4; U6.7 |
 | B7 | – | Dn2 | USB_DN_J1 | R20 22 Ω to USB_DN; U6.2; U6.9 |
 | B8 | – | SBU2 | open |  |
-| B9 | – | VBUS | VBUS | C11 0.1 µF 100 V X7R to GND; R4 499 kΩ to EFUSE_EN; R11 43.2 kΩ 0.1 % to EFUSE_OVLO; R101 2.2 Ω 5 % 1 W pulse to VBUS_DAMP; R102 2.2 Ω 5 % 1 W pulse to VBUS_DAMP [TP1] |
+| B9 | – | VBUS | VBUS | C11 0.1 µF 100 V X7R to GND; R4 499 kΩ to EFUSE_EN; R11 43.2 kΩ 0.1 % to EFUSE_OVLO; R101 2.7 Ω 5 % 1 W pulse to VBUS_DAMP; R102 2.7 Ω 5 % 1 W pulse to VBUS_DAMP [TP1] |
 | B12 | – | GND | GND |  |
 | SH | – | SHELL | GND |  |
 

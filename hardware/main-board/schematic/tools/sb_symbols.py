@@ -70,8 +70,8 @@ ESP32 = box("ESP32-S3-WROOM-1-N16", "U", "Wi-Fi and Bluetooth module, 16 MB flas
              _io(20, 14), _io(19, 13), None, _io(1, 39), _io(2, 38), None,
              _io(7, 7), _io(8, 12), _io(9, 17), _io(15, 8), None, _io(16, 9), _io(17, 10), _io(21, 23), _io(40, 33)],
             [_io(12, 20), _io(11, 19), _io(10, 18), _io(13, 21), _io(14, 22), _io(41, 34), _io(42, 35), None,
-             _io(38, 31), None, _io(4, 4), _io(5, 5), _io(6, 6), _io(39, 32), None,
-             _io(18, 11), _io(47, 24), _io(48, 25), _io(35, 28), _io(36, 29), _io(37, 30), _io(3, 15), _io(45, 26), _io(46, 16)],
+             _io(38, 31), None, _io(4, 4), _io(5, 5), _io(6, 6), _io(47, 24), None,
+             _io(18, 11), _io(39, 32), _io(48, 25), _io(35, 28), _io(36, 29), _io(37, 30), _io(3, 15), _io(45, 26), _io(46, 16)],
             bottom=[(-4, ("1", "GND", PI)), (0, ("40", "GND", PI)), (4, ("41", "EPAD", PI))])
 
 # U2. ti-TPS2597-SLVSGG5D.pdf p.4, Table 5-1, TPS25974x column. PG is an open drain that the design ties to ground, so it

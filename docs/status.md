@@ -4,8 +4,9 @@
 
 **Where things stand.** The backend and the firmware are written. The firmware runs in an emulator
 against the real backend with a mock gateway: a sale from keypad to announcement, power cuts,
-false servers, Wi-Fi set-up and updates. The circuit was corrected after two paper reviews, and its
-schematic is drawn and checked by script; the independent review comes next. Cashfree's sandbox is
+false servers, Wi-Fi set-up and updates. The circuit was corrected after two paper reviews. Its
+schematic is drawn, checked by script and reviewed twice by independent readers; the board layout
+comes next. Cashfree's sandbox is
 the only one where a UPI QR, a simulated payment and a signed notification all worked first-hand.
 No board exists, nothing has run on a real ESP32, and no real payment has been taken.
 
@@ -19,9 +20,12 @@ Read alongside this:
   the messages between device and backend.
 - [`research/gateway-sandboxes.md`](research/gateway-sandboxes.md): gateway sandboxes tested
   first-hand. It corrects several points in `payment-gateways.md`.
-- The two paper reviews:
+- The two paper reviews of the October circuit:
   [digital](../hardware/main-board/reviews/2026-12-25-paper-review-digital/README.md) and
   [power](../hardware/main-board/reviews/2026-12-25-paper-review-power/README.md).
+- The two reviews of the drawn schematic:
+  [signals](../hardware/main-board/reviews/2026-12-25-schematic-review-signals/README.md) and
+  [power](../hardware/main-board/reviews/2026-12-25-schematic-review-power/README.md).
 
 ---
 
@@ -92,9 +96,9 @@ Read alongside this:
   - plugging in a 12 V charger can exceed the input protection's limit
 - **Corrected board design written** ([`architecture.md`](../hardware/main-board/design/architecture.md),
   [`parts.md`](../hardware/main-board/design/parts.md)), decisions UP-027 to UP-033. All 91 review
-  findings are answered one by one, and 70 scripted checks against datasheet limits pass. The input
+  findings are answered one by one, and 73 scripted checks against datasheet limits pass. The input
   protection, the 3.3 V regulator and the speaker all changed.
-- **Datasheet library**: 46 documents, listed with source and checksum in the manifests.
+- **Datasheet library**: 47 documents, listed with source and checksum in the manifests.
   The files themselves are not in the public repository, pending the owner's decision.
 - **Voice sources and hosting compared.** Nobody has listened to the voices yet.
 - **ESP-IDF application written** (`firmware/platform/`, `firmware/main/`; decision UP-034). All
@@ -103,9 +107,12 @@ Read alongside this:
   through Wi-Fi set-up, updates and a roll-back (`firmware/qemu/results/`). One earlier run failed
   at a power cut; the fault was in the test, and the run is kept with the explanation.
 - **Schematic drawn** ([PDF](../hardware/main-board/schematic/output/soundbox-main-schematic.pdf)):
-  91 parts, 65 nets. 13 checks compare it with the design record, the datasheets and the firmware's
-  pin map, and catch all 23 faults planted to test them. The author's self-review is in
-  `hardware/main-board/reviews/`.
+  91 parts, 65 nets. 14 checks compare it with the design record, the datasheets and the firmware's
+  pin map, and catch all 24 faults planted to test them.
+- **Schematic reviewed twice**, one half each, by readers who had not drawn it. No blocker, three
+  major findings, all fixed the same day (UP-035): the amplifier was switched on while the chip
+  resets, and a live 20 V charger could push two protection pins or the amplifier past their limits.
+  Seven points that paper cannot prove are now tests for the first board.
 
 ---
 
@@ -116,14 +123,13 @@ Read alongside this:
    recommended option in each.
 2. **One real sale in Cashfree's sandbox** with the owner's own sandbox keys
    (`backend/README.md` gives the command).
-3. **Independent schematic review**, which also settles UP-013 to UP-017.
-4. **PCB layout,** then fabrication and assembly at PCB Power.
-5. **Voice recordings** chosen by ear, then the real voice pack.
-6. **Case:** the keypad drip island, at least 15 mm clearance around the antenna, the speaker
+3. **PCB layout,** then fabrication and assembly at PCB Power.
+4. **Voice recordings** chosen by ear, then the real voice pack.
+5. **Case:** the keypad drip island, at least 15 mm clearance around the antenna, the speaker
    mount and the display cable's path.
-7. **First board on the bench:** everything under "What only a board can prove" in
+6. **First board on the bench:** everything under "What only a board can prove" in
    [`firmware/README.md`](../firmware/README.md).
-8. **Live demo.** Choose one of the UP-012 options: sandbox only, a real shop pilot, or a
+7. **Live demo.** Choose one of the UP-012 options: sandbox only, a real shop pilot, or a
    truthfully described account of the owner's own.
 
 ## Open questions

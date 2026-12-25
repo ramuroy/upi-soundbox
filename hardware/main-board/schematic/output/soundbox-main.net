@@ -487,23 +487,23 @@
 		)
 		(comp
 			(ref "C12")
-			(value "10 nF 50 V X7R")
+			(value "4.7 nF 50 V X7R")
 			(footprint "soundbox:C_Murata_GCJ_0603")
-			(datasheet "${KIPRJMOD}/../../datasheets/murata-GCJ188R71H103KA01-02D.pdf")
-			(description "output ramp: 5 V in 8 to 40 ms")
+			(datasheet "${KIPRJMOD}/../../datasheets/murata-GCJ188R71H472KA01-02D.pdf")
+			(description "output ramp: 5 V in 4 to 19 ms")
 			(fields
 				(field
-					(name "MPN") "GCJ188R71H103KA01D")
+					(name "MPN") "GCJ188R71H472KA01D")
 				(field
 					(name "Manufacturer") "Murata")
 				(field
-					(name "Datasheet file") "murata-GCJ188R71H103KA01-02D.pdf")
+					(name "Datasheet file") "murata-GCJ188R71H472KA01-02D.pdf")
 				(field
 					(name "Footprint") "soundbox:C_Murata_GCJ_0603")
 				(field
-					(name "Datasheet") "${KIPRJMOD}/../../datasheets/murata-GCJ188R71H103KA01-02D.pdf")
+					(name "Datasheet") "${KIPRJMOD}/../../datasheets/murata-GCJ188R71H472KA01-02D.pdf")
 				(field
-					(name "Description") "output ramp: 5 V in 8 to 40 ms")
+					(name "Description") "output ramp: 5 V in 4 to 19 ms")
 			)
 			(libsource
 				(lib "soundbox")
@@ -512,7 +512,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "GCJ188R71H103KA01D")
+				(value "GCJ188R71H472KA01D")
 			)
 			(property
 				(name "Manufacturer")
@@ -520,7 +520,7 @@
 			)
 			(property
 				(name "Datasheet file")
-				(value "murata-GCJ188R71H103KA01-02D.pdf")
+				(value "murata-GCJ188R71H472KA01-02D.pdf")
 			)
 			(property
 				(name "Sheetname")
@@ -559,21 +559,21 @@
 		)
 		(comp
 			(ref "C13")
-			(value "10 nF 50 V X7R")
+			(value "4.7 nF 50 V X7R")
 			(footprint "soundbox:C_Murata_GCJ_0603")
-			(datasheet "${KIPRJMOD}/../../datasheets/murata-GCJ188R71H103KA01-02D.pdf")
+			(datasheet "${KIPRJMOD}/../../datasheets/murata-GCJ188R71H472KA01-02D.pdf")
 			(description "stops plug-in ringing from locking out a good charger")
 			(fields
 				(field
-					(name "MPN") "GCJ188R71H103KA01D")
+					(name "MPN") "GCJ188R71H472KA01D")
 				(field
 					(name "Manufacturer") "Murata")
 				(field
-					(name "Datasheet file") "murata-GCJ188R71H103KA01-02D.pdf")
+					(name "Datasheet file") "murata-GCJ188R71H472KA01-02D.pdf")
 				(field
 					(name "Footprint") "soundbox:C_Murata_GCJ_0603")
 				(field
-					(name "Datasheet") "${KIPRJMOD}/../../datasheets/murata-GCJ188R71H103KA01-02D.pdf")
+					(name "Datasheet") "${KIPRJMOD}/../../datasheets/murata-GCJ188R71H472KA01-02D.pdf")
 				(field
 					(name "Description") "stops plug-in ringing from locking out a good charger")
 			)
@@ -584,7 +584,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "GCJ188R71H103KA01D")
+				(value "GCJ188R71H472KA01D")
 			)
 			(property
 				(name "Manufacturer")
@@ -592,7 +592,7 @@
 			)
 			(property
 				(name "Datasheet file")
-				(value "murata-GCJ188R71H103KA01-02D.pdf")
+				(value "murata-GCJ188R71H472KA01-02D.pdf")
 			)
 			(property
 				(name "Sheetname")
@@ -831,6 +831,78 @@
 				(tstamps "/3bba4c1f-6292-5bc3-ba89-563191a213e4/")
 			)
 			(tstamps "aa5b517c-6e53-5bfb-9b6a-f0d521560779")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C17")
+			(value "10 nF 50 V X7R")
+			(footprint "soundbox:C_Murata_GCJ_0603")
+			(datasheet "${KIPRJMOD}/../../datasheets/murata-GCJ188R71H103KA01-02D.pdf")
+			(description "at U2 pin 1: keeps plug-in ringing off EN")
+			(fields
+				(field
+					(name "MPN") "GCJ188R71H103KA01D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "Datasheet file") "murata-GCJ188R71H103KA01-02D.pdf")
+				(field
+					(name "Footprint") "soundbox:C_Murata_GCJ_0603")
+				(field
+					(name "Datasheet") "${KIPRJMOD}/../../datasheets/murata-GCJ188R71H103KA01-02D.pdf")
+				(field
+					(name "Description") "at U2 pin 1: keeps plug-in ringing off EN")
+			)
+			(libsource
+				(lib "soundbox")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "GCJ188R71H103KA01D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "Datasheet file")
+				(value "murata-GCJ188R71H103KA01-02D.pdf")
+			)
+			(property
+				(name "Sheetname")
+				(value "power-input")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power-input.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/power-input/")
+				(tstamps "/3bba4c1f-6292-5bc3-ba89-563191a213e4/")
+			)
+			(tstamps "d8206069-5eb0-5b7a-8897-c8f2726f7fb1")
 			(units
 				(unit
 					(name "A")
@@ -1892,13 +1964,13 @@
 		)
 		(comp
 			(ref "R101")
-			(value "2.2 Ω 5 % 1 W pulse")
+			(value "2.7 Ω 5 % 1 W pulse")
 			(footprint "soundbox:R_1206_3216Metric")
 			(datasheet "${KIPRJMOD}/../../datasheets/koa-SG73P.pdf")
 			(description "input damping, half")
 			(fields
 				(field
-					(name "MPN") "SG73P2BTTD2R2J")
+					(name "MPN") "SG73P2BTTD2R7J")
 				(field
 					(name "Manufacturer") "KOA Speer")
 				(field
@@ -1917,7 +1989,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "SG73P2BTTD2R2J")
+				(value "SG73P2BTTD2R7J")
 			)
 			(property
 				(name "Manufacturer")
@@ -1964,13 +2036,13 @@
 		)
 		(comp
 			(ref "R102")
-			(value "2.2 Ω 5 % 1 W pulse")
+			(value "2.7 Ω 5 % 1 W pulse")
 			(footprint "soundbox:R_1206_3216Metric")
 			(datasheet "${KIPRJMOD}/../../datasheets/koa-SG73P.pdf")
 			(description "input damping, half")
 			(fields
 				(field
-					(name "MPN") "SG73P2BTTD2R2J")
+					(name "MPN") "SG73P2BTTD2R7J")
 				(field
 					(name "Manufacturer") "KOA Speer")
 				(field
@@ -1989,7 +2061,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "SG73P2BTTD2R2J")
+				(value "SG73P2BTTD2R7J")
 			)
 			(property
 				(name "Manufacturer")
@@ -4289,13 +4361,13 @@
 							(num "6")
 						)
 						(pin
-							(num "32")
+							(num "24")
 						)
 						(pin
 							(num "11")
 						)
 						(pin
-							(num "24")
+							(num "32")
 						)
 						(pin
 							(num "25")
@@ -4920,78 +4992,6 @@
 				(tstamps "/8a6d0a30-f056-51fa-a6e2-a847d8b6f968/")
 			)
 			(tstamps "ae57a874-41ad-5ddd-9e3a-461ae65b2a37")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R36")
-			(value "5.1 kΩ 1 %")
-			(footprint "soundbox:R_0603_1608Metric")
-			(datasheet "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf")
-			(description "panel keeps its picture while the module resets")
-			(fields
-				(field
-					(name "MPN") "RK73H1JRTTD5101F")
-				(field
-					(name "Manufacturer") "KOA Speer")
-				(field
-					(name "Datasheet file") "koa-RK73-RT.pdf")
-				(field
-					(name "Footprint") "soundbox:R_0603_1608Metric")
-				(field
-					(name "Datasheet") "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf")
-				(field
-					(name "Description") "panel keeps its picture while the module resets")
-			)
-			(libsource
-				(lib "soundbox")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "MPN")
-				(value "RK73H1JRTTD5101F")
-			)
-			(property
-				(name "Manufacturer")
-				(value "KOA Speer")
-			)
-			(property
-				(name "Datasheet file")
-				(value "koa-RK73-RT.pdf")
-			)
-			(property
-				(name "Sheetname")
-				(value "display")
-			)
-			(property
-				(name "Sheetfile")
-				(value "display.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/display/")
-				(tstamps "/8a6d0a30-f056-51fa-a6e2-a847d8b6f968/")
-			)
-			(tstamps "a1ace36d-aee8-51f5-9d19-687f89442690")
 			(units
 				(unit
 					(name "A")
@@ -11694,6 +11694,11 @@
 			(name "/power-input/EFUSE_EN")
 			(class "Default")
 			(node
+				(ref "C17")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "R4")
 				(pin "2")
 				(pintype "passive")
@@ -11956,11 +11961,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R36")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
 				(ref "R37")
 				(pin "1")
 				(pintype "passive")
@@ -12080,8 +12080,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "32")
-				(pinfunction "IO39_32")
+				(pin "24")
+				(pinfunction "IO47_24")
 				(pintype "bidirectional")
 			)
 		)
@@ -12228,6 +12228,11 @@
 			)
 			(node
 				(ref "C16")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C17")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -13039,11 +13044,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R36")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
 				(ref "TP24")
 				(pin "1")
 				(pinfunction "1_1")
@@ -13357,6 +13357,17 @@
 		)
 		(net
 			(code "77")
+			(name "unconnected-(U1-IO39-Pad32)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "32")
+				(pinfunction "IO39_32")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "78")
 			(name "unconnected-(U1-IO45-Pad26)")
 			(class "Default")
 			(node
@@ -13367,24 +13378,13 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "79")
 			(name "unconnected-(U1-IO46-Pad16)")
 			(class "Default")
 			(node
 				(ref "U1")
 				(pin "16")
 				(pinfunction "IO46_16")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "79")
-			(name "unconnected-(U1-IO47-Pad24)")
-			(class "Default")
-			(node
-				(ref "U1")
-				(pin "24")
-				(pinfunction "IO47_24")
 				(pintype "bidirectional+no_connect")
 			)
 		)

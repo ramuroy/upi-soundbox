@@ -6,6 +6,10 @@ review, which is a separate step and is still to do.** Nothing here releases the
 Checked: `../../schematic/output/soundbox-main.net`, the netlist KiCad exports. The generator scripts were not used as a
 source. The full list, 174 pins with net and neighbours, is in [`pins-from-netlist.md`](pins-from-netlist.md).
 
+**Later the same day** two independent reviews changed the schematic (UP-035): the amplifier enable moved from GPIO39 to
+GPIO47, C17 was added, C12, C13, R101 and R102 have new values, R36 is gone. The text below is left as written. It was
+wrong about pin 32: GPIO39 has a pull-up in reset. The pin list file is generated and shows the present state.
+
 ## Result
 
 No pin is wired against its datasheet. 149 pin names were read from the text of the PDFs by a script and agree with the

@@ -76,12 +76,12 @@ def power_input(s: Sheet) -> None:
         s.w(j1.p(a), (39, j1.p(a)[1]), (39, j1.p(b)[1]), j1.p(b))
 
     # ---- VBUS line, damping, eFuse
-    s.box(76, 12, 320, 62, "eFuse: off above 5.59 to 5.88 V; breaker at 1.55 to 1.905 A, stays off until the plug is pulled")
+    s.box(76, 12, 320, 62, "eFuse: off above 5.59 to 5.88 V; breaker at 1.55 to 1.905 A, stays off until unplugged")
     s.w((40, vb), (172, vb))
     s.pwr("VBUS", 52, vb)
     s.flag(60, vb)
-    r101 = v(s, "R101", "2R2", 80, 35, "input damping, half")
-    r102 = v(s, "R102", "2R2", 100, 35, "input damping, half")
+    r101 = v(s, "R101", "2R7", 80, 35, "input damping, half")
+    r102 = v(s, "R102", "2R7", 100, 35, "input damping, half")
     for r in (r101, r102):
         s.w((r.x, vb), r.p(1))
     s.w(r101.p(2), (80, 41), (100, 41), r102.p(2))
@@ -98,12 +98,15 @@ def power_input(s: Sheet) -> None:
     s.w((138, vb), r4.p(1))
     s.w(r4.p(2), r5.p(1))
     s.gnd(*r5.p(2))
+    c17 = v(s, "C17", "C10n", 122, 51, "at U2 pin 1: keeps plug-in ringing off EN")
+    s.w((138, 40), (122, 40), c17.p(1))
+    s.gnd(*c17.p(2))
     r11 = v(s, "R11", "43.2k", 153, 35, "over-voltage divider top")
     r12 = v(s, "R12", "11.5k", 153, 51, "over-voltage divider bottom")
     s.w((153, vb), r11.p(1))
     s.w(r11.p(2), r12.p(1))
     s.gnd(*r12.p(2))
-    c13 = v(s, "C13", "C10n", 169, 51, "stops plug-in ringing from locking out a good charger")
+    c13 = v(s, "C13", "C4n7", 169, 51, "stops plug-in ringing from locking out a good charger")
     s.gnd(*c13.p(2))
     u2 = part(s, "U2", "U2", 200, 34, ref_at=(-8, -8.6, "l"), val_at=(-8, -7.1, "l"), why="eFuse")
     s.w((172, vb), u2.p(5))
@@ -119,7 +122,7 @@ def power_input(s: Sheet) -> None:
     # right side: pins 9, 10, 7
     r3 = v(s, "R3", "3.32k", 226, 51, "current limit; a value TI tests (p.7)")
     c14 = v(s, "C14", "C10n", 242, 51, "blanking: overloads under 4.0 ms pass")
-    c12 = v(s, "C12", "C10n", 260, 51, "output ramp: 5 V in 8 to 40 ms")
+    c12 = v(s, "C12", "C4n7", 260, 51, "output ramp: 5 V in 4 to 19 ms")
     s.w(u2.p(9), (226, u2.p(9)[1]), r3.p(1))
     s.w(u2.p(10), (242, u2.p(10)[1]), c14.p(1))
     s.w(u2.p(7), (260, u2.p(7)[1]), c12.p(1))
@@ -176,17 +179,18 @@ def power_input(s: Sheet) -> None:
     s.box(10, 148, 320, 196, "Why it is built this way")
     s.text(
         "1. VBUS enters through all four VBUS contacts: 5 A together (gct-USB4105-spec-revA3 p.2), 1.98 A at worst here.\n"
-        "2. R101, R102, C1: the cable would ring with a bare ceramic capacitor. With 1.1 ohm in series a live 21 V plug-in peaks at 26.1 V; U2 stands 28 V\n"
+        "2. R101, R102, C1: the cable would ring with a bare ceramic capacitor. With 1.35 ohm in series a live 21 V plug-in peaks at 26.9 V on a 4 µH cable; U2 stands 28 V\n"
         "    (ti-TPS2597 p.5, budget section 2). C11 sits alone on VBUS because TI wants at least 0.1 µF right at the IN pin (p.42).\n"
         "3. EN and OVLO have separate dividers. TI asks for at least 350 k above EN on supplies over 5 V (p.6 note 2); at that impedance the pin leakage would\n"
         "    spoil the over-voltage threshold, so OVLO has its own 0.1 % low-ohmic divider.\n"
-        "4. C13: plug-in ringing lifts OVLO above its threshold for some microseconds; 10 nF hides that, so a good 5.25 V charger never locks itself out.\n"
+        "4. C13: ringing lifts OVLO above its threshold for some microseconds; 4.7 nF hides that. More would act too late: 5V0 must stay under 6 V. C17 does the\n"
+        "    same for EN, which would reach 8.1 V without it; its absolute maximum is 6.5 V (p.5).\n"
         "5. R3 = 3.32 k is a value TI tests: 1.55 to 1.905 A (p.7). Keep the ILM track under 50 pF (p.30, p.42). No test pad here.\n"
-        "6. C14: overloads shorter than 4.0 ms pass (speaker, Wi-Fi), at 12.8 ms at the latest the breaker opens and stays open until the plug is pulled (p.30-31).\n"
+        "6. C14: overloads shorter than 4.0 ms pass (speaker, Wi-Fi), at 12.8 ms at the latest the breaker opens and stays open until the cable is out for 5 s (p.30-31).\n"
         "7. PG (open drain) and PGTH (input, not left floating) are not used: both to ground, inside their ratings (p.4, p.5).\n"
         "8. CC sense: GPIO1 and GPIO2 see half of the CC voltage, at most 1.04 V, under Espressif's 1.4 V start-up rule (budget section 7).",
         12, 153, 1.6)
-    s.text("Layout: C11 at U2 pin 5 and pin 8. R3, C12, C13, C14 and both dividers next to U2, away from the buck.\n"
+    s.text("Layout: C11 at U2 pin 5 and pin 8. R3, C12, C13, C14, C17 and both dividers next to U2, away from the buck. U3 and C2 directly beside U2 pin 6.\n"
            "R101, R102, C1 and U6 beside J1. C15, C16 at the module pins, R15, R16 near J1. D+ and D- as a 90 ohm pair.", 12, 183, 1.6, bold=True)
 
 
@@ -278,7 +282,7 @@ def module(s: Sheet) -> None:
             9: ("KEY_COL0", "input"), 10: ("KEY_COL1", "input"), 23: ("KEY_COL2", "input"), 33: ("KEY_COL3", "input")}
     right = {20: ("LCD_SCLK", "output"), 19: ("LCD_MOSI", "output"), 18: ("LCD_CS", "output"), 21: ("LCD_DC", "output"),
              22: ("LCD_RES", "output"), 34: ("LCD_SDO", "input"), 35: ("LCD_TE", "input"), 31: ("BL_PWM", "output"),
-             4: ("I2S_BCLK", "output"), 5: ("I2S_LRCLK", "output"), 6: ("I2S_DOUT", "output"), 32: ("AMP_SD", "output")}
+             4: ("I2S_BCLK", "output"), 5: ("I2S_LRCLK", "output"), 6: ("I2S_DOUT", "output"), 24: ("AMP_SD", "output")}
     for p, (net, shape) in left.items():
         s.w(u1.p(p), (lx, u1.p(p)[1]))
         s.glab(net, lx, u1.p(p)[1], "l", shape)
@@ -288,14 +292,14 @@ def module(s: Sheet) -> None:
     for p, net in ((27, "BOOT"), (37, "U0TXD"), (36, "U0RXD")):
         s.w(u1.p(p), (lx, u1.p(p)[1]))
         s.lab(net, lx, u1.p(p)[1])
-    s.nc(*(u1.p(p) for p in (11, 24, 25, 28, 29, 30, 15, 26, 16)))
+    s.nc(*(u1.p(p) for p in (11, 32, 25, 28, 29, 30, 15, 26, 16)))
     for p in (1, 40, 41):
         s.w(u1.p(p), (u1.p(p)[0], 114))
     s.w((156, 114), (164, 114))
     s.gnd(160, 114)
 
     for y, t in ((57, "display, SPI at up to 40 MHz; R21 stands at pin 20"), (73, "backlight PWM"), (79, "I2S and amplifier enable"),
-                 (87, "GPIO18, 47, 48: spare"), (93, "GPIO35, 36, 37: kept free, lost with an octal-PSRAM module"),
+                 (87, "GPIO18, 39, 48: spare. GPIO39 has a pull-up in reset (chip datasheet p.17)"), (93, "GPIO35, 36, 37: kept free, lost with an octal-PSRAM module"),
                  (99, "GPIO3, 45, 46: straps. No track, no pad.\nNever burn EFUSE_STRAP_JTAG_SEL.")):
         s.text(t, 212, y - 2.8, 1.6)
 
@@ -361,9 +365,6 @@ def display(s: Sheet) -> None:
     s.glab("LCD_DC", 212, y[12], "l", "input")
     s.w((x0, y[30]), (212, y[30]))
     s.glab("LCD_RES", 212, y[30], "l", "input")
-    r36 = v(s, "R36", "5.1k", 220, y[30] - 6, "panel keeps its picture while the module resets")
-    s.w(r36.p(2), (220, y[30]))
-    s.pwr("3V3", *r36.p(1))
     s.w((x0, y[33]), (x0 - 3, y[33]), (x0 - 3, y[32]))
     r37 = part(s, "R37", "1.02k", 224, y[32], rot=90, ref_at=(-3, 1.8, "l"), val_at=(1, 1.8, "l"),
                why="IM1, IM2 high = 4-wire SPI; limits the short if an old Rev1A panel is fitted")
@@ -479,7 +480,7 @@ def audio(s: Sheet) -> None:
     s.text(
         "1. U5 runs straight from 5V0. The eFuse switches off above 5.592 to 5.878 V, under the amplifier's 6 V absolute maximum (adi-MAX98357A p.4).\n"
         "2. GAIN_SLOT to ground = 12 dB (Table 8). Firmware limits the average to 1.5 W (rule F7).\n"
-        "3. AMP_SD low = off. The chip has its own 100 k pull-down, so the amplifier stays off while the module resets. High through 5.1 k = left channel (Table 5).\n"
+        "3. AMP_SD low = off. The chip has its own 100 k pull-down, and GPIO47 has no pull in reset, so the amplifier stays off until the firmware starts. High through 5.1 k = left channel (Table 5).\n"
         "4. No output filter: LS1 has 0.6 mH, the amplifier needs at least 10 µH (p.33). Keep the leads short.\n"
         "5. The exposed pad is not connected inside the chip; it goes to the ground plane for heat (p.15).\n"
         "6. I2S_DOUT is the module's data output and the amplifier's DIN: one net.",

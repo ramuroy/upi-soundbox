@@ -1,6 +1,6 @@
 # Main board parts
 
-25 Dec 2026. Parts for the design in `architecture.md`. Pending schematic review. Items marked **(OD n)** follow the
+25 Dec 2026. Parts for the design in `architecture.md`. Reviewed twice on 25 Dec 2026; changes at the end of section 5. Items marked **(OD n)** follow the
 recommendation in `owner-decisions.md` n: going ahead as recommended; owner may change it.
 
 - Page numbers are PDF pages of files in `../datasheets/`. "Budget n" is section n of `budget/budget-output.txt`.
@@ -13,7 +13,7 @@ recommendation in `owner-decisions.md` n: going ahead as recommended; owner may 
 | Ref | Part (MPN) | Maker, package | Ratings relied on | Worst case here, margin | Stock, price, status |
 |---|---|---|---|---|---|
 | U1 | **ESP32-S3-WROOM-1-N16** | Espressif, module 18 × 25.5 mm | VDD 3.0–3.6 V, IVDD ≥ 0.5 A supply, VIH 0.75 VDD, VIL 0.25 VDD (`espressif-ESP32-S3-WROOM-1_WROOM-1U-v1.8.pdf` p.27). eFuse writes need VDD ≤ 3.3 V (`espressif-ESP32-S3-v2.2.pdf` p.64) | Rail 3.135–3.239 V: 61 mV under 3.3 V, 135 mV over 3.0 V (budget 3) | O: 591; 582.86 / 504.60; Active |
-| U2 | **TPS25974LRPWR** (OD 1) | TI, VQFN-HR 10, 2 × 2 mm | IN 28 V absolute, 2.7–23 V operating (`ti-TPS2597-SLVSGG5D.pdf` p.5); limit 1.55–1.905 A at 3.32 kΩ (p.7); lockout 1.183–1.228 V (p.7) | 26.1 V peak on a live 21 V plug-in, 1.9 V margin (budget 2). Audio peak 1.29 A against 1.50 A (budget 4) | D: 11 634; 162.79 / 119.48 / 96.60; Active; 26 weeks |
+| U2 | **TPS25974LRPWR** (OD 1) | TI, VQFN-HR 10, 2 × 2 mm | IN 28 V absolute, 2.7–23 V operating (`ti-TPS2597-SLVSGG5D.pdf` p.5); limit 1.55–1.905 A at 3.32 kΩ (p.7); lockout 1.183–1.228 V (p.7) | 26.9 V peak on a live 21 V plug-in with a 4 µH cable, 1.1 V margin (budget 2). Audio peak 1.29 A against 1.50 A (budget 4) | D: 11 634; 162.79 / 119.48 / 96.60; Active; 26 weeks |
 | U3 | **TPS629210DRLR** (OD 5) | TI, SOT-583 (DRL) 8 | VIN 3–17 V, 18 V absolute (`ti-TPS629210-SLVSGE0B.pdf` p.4); VFB 0.6 V −1.1/+0.75 % (p.6); switch limit 1.5–2.1 A (p.5) | 5.88 V in, 2.9 × margin. Output 3.135–3.239 V | D: 11 303; 174.02 / – / 103.51; Active |
 | U4 | **TLV809EA29DBZR** | TI, SOT-23 | Trip 2.93 V ±2 %, hysteresis ≤ 1.5 %; output ±5 mA (`ti-TLV803E-TLV809E-TLV810E-SLVSES2J.pdf` p.8, p.6) | Releases by 3.034 V, 101 mV under the lowest rail | O: 8 999; 29.62 / 20.35; Active |
 | U5 | **MAX98357AETE+T** | ADI, TQFN-16 | VDD 2.5–5.5 V, 6 V absolute, ±1.6 A absolute (`adi-MAX98357A-MAX98357B-rev16.pdf` p.4) | 5.88 V at the lockout ceiling: 0.12 V under absolute. 1.02 A in the speaker fault | O: 39 357; 389.84 / 294.68; Active |
@@ -38,11 +38,12 @@ recommendation in `owner-decisions.md` n: going ahead as recommended; owner may 
 
 | Ref | Value | MPN | Rating | Stress, margin | Stock, price (D) |
 |---|---|---|---|---|---|
-| C1 | 4.7 µF 50 V X7R 1210 | **GCJ32ER71H475KA12L** | 50 V | 26.1 V peak: 1.9 × | 72 080; 73.91 / 46.22 / 31.96 |
+| C1 | 4.7 µF 50 V X7R 1210 | **GCJ32ER71H475KA12L** | 50 V | 26.9 V peak: 1.9 × | 72 080; 73.91 / 46.22 / 31.96 |
 | C2, C5 | 10 µF 16 V X7R 1206 | **GCJ31CR71C106KA15K** | 16 V | 5.88 V: 2.7 ×. Effective ≥ 4.71 µF (DC-bias data TYP) | 7 861; 51.46 / 31.16 / 20.81 |
 | C3, C4 | 22 µF 25 V X7S 1210 | **GCJ32EC71E226KE02L** | 25 V | 3.24 V. Effective ≥ 13.8 µF each (bias data TYP) | 48 962; 176.83 / 117.32 / 86.61 |
-| C6–C11, C15, C16 | 0.1 µF 100 V X7R 0603 | **GCJ188R72A104KA01D** | 100 V | 26.1 V peak at C11: 3.8 × | 1 473 245; 17.78 / 9.92 / 6.12 |
-| C12, C13, C14 | 10 nF 50 V X7R 0603 | **GCJ188R71H103KA01D** | 50 V (`murata-GCJ188R71H103KA01-02D.pdf` p.2) | TI asks VIN + 5 V = 26 V on dVdt: 1.9 × | 210 621; 10.29 / 5.80 / 3.46 |
+| C6–C11, C15, C16 | 0.1 µF 100 V X7R 0603 | **GCJ188R72A104KA01D** | 100 V | 26.9 V peak at C11: 3.7 × | 1 473 245; 17.78 / 9.92 / 6.12 |
+| C12, C13 | 4.7 nF 50 V X7R 0603 | **GCJ188R71H472KA01D** | 50 V (`murata-GCJ188R71H472KA01-02D.pdf` p.2) | TI asks VIN + 5 V = 26 V on dVdt: 1.9 × | 116 173; 13.10; Active |
+| C14, C17 | 10 nF 50 V X7R 0603 | **GCJ188R71H103KA01D** | 50 V (`murata-GCJ188R71H103KA01-02D.pdf` p.2) | 6.3 V at C17: 7.9 × | 210 621; 10.29 / 5.80 / 3.46 |
 
 ## 4. Resistors
 
@@ -52,7 +53,7 @@ KOA RK73H1J…: 0603, 0.1 W at 70 °C, ±1 %, anti-sulfur, AEC-Q200 (`koa-RK73-R
 | Ref | Value | MPN | Use | Stock, price (D) |
 |---|---|---|---|---|
 | R1, R2 | 5.1 kΩ 1 % | **RK73H1JRTTD5101F** | USB-C Rd | 5 622; 12.16 / 5.80 / 3.13 |
-| R8, R34, R35, R36 | 5.1 kΩ 1 % | same | SD_MODE series; GPIO0, CSX, /RES pull-ups | same |
+| R8, R34, R35 | 5.1 kΩ 1 % | same | SD_MODE series; GPIO0 and CSX pull-ups | same |
 | R3 | 3.32 kΩ 1 % | **RK73H1JRTTD3321F** | eFuse current limit | 7 019; 12.16 / 5.80 / 3.13 |
 | R4 | 499 kΩ 1 % | **RK73H1JRTTD4993F** | eFuse EN divider, top | 5 240; 12.16 / 5.80 / 3.13 |
 | R5 | 200 kΩ 1 % | **RK73H1JRTTD2003F** | eFuse EN divider, bottom | 4 250; 11.23 / 5.43 / 2.96 |
@@ -62,7 +63,7 @@ KOA RK73H1J…: 0603, 0.1 W at 70 °C, ±1 %, anti-sulfur, AEC-Q200 (`koa-RK73-R
 | R22–R29 | 49.9 Ω 1 % | **RK73H1JRTTD49R9F** | Keypad line series, 8 | 25 399; 12.16 / 5.80 / 3.13 |
 | R30–R33 | 2.2 kΩ 1 % | **RK73H1JRTTD2201F** | Keypad column pull-ups | 22 123; 12.16 / 5.80 / 3.13 |
 | R61–R64 | 130 Ω 1 % 1206, 0.25 W | **RK73H2BTTD1300F** (`koa-RK73H.pdf`) | Backlight ballast. 0.129 W worst: 1.9 × | 40 285; 9.36 / 3.84 / 1.96 |
-| R101, R102 | 2.2 Ω 5 % 1206, 1 W, pulse type | **SG73P2BTTD2R2J** (`koa-SG73P.pdf` p.2) | Input damping, two in parallel. 183 W each for 2–4 µs against about 260 W (reference chart) | 9 841; 12.16 / 5.99 / 3.25 |
+| R101, R102 | 2.7 Ω 5 % 1206, 1 W, pulse type | **SG73P2BTTD2R7J** (`koa-SG73P.pdf` p.1, p.2) | Input damping, two in parallel. 173 W each for 2–4 µs against about 260 W (reference chart) | 5 150; 15.91 / 7.86 / 4.39; Active |
 | R11, R13 | 43.2 kΩ 0.1 % | **RG1608P-4322-B-T5** | Lockout divider top; buck feedback top | 583 953; 10.29 / 8.70 / 7.21 |
 | R12 | 11.5 kΩ 0.1 % | **RG1608P-1152-B-T5** | Lockout divider bottom | 4 924; 12.16 / 10.39 / 8.62 |
 | R14 | 10.0 kΩ 0.1 % | **RG1608P-103-B-T5** | Buck feedback bottom | 377 793; 10.29 / 7.20 / 5.98 |
@@ -91,10 +92,19 @@ Lifecycle: every D part whose status was shown is Active. Status was not recorde
 | R22–R29 added | – | 49.9 Ω (47 Ω proposed) | D-M5; 47 Ω has no stock in this series |
 | R30–R33 | RN1 array 2.7 kΩ | 2.2 kΩ singles | S-6; and the lower rail left 2.7 kΩ at 0.99 mA, under the 1 mA minimum |
 | R34 added | – | 5.1 kΩ (10 kΩ proposed) | D-M4 |
-| R35, R36 added | – | 5.1 kΩ (10 kΩ proposed) | D-m4 |
+| R35 added | – | 5.1 kΩ (10 kΩ proposed) | D-m4 |
 | R37 added | IM1, IM2 direct | 1.02 kΩ (470 Ω proposed) | D-M3 |
 | R38 added | – | 1.02 kΩ (470 Ω proposed) | D-m3 |
 | R39 added | – | 1.02 kΩ (1 kΩ proposed) | D-m15 |
 | C1–C10, R8, R9 | see `docs/research/passives-selection.md` section 7 | selected values | S-1 to S-5, S-9 to S-11 |
 
-Count: 43 resistors in 14 part numbers, 16 capacitors in 5, 9 semiconductors and one LED, one coil.
+After the schematic reviews of 25 Dec 2026:
+
+| Change | From | To | Cause |
+|---|---|---|---|
+| C17 added | – | 10 nF at U2 EN | SP-M1: the pin passed 6.5 V at a live 20 V plug-in |
+| C13, C12 | 10 nF | 4.7 nF | SP-M2: lockout twice as fast. SP-n1: clear of TI's 10 nF limit |
+| R101, R102 | 2.2 Ω | 2.7 Ω | SP-m1: about 1 V more margin at plug-in |
+| R36 removed | 5.1 kΩ | – | SD-n1: it had no use |
+
+Count: 42 resistors in 14 part numbers, 17 capacitors in 6, 9 semiconductors and one LED, one coil.

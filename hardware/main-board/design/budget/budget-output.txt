@@ -18,24 +18,34 @@ PASS  EN top resistor, TI asks 350 k min above 5 V: 481.0 > 350.0 kohm  (margin 
 PASS  dVdt capacitor rating (50 V) against VIN + 5 V: 26.000 < 50.000 V  (margin 24.000 V)
 PASS  fault source inside the eFuse operating range: 21.000 < 23.000 V  (margin 2.000 V)
 
-2. Hot-plug into a live source (ideal step, cable 0.3-2 uH, 30-250 mohm)
+2. Hot-plug into a live source (ideal step, cable 0.3-4 uH, 30-250 mohm)
 ------------------------------------------------------------------------
-PASS  IN pin peak, 5.5 V source: 6.8 < 28.0 V  (margin 21.2 V)
-PASS  IN pin rising slew, 5.5 V source: 14 < 100 V/us  (margin 86 V/us)
-PASS  IN pin falling slew, 5.5 V source: 0.4 < 10.0 V/us  (margin 9.6 V/us)
-PASS  pulse in each of R101/R102, 5.5 V source, 2-4 us: 13 < 260 W  (margin 247 W)
-PASS  IN pin peak, 12 V source: 14.9 < 28.0 V  (margin 13.1 V)
-PASS  IN pin rising slew, 12 V source: 31 < 100 V/us  (margin 69 V/us)
-PASS  IN pin falling slew, 12 V source: 0.8 < 10.0 V/us  (margin 9.2 V/us)
-PASS  pulse in each of R101/R102, 12 V source, 2-4 us: 60 < 260 W  (margin 200 W)
-PASS  IN pin peak, 21 V source: 26.1 < 28.0 V  (margin 1.9 V)
-PASS  IN pin rising slew, 21 V source: 54 < 100 V/us  (margin 46 V/us)
-PASS  IN pin falling slew, 21 V source: 1.4 < 10.0 V/us  (margin 8.6 V/us)
-PASS  pulse in each of R101/R102, 21 V source, 2-4 us: 183 < 260 W  (margin 77 W)
-PASS  lockout pin with C13 10 nF, plug-in at 5.5 V, does not trip: 1.1627 < 1.1830 V  (margin 0.0203 V)
-NOTE  without C13 the same pin reaches 1.326 V on a 5.25 V charger (trip 1.183 V) and might not release
-PASS  IN pin in a 15 kV static discharge to VBUS (ideal parts, no trace inductance): 18.4 < 28.0 V  (margin 9.6 V)
-NOTE  C13 delays the lockout by 100 us: a source that runs away faster than 1.2 V/ms can lift the amplifier supply above 6 V for that long
+PASS  IN pin peak, 5.5 V source: 7.3 < 28.0 V  (margin 20.7 V)
+PASS  IN pin rising slew, 5.5 V source: 16 < 100 V/us  (margin 84 V/us)
+PASS  IN pin falling slew, 5.5 V source: 1.2 < 10.0 V/us  (margin 8.8 V/us)
+PASS  pulse in each of R101/R102, 5.5 V source, 2-4 us: 12 < 260 W  (margin 248 W)
+PASS  IN pin peak, 12 V source: 16.0 < 28.0 V  (margin 12.0 V)
+PASS  IN pin rising slew, 12 V source: 35 < 100 V/us  (margin 65 V/us)
+PASS  IN pin falling slew, 12 V source: 2.7 < 10.0 V/us  (margin 7.3 V/us)
+PASS  pulse in each of R101/R102, 12 V source, 2-4 us: 57 < 260 W  (margin 203 W)
+PASS  IN pin peak, 21 V source: 27.9 < 28.0 V  (margin 0.1 V)
+PASS  IN pin rising slew, 21 V source: 61 < 100 V/us  (margin 39 V/us)
+PASS  IN pin falling slew, 21 V source: 4.7 < 10.0 V/us  (margin 5.3 V/us)
+PASS  pulse in each of R101/R102, 21 V source, 2-4 us: 173 < 260 W  (margin 87 W)
+      IN pin peak, 21 V source, by cable (about 0.6 to 1 uH per metre): 0.3 uH 22.7/23.0 V, 1 uH 23.5/24.1 V, 2 uH 25.0/25.8 V, 3 uH 26.1/26.9 V, 4 uH 26.9/27.8 V (C1 2.6/2.0 uF)
+NOTE  the inductance per metre is an estimate and C1's loss under voltage is typical data: test the live 20 V plug-in on the first board
+PASS  EN pin with C17 10 nF, live 21 V plug-in, end of life: 6.322 < 6.500 V  (margin 0.178 V)
+NOTE  without C17 the EN pin follows the ringing to 8.1 V, over its 6.5 V absolute maximum
+PASS  at plug-in the lockout acts before EN switches on, 6.0 V source: 181 < 1245 us  (margin 1064 us)
+PASS  lockout pin with C13 4.7 nF, plug-in at 5.5 V, does not trip: 1.1627 < 1.1830 V  (margin 0.0203 V)
+PASS  lockout pin, 1 A load stops at once, 5.25 V source, does not trip: 1.1379 < 1.1830 V  (margin 0.0451 V)
+NOTE  the same at the 5.5 V limit with C13 2.2 nF: 1.2141 V
+NOTE  the same at the 5.5 V limit with C13 4.7 nF: 1.1907 V
+NOTE  the same at the 5.5 V limit with C13 10.0 nF: 1.1749 V
+NOTE  that needs a source at exactly 5.5 V, a 4 uH cable and a load that stops at once; a trip there clears by a replug
+NOTE  without C13 the lockout pin reaches 1.282 V on a 5.25 V charger (trip 1.183 V) and might not release
+PASS  IN pin in a 15 kV static discharge to VBUS (ideal parts, no trace inductance): 19.5 < 28.0 V  (margin 8.5 V)
+NOTE  C13 delays the lockout by 47 us: a source that runs away faster than 2.5 V/ms can lift the amplifier supply above 6 V for that long
 
 3. 3.2 V rail window and the consumers
 --------------------------------------
@@ -65,8 +75,8 @@ PASS  current limit below the 3 A cable and 5 A receptacle rating: 1.976 < 3.000
       current limit 1.55-1.905 A at 3.32 k exactly, 1.50-1.98 A at resistor end of life
 NOTE  a hard fault may draw up to 1.98 A for the blanking time, above a 1.5 A source's own limit
       breaker blanking 4.0-12.8 ms, then the breaker latches off
-PASS  start-up charging current: 14.6 < 100.0 mA  (margin 85.4 mA)
-      output ramp 0.12-0.65 V/ms: 8-40 ms to 5 V
+PASS  start-up charging current: 31.0 < 100.0 mA  (margin 69.0 mA)
+      output ramp 0.26-1.38 V/ms: 4-19 ms to 5 V
 NOTE  500 mA source at 4.4 V: Wi-Fi burst (355 mA typ) and 25 % backlight leave 180 mA for audio; with Espressif's 0.5 A sizing figure the buck alone takes 0.43 A. Best effort, not guaranteed
 PASS  eFuse heat at the highest limit, 71.8 K/W, 60 C ambient (Tj): 68.2 < 125.0 C  (margin 56.8 C)
 NOTE  x 1.6 on RON is an allowance for temperature: TI states RON at 25 C only
@@ -119,4 +129,4 @@ PASS  buck input at the lockout ceiling: 5.878 < 17.000 V  (margin 11.122 V)
 PASS  coil peak in normal use below the lowest switch limit: 0.711 < 1.500 A  (margin 0.789 A)
 PASS  coil saturation (3.3 A) above the highest limit + 50 ns overshoot: 2.267 < 3.300 A  (margin 1.033 A)
 
-70 checks, 0 failed
+73 checks, 0 failed

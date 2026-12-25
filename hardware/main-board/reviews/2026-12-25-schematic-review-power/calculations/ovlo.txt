@@ -1,0 +1,42 @@
+5V0 at the moment the lockout has acted (V), and delay from start of ramp (us)
+C13 11.00 nF  Vend  6.50  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.92/ 1348  5.99/  620  6.16/  304  6.39/  190  6.50/   92  6.50/   71  6.50/   70
+C13 11.00 nF  Vend  9.45  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.92/ 1348  5.99/  620  6.16/  304  6.39/  190  7.45/   73  9.45/   19  9.45/   17
+C13 11.00 nF  Vend 21.00  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.92/ 1348  5.99/  620  6.16/  304  6.39/  190  7.45/   73 17.85/   13 21.00/    6
+C13  5.17 nF  Vend  6.50  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.90/ 1295  5.93/  568  6.02/  256  6.15/  150  6.50/   56  6.50/   34  6.50/   34
+C13  5.17 nF  Vend  9.45  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.90/ 1295  5.93/  568  6.02/  256  6.15/  150  6.86/   54  9.45/   11  9.45/    9
+C13  5.17 nF  Vend 21.00  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.90/ 1295  5.93/  568  6.02/  256  6.15/  150  6.86/   54 14.33/    9 21.00/    3
+C13  2.42 nF  Vend  6.50  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.88/ 1270  5.90/  543  5.94/  231  6.01/  127  6.46/   40  6.50/   17  6.50/   16
+C13  2.42 nF  Vend  9.45  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.88/ 1270  5.90/  543  5.94/  231  6.01/  127  6.46/   40  9.45/    7  9.45/    5
+C13  2.42 nF  Vend 21.00  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.88/ 1270  5.90/  543  5.94/  231  6.01/  127  6.46/   40 11.90/    7 21.00/    2
+C13  1.10 nF  Vend  6.50  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.88/ 1258  5.89/  531  5.91/  219  5.94/  115  6.19/   31  6.50/    9  6.50/    8
+C13  1.10 nF  Vend  9.45  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.88/ 1258  5.89/  531  5.91/  219  5.94/  115  6.19/   31  9.45/    5  9.45/    3
+C13  1.10 nF  Vend 21.00  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.88/ 1258  5.89/  531  5.91/  219  5.94/  115  6.19/   31 10.20/    5 21.00/    2
+C13  0.05 nF  Vend  6.50  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.87/ 1248  5.88/  521  5.88/  209  5.88/  106  5.92/   22  6.50/    2  6.50/    2
+C13  0.05 nF  Vend  9.45  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.87/ 1248  5.88/  521  5.88/  209  5.88/  106  5.92/   22  7.48/    2  9.45/    1
+C13  0.05 nF  Vend 21.00  S V/ms 0.5,1.2,3,6,30,1000,30000:   5.87/ 1248  5.88/  521  5.88/  209  5.88/  106  5.92/   22  7.48/    2 21.00/    1
+tau us 90.82266910420476
+9e-09 max S V/ms 1.4712976362759274
+1e-08 max S V/ms 1.326086956521738
+1.1e-08 max S V/ms 1.2069647803719814
+5.17e-09 max S V/ms 2.534085527463669
+2.42e-09 max S V/ms 5.264611454413639
+1.1e-09 max S V/ms 10.90454057919198
+5e-11 max S V/ms 73.76058041112448
+Vs 5.0 C13 7.65 nF pin peak nominal divider 1.048; low-R tol x1.0055 1.054 against 1.183; static 1.051
+Vs 5.0 C13 10.00 nF pin peak nominal divider 1.038; low-R tol x1.0055 1.044 against 1.183; static 1.051
+Vs 5.0 C13 3.60 nF pin peak nominal divider 1.025; low-R tol x1.0055 1.030 against 1.183; static 1.051
+Vs 5.0 C13 1.68 nF pin peak nominal divider 1.051; low-R tol x1.0055 1.057 against 1.183; static 1.051
+Vs 5.0 C13 0.77 nF pin peak nominal divider 1.051; low-R tol x1.0055 1.057 against 1.183; static 1.051
+Vs 5.0 C13 0.02 nF pin peak nominal divider 1.359; low-R tol x1.0055 1.366 against 1.183; static 1.051
+Vs 5.25 C13 7.65 nF pin peak nominal divider 1.100; low-R tol x1.0055 1.106 against 1.183; static 1.104
+Vs 5.25 C13 10.00 nF pin peak nominal divider 1.090; low-R tol x1.0055 1.096 against 1.183; static 1.104
+Vs 5.25 C13 3.60 nF pin peak nominal divider 1.076; low-R tol x1.0055 1.082 against 1.183; static 1.104
+Vs 5.25 C13 1.68 nF pin peak nominal divider 1.103; low-R tol x1.0055 1.109 against 1.183; static 1.104
+Vs 5.25 C13 0.77 nF pin peak nominal divider 1.104; low-R tol x1.0055 1.110 against 1.183; static 1.104
+Vs 5.25 C13 0.02 nF pin peak nominal divider 1.427; low-R tol x1.0055 1.434 against 1.183; static 1.104
+Vs 5.5 C13 7.65 nF pin peak nominal divider 1.153; low-R tol x1.0055 1.159 against 1.183; static 1.156
+Vs 5.5 C13 10.00 nF pin peak nominal divider 1.142; low-R tol x1.0055 1.148 against 1.183; static 1.156
+Vs 5.5 C13 3.60 nF pin peak nominal divider 1.127; low-R tol x1.0055 1.133 against 1.183; static 1.156
+Vs 5.5 C13 1.68 nF pin peak nominal divider 1.156; low-R tol x1.0055 1.162 against 1.183; static 1.156
+Vs 5.5 C13 0.77 nF pin peak nominal divider 1.156; low-R tol x1.0055 1.163 against 1.183; static 1.156
+Vs 5.5 C13 0.02 nF pin peak nominal divider 1.495; low-R tol x1.0055 1.503 against 1.183; static 1.156

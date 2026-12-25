@@ -22,17 +22,17 @@ record uses the recommended option. Figures are datasheet limits unless marked T
 |---|---|---|
 | Input absolute maximum | 20 V | **28 V** |
 | Left on a 12 V adapter | About 1.36 W, 149 °C at idle: over its 125 °C rating | Off and cold |
-| 20 V adapter | Over its rating at plug-in; the TVS is sacrificed | 26.1 V peak at 21 V: survives |
+| 20 V adapter | Over its rating at plug-in; the TVS is sacrificed | 26.9 V peak at 21 V on a 4 µH cable: survives on paper, to be tested |
 | Highest 5 V rail | 5.9 V | 5.88 V |
 | Current limit | 1.79–2.20 A | 1.50–1.98 A |
-| Extra parts | TVS and damping | One more divider, two 10 nF, damping |
+| Extra parts | TVS and damping | One more divider, four small capacitors, damping |
 | Weak point | Runs hot with no warning | After a real over-voltage trip it may need a replug if the charger stays above 5.09 V |
 | Stock, price | 10 636, ₹122.56 | 11 634, ₹162.79 |
 
 - **Recommend B.** A wrong 9–12 V adapter is the likely mistake in a shop, and A overheats there.
 - Both stay off after an overload until replugged. TPS25974ARPWR restarts by itself and fits the same pads, but has no
   stock until February 2027.
-- **If you choose A:** U2, R3–R5, C12 change, R11, R12, C13, C14 go, and SMAJ12A-E3/61 is added at J1.
+- **If you choose A:** U2, R3–R5, C12 change, R11, R12, C13, C14, C17 go, and SMAJ12A-E3/61 is added at J1.
 
 ## 2. Keypad switch
 

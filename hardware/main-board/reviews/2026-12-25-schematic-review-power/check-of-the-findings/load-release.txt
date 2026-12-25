@@ -1,0 +1,34 @@
+with C2+C5 on the node (9.4 uF guaranteed, 6 uF pessimistic, 22 uF)
+  source 5.25 V C13  2.2 nF Rd 1.1: pin 1.1678 V (trip 1.183 min) VBUS 5.86 V at L 4.0 uH rc 0.03 Cout 6.0 uF
+  source 5.25 V C13  2.2 nF Rd 1.35: pin 1.1678 V (trip 1.183 min) VBUS 5.87 V at L 4.0 uH rc 0.03 Cout 6.0 uF
+  source 5.25 V C13  3.3 nF Rd 1.1: pin 1.1528 V (trip 1.183 min) VBUS 5.86 V at L 4.0 uH rc 0.03 Cout 6.0 uF
+  source 5.25 V C13  3.3 nF Rd 1.35: pin 1.1527 V (trip 1.183 min) VBUS 5.87 V at L 4.0 uH rc 0.03 Cout 6.0 uF
+  source 5.25 V C13  4.7 nF Rd 1.1: pin 1.1415 V (trip 1.183 min) VBUS 5.86 V at L 4.0 uH rc 0.03 Cout 6.0 uF
+  source 5.25 V C13  4.7 nF Rd 1.35: pin 1.1414 V (trip 1.183 min) VBUS 5.87 V at L 4.0 uH rc 0.03 Cout 6.0 uF
+  source 5.25 V C13 10.0 nF Rd 1.1: pin 1.1242 V (trip 1.183 min) VBUS 5.77 V at L 4.0 uH rc 0.03 Cout 9.4 uF
+  source 5.25 V C13 10.0 nF Rd 1.35: pin 1.1241 V (trip 1.183 min) VBUS 5.77 V at L 4.0 uH rc 0.03 Cout 9.4 uF
+  source 5.5 V C13  2.2 nF Rd 1.1: pin 1.2206 V (trip 1.183 min) VBUS 6.11 V at L 4.0 uH rc 0.03 Cout 6.0 uF
+  source 5.5 V C13  2.2 nF Rd 1.35: pin 1.2206 V (trip 1.183 min) VBUS 6.12 V at L 4.0 uH rc 0.03 Cout 6.0 uF
+  source 5.5 V C13  3.3 nF Rd 1.1: pin 1.2056 V (trip 1.183 min) VBUS 6.11 V at L 4.0 uH rc 0.03 Cout 6.0 uF
+  source 5.5 V C13  3.3 nF Rd 1.35: pin 1.2055 V (trip 1.183 min) VBUS 6.12 V at L 4.0 uH rc 0.03 Cout 6.0 uF
+  source 5.5 V C13  4.7 nF Rd 1.1: pin 1.1943 V (trip 1.183 min) VBUS 6.11 V at L 4.0 uH rc 0.03 Cout 6.0 uF
+  source 5.5 V C13  4.7 nF Rd 1.35: pin 1.1942 V (trip 1.183 min) VBUS 6.12 V at L 4.0 uH rc 0.03 Cout 6.0 uF
+  source 5.5 V C13 10.0 nF Rd 1.1: pin 1.1771 V (trip 1.183 min) VBUS 6.02 V at L 4.0 uH rc 0.03 Cout 9.4 uF
+  source 5.5 V C13 10.0 nF Rd 1.35: pin 1.1770 V (trip 1.183 min) VBUS 6.02 V at L 4.0 uH rc 0.03 Cout 9.4 uF
+reviewer case: no 5V0 capacitance
+  source 5.25 V C13  2.2 nF Rd 1.1: pin 1.1585 V (trip 1.183 min) VBUS 6.31 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.25 V C13  2.2 nF Rd 1.35: pin 1.1569 V (trip 1.183 min) VBUS 6.50 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.25 V C13  3.3 nF Rd 1.1: pin 1.1437 V (trip 1.183 min) VBUS 6.31 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.25 V C13  3.3 nF Rd 1.35: pin 1.1423 V (trip 1.183 min) VBUS 6.50 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.25 V C13  4.7 nF Rd 1.1: pin 1.1335 V (trip 1.183 min) VBUS 6.31 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.25 V C13  4.7 nF Rd 1.35: pin 1.1324 V (trip 1.183 min) VBUS 6.50 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.25 V C13 10.0 nF Rd 1.1: pin 1.1189 V (trip 1.183 min) VBUS 6.31 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.25 V C13 10.0 nF Rd 1.35: pin 1.1183 V (trip 1.183 min) VBUS 6.50 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.5 V C13  2.2 nF Rd 1.1: pin 1.2113 V (trip 1.183 min) VBUS 6.56 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.5 V C13  2.2 nF Rd 1.35: pin 1.2097 V (trip 1.183 min) VBUS 6.75 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.5 V C13  3.3 nF Rd 1.1: pin 1.1966 V (trip 1.183 min) VBUS 6.56 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.5 V C13  3.3 nF Rd 1.35: pin 1.1952 V (trip 1.183 min) VBUS 6.75 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.5 V C13  4.7 nF Rd 1.1: pin 1.1864 V (trip 1.183 min) VBUS 6.56 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.5 V C13  4.7 nF Rd 1.35: pin 1.1853 V (trip 1.183 min) VBUS 6.75 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.5 V C13 10.0 nF Rd 1.1: pin 1.1717 V (trip 1.183 min) VBUS 6.56 V at L 4.0 uH rc 0.03 Cout 0.0 uF
+  source 5.5 V C13 10.0 nF Rd 1.35: pin 1.1711 V (trip 1.183 min) VBUS 6.75 V at L 4.0 uH rc 0.03 Cout 0.0 uF

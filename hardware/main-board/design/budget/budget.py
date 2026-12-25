@@ -52,7 +52,7 @@ IDVDT = (1.4e-6, 3.4e-6, 5.7e-6)                             # p.8
 IT_I, IT_DV = (1.5e-6, 2.72e-6), (1.286, 1.741)              # p.8
 R_EN_T, R_EN_B = 499e3, 200e3
 R_OV_T, R_OV_B = 43.2e3, 11.5e3
-C_10N = 10e-9
+C_10N, C_4N7 = 10e-9, 4.7e-9        # C14 and C17; C12 and C13 (GCJ188 X7R: x 0.85 to x 1.1)
 USB_MAX, USB_MIN = 5.5, 4.75                                 # vSafe5V
 AMP_ABS, AMP_REC = 6.0, 5.5                                  # adi-MAX98357A-MAX98357B-rev16.pdf p.4, p.5
 FAULT_V = 21.0                                               # 20 V source + 5 %
@@ -105,16 +105,20 @@ check("dVdt capacitor rating (50 V) against VIN + 5 V", FAULT_V + EF_DVDT_CAP_AD
 check("fault source inside the eFuse operating range", FAULT_V, EF_VIN_REC, "<", "V")
 
 # ---------------------------------------------------------------- 2
-head("2. Hot-plug into a live source (ideal step, cable 0.3-2 uH, 30-250 mohm)")
-RD_DAMP, C_INS = 2.2 / 2, (0.1e-6 * 0.85, 0.1e-6 * 1.1)      # R101 and R102 in parallel; C11
+head("2. Hot-plug into a live source (ideal step, cable 0.3-4 uH, 30-250 mohm)")
+RD_DAMP, C_INS = 2.7 / 2, (0.1e-6 * 0.85, 0.1e-6 * 1.1)      # R101 and R102 in parallel; C11
 PULSE_1206 = 260.0   # W, one pulse up to 10 us, read from the chart in koa-SG73P.pdf p.2 (reference data, not a limit)
-# C1 effective: 3.45-5.25 uF at 5 V (passives-selection.md); 2.6 uF allows for the bias loss at 20 V (typ data)
+CABLES = (0.3e-6, 1e-6, 2e-6, 3e-6, 4e-6)
+# C1 effective: 3.45-5.25 uF at 5 V (passives-selection.md); 2.0 uF allows for the bias loss at 20 V (typ data, taken low)
+R_OV_P = R_OV_T * R_OV_B / (R_OV_T + R_OV_B)
+R_EN_P = R_EN_T * R_EN_B / (R_EN_T + R_EN_B)
+K_EN = 1 / span(R_EN_T, R_EN_B, K_EOL)[0]                    # highest share of VBUS at the EN pin
+C_PIN = 10e-12                                               # EN pin and track, no capacitor fitted
 
 
-def plug(v, l, rc, c1, c_ov, c_in=C_INS[0], dt=1e-9, t_end=60e-6):
-    i = vc = vi = vo = 0.0
-    pk = slew = pr = po = fall = 0.0
-    rp = R_OV_T * R_OV_B / (R_OV_T + R_OV_B)
+def plug(v, l, rc, c1, c_ov, c_in=C_INS[0], dt=1e-9, t_end=60e-6, c_en=C_10N * 0.85):
+    i = vc = vi = vo = ve = 0.0
+    pk = slew = pr = po = fall = pe = 0.0
     k = 1 / kmin
     for _ in range(int(t_end / dt)):
         ir = (vi - vc) / RD_DAMP
@@ -122,23 +126,37 @@ def plug(v, l, rc, c1, c_ov, c_in=C_INS[0], dt=1e-9, t_end=60e-6):
         i += dt * (v - vi - rc * i) / l
         vi += dt * dv
         vc += dt * ir / c1
-        vo += dt * (vi * k - vo) / (rp * c_ov)
+        vo += dt * (vi * k - vo) / (R_OV_P * c_ov)
+        ve += dt * (vi * K_EN - ve) / (R_EN_P * c_en)
         fall = max(fall, -dv)
-        pk, slew, pr, po = max(pk, vi), max(slew, dv), max(pr, ir * ir * RD_DAMP), max(po, vo)
-    return pk, slew / 1e6, pr, po, fall / 1e6
+        pk, slew, pr, po, pe = max(pk, vi), max(slew, dv), max(pr, ir * ir * RD_DAMP), max(po, vo), max(pe, ve)
+    return pk, slew / 1e6, pr, po, fall / 1e6, pe
 
 
-def worst(v, c1s, c_ov=C_10N * 0.85):
-    r = [plug(v, l, rc, c, c_ov, ci) for l in (0.3e-6, 1e-6, 2e-6) for rc in (0.03, 0.25) for c in c1s for ci in C_INS]
-    return [max(x[n] for x in r) for n in range(5)]
+def worst(v, c1s, c_ov=C_4N7 * 0.85, c_en=C_10N * 0.85):
+    r = [plug(v, l, rc, c, c_ov, ci, c_en=c_en) for l in CABLES for rc in (0.03, 0.25) for c in c1s for ci in C_INS]
+    return [max(x[n] for x in r) for n in range(6)]
 
 
 for v in (USB_MAX, 12.0, FAULT_V):
-    pk, sl, pr, po, fall = worst(v, (2.6e-6, 5.25e-6))
+    pk, sl, pr, po, fall, pe = worst(v, (2.0e-6, 5.25e-6))
     check(f"IN pin peak, {v:g} V source", pk, EF_VIN_ABS, "<", "V", nd=1)
     check(f"IN pin rising slew, {v:g} V source", sl, EF_SLEW_UP, "<", "V/us", nd=0)
     check(f"IN pin falling slew, {v:g} V source", fall, EF_SLEW_DOWN, "<", "V/us", nd=1)
     check(f"pulse in each of R101/R102, {v:g} V source, 2-4 us", pr / 2, PULSE_1206, "<", "W", nd=0)
+print("      IN pin peak, 21 V source, by cable (about 0.6 to 1 uH per metre): " + ", ".join(
+    f"{l*1e6:g} uH {plug(FAULT_V, l, 0.03, 2.6e-6, C_4N7)[0]:.1f}/{plug(FAULT_V, l, 0.03, 2.0e-6, C_4N7)[0]:.1f} V" for l in CABLES)
+    + " (C1 2.6/2.0 uF)")
+note("the inductance per metre is an estimate and C1's loss under voltage is typical data: test the live 20 V plug-in on the first board")
+pe = max(pe, FAULT_V * K_EN)                                 # the ring, or the level it settles at
+check("EN pin with C17 10 nF, live 21 V plug-in, end of life", pe, EF_PIN_ABS, "<", "V")
+bare = worst(FAULT_V, (2.0e-6,), c_en=C_PIN)[5]
+note(f"without C17 the EN pin follows the ringing to {bare:.1f} V, over its 6.5 V absolute maximum")
+
+
+t_ov = R_OV_P * C_4N7 * 1.1 * math.log(1 / (1 - VR[1] * kmax / AMP_ABS))      # from 0 V, slowest
+t_en = R_EN_P * (1 - K_EOL) * C_10N * 0.85 * -math.log(1 - VR[0] / (AMP_ABS * K_EN))  # from 0 V, fastest
+check("at plug-in the lockout acts before EN switches on, 6.0 V source", t_ov, t_en, "<", "us", 1e6, 0)
 
 
 def settle(v, l, rc, c1, c_ov):
@@ -146,17 +164,42 @@ def settle(v, l, rc, c1, c_ov):
     return max(plug(v, l, rc, c1, c_ov, dt=2e-9, t_end=150e-6)[3], v / kmin)
 
 
-pin = max(settle(USB_MAX, l, 0.03, c, C_10N * 0.85) for l in (0.3e-6, 1e-6, 2e-6) for c in (3.45e-6, 5.25e-6))
-check("lockout pin with C13 10 nF, plug-in at 5.5 V, does not trip", pin, VR[0], "<", "V", nd=4)
-pin0 = max(plug(5.25, l, 0.03, c, 1e-12 * 50, dt=1e-9)[3] for l in (1e-6, 2e-6) for c in (3.45e-6,))
-note(f"without C13 the same pin reaches {pin0:.3f} V on a 5.25 V charger (trip 1.183 V) and might not release")
+def release(v, l, rc, c1, c_out, c_ov, i0=1.0, dt=2e-9, t_end=150e-6):
+    """Highest OVLO pin voltage when a load of i0 on 5V0 stops at once. The eFuse is on: C2 and C5 sit on VBUS too."""
+    i, vi, k = i0, v - rc * i0, 1 / kmin
+    vc, vo, po = vi, vi * k, 0.0
+    for _ in range(int(t_end / dt)):
+        ir = (vi - vc) / RD_DAMP
+        i += dt * (v - vi - rc * i) / l
+        vi += dt * (i - ir) / (C_INS[0] + c_out)
+        vc += dt * ir / c1
+        vo += dt * (vi * k - vo) / (R_OV_P * c_ov)
+        po = max(po, vo)
+    return max(po, v * k)
+
+
+pin = max(settle(USB_MAX, l, 0.03, c, C_4N7 * 0.85) for l in CABLES for c in (3.45e-6, 5.25e-6))
+check("lockout pin with C13 4.7 nF, plug-in at 5.5 V, does not trip", pin, VR[0], "<", "V", nd=4)
+
+
+def drop(v, c_ov):
+    return max(release(v, l, rc, c, co, c_ov * 0.85) for l in CABLES for rc in (0.03, 0.25) for c in (3.45e-6, 5.25e-6)
+               for co in (9.4e-6, 22e-6))                    # C2 + C5: at least 4.71 uF each, 22 uF at most
+
+
+check("lockout pin, 1 A load stops at once, 5.25 V source, does not trip", drop(5.25, C_4N7), VR[0], "<", "V", nd=4)
+for c in (2.2e-9, C_4N7, 10e-9):
+    note(f"the same at the 5.5 V limit with C13 {c*1e9:.1f} nF: {drop(USB_MAX, c):.4f} V")
+note("that needs a source at exactly 5.5 V, a 4 uH cable and a load that stops at once; a trip there clears by a replug")
+pin0 = max(plug(5.25, l, 0.03, c, C_PIN)[3] for l in (1e-6, 2e-6) for c in (3.45e-6,))
+note(f"without C13 the lockout pin reaches {pin0:.3f} V on a 5.25 V charger (trip 1.183 V) and might not release")
 q, te, tr = 15e3 * 150e-12, 330 * 150e-12, RD_DAMP * C_INS[0]     # IEC 61000-4-2 model: 150 pF, 330 ohm, 15 kV air
 tp = math.log(tr / te) / (1 / te - 1 / tr)
 esd = q / C_INS[0] * tr / (tr - te) * (math.exp(-tp / tr) - math.exp(-tp / te))
 check("IN pin in a 15 kV static discharge to VBUS (ideal parts, no trace inductance)", USB_MAX + esd, EF_VIN_ABS, "<", "V", nd=1)
-tau = R_OV_T * R_OV_B / (R_OV_T + R_OV_B) * C_10N * 1.1
+tau, resp = R_OV_P * C_4N7 * 1.1, 1.2e-6                     # response 1.2 us TYP, ti-TPS2597-SLVSGG5D.pdf p.8
 note(f"C13 delays the lockout by {tau*1e6:.0f} us: a source that runs away faster than "
-     f"{(AMP_ABS-ov_rise[1])/tau/1e3:.1f} V/ms can lift the amplifier supply above 6 V for that long")
+     f"{(AMP_ABS-ov_rise[1])/(tau+resp)/1e3:.1f} V/ms can lift the amplifier supply above 6 V for that long")
 
 # ---------------------------------------------------------------- 3
 head("3. 3.2 V rail window and the consumers")
@@ -205,7 +248,7 @@ print(f"      current limit {ILIM[0]:.2f}-{ILIM[1]:.3f} A at 3.32 k exactly, {il
 note(f"a hard fault may draw up to {ilim_hi:.2f} A for the blanking time, above a 1.5 A source's own limit")
 blank = (IT_DV[0] * C_10N * 0.85 / IT_I[1], IT_DV[1] * C_10N * 1.1 / IT_I[0])
 print(f"      breaker blanking {blank[0]*1e3:.1f}-{blank[1]*1e3:.1f} ms, then the breaker latches off")
-sr = [i * 1e3 / IDVDT[1] * 3300 / 10000 * f for i, f in ((IDVDT[0] / 1e3, 1 / 1.1), (IDVDT[2] / 1e3, 1 / 0.85))]
+sr = [i * 1e3 / IDVDT[1] * 3300 / (C_4N7 * 1e12) * f for i, f in ((IDVDT[0] / 1e3, 1 / 1.1), (IDVDT[2] / 1e3, 1 / 0.85))]
 inrush = sr[1] * 22.4e-6 * 1e3
 check("start-up charging current", inrush, 0.1, "<", "mA", 1e3, 1)
 print(f"      output ramp {sr[0]:.2f}-{sr[1]:.2f} V/ms: {5/sr[1]:.0f}-{5/sr[0]:.0f} ms to 5 V")
