@@ -1,0 +1,60 @@
+Fault injection on the backend tests, 25 December 2026. Tool: tools/fault_injection.py
+
+RUN 1 (47 faults, before the two tests below were written)
+killed    frame tag not checked  [test_frames.py]
+killed    device proof not checked  [test_handshake.py]
+killed    disabled device accepted  [test_handshake.py]
+killed    no delay on refusal  [test_handshake.py]
+killed    unacked not re-sent on connect  [test_reliable.py]
+killed    ready before the re-sent messages  [test_reliable.py]
+SURVIVED  ack for unsent message accepted  [test_reliable.py]
+killed    older session not closed  [test_handshake.py]
+killed    subprotocol not required  [test_handshake.py]
+killed    address rate limit off  [test_handshake.py]
+killed    device rate limit off  [test_handshake.py]
+killed    text frame accepted after handshake  [test_frames.py]
+killed    handshake never times out  [test_handshake.py]
+killed    wrong amount accepted as paid  [test_webhooks.py]
+killed    late payment announced as normal  [test_webhooks.py]
+killed    late payment for closed sale marks nothing  [test_webhooks.py]
+killed    amount limits not checked  [test_sales.py]
+killed    cancel ignores the owner  [test_sales.py]
+killed    disabled merchant can sell  [test_sales.py]
+killed    sale rate limit off  [test_sales.py]
+killed    payer stored unmasked  [test_webhooks.py]
+killed    orphan redirects by device name  [test_webhooks.py]
+killed    signature over parsed json  [test_webhooks.py]
+killed    timestamp window not checked  [test_webhooks.py]
+killed    signature not checked  [test_webhooks.py]
+killed    webhook size limit off  [test_webhooks.py]
+killed    device told before... not told at all  [test_webhooks.py]
+killed    expiry without the status check  [test_reconcile.py]
+killed    status failure blocks expiry  [test_reconcile.py]
+SURVIVED  paid QR closed at gateway  [test_reconcile.py]
+killed    device handles a message twice  [test_reliable.py test_devsim.py]
+killed    device announces a wrong amount  [test_devsim.py test_e2e.py]
+killed    device accepts a wrong qr amount  [test_devsim.py]
+killed    device does not check the server proof  [test_devsim.py]
+SURVIVED  device acks before storing  [test_devsim.py test_reliable.py]
+killed    old confirmation still spoken  [test_reliable.py]
+killed    limiter never blocks  [test_security.py test_handshake.py]
+killed    pay route needs no token  [test_webhooks.py]
+killed    production starts without a key  [test_config.py]
+killed    log fields not scrubbed  [test_logging.py]
+killed    wire loggers left at debug  [test_logging.py]
+killed    write lock taken late  [test_store.py]
+killed    sync not full  [test_store.py]
+killed    key not bound to the device id  [test_crypto.py]
+killed    ready hides the open sale  [test_sales.py]
+killed    same ref makes a second sale  [test_sales.py]
+killed    mock pays outside a sandbox  [test_gateways.py]
+
+3 survived. Then:
+- "ack for unsent message accepted": test added (test_ack_for_a_stored_but_unsent_message_does_not_lose_it).
+- "device acks before storing": test added (test_device_stores_the_message_number_before_it_acks).
+- "paid QR closed at gateway": no reachable state shows it. _mark_paid clears next_close_at in the
+  same transaction, so a paid sale is never in the list of QRs to close.
+
+RUN 2 (the two faults with new tests)
+killed    ack for unsent message accepted  [test_reliable.py]
+killed    device acks before storing  [test_devsim.py test_reliable.py]

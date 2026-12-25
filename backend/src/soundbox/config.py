@@ -1,0 +1,158 @@
+"""Configuration, read once from environment variables.
+
+Every variable is documented in `.env.example`. Secrets come only from the
+environment (decision UP-004); nothing here writes them anywhere.
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ENVIRONMENTS = ("production", "dev", "test")
+
+# Used only when SOUNDBOX_ENV is dev or test and no key is given. It is public,
+# so it protects nothing; production refuses to start with it.
+DEV_MASTER_KEY = b"insecure-dev-master-key-32bytes!"
+
+MIN_SECRET_CHARS = 16
+
+
+class ConfigError(Exception):
+    """The environment does not describe a configuration the backend can run with."""
+
+
+@dataclass(frozen=True, slots=True)
+class Settings:
+    env: str
+    master_key: bytes = field(repr=False)
+    db_path: Path = Path("data/soundbox.db")
+    host: str = "127.0.0.1"
+    port: int = 8000
+    public_url: str = "http://127.0.0.1:8000"
+    gateways: tuple[str, ...] = ("mock",)
+    # The raw SOUNDBOX_* variables, so that each gateway adapter can read its
+    # own settings without this module knowing about it.
+    gateway_env: Mapping[str, str] = field(default_factory=dict, repr=False)
+    forwarded_allow_ips: str = "127.0.0.1"
+    log_level: str = "INFO"
+
+    # Device link (protocol sections 3 and 7).
+    handshake_timeout: float = 10.0
+    handshake_fail_delay: float = 0.5
+    fail_window: float = 60.0
+    address_fail_limit: int = 10
+    device_fail_limit: int = 5
+    # A peer that stops answering pings is closed after interval + timeout = 60 s.
+    ws_ping_interval: float = 20.0
+    ws_ping_timeout: float = 40.0
+    # Frames up to this size reach the link, which closes oversize ones with 4400.
+    ws_max_message_bytes: int = 65536
+
+    # Sales.
+    gateway_timeout: float = 8.0
+    sale_rate_limit: int = 20
+    sale_rate_window: float = 60.0
+
+    # Reconcile. At most len(status_recheck_delays) + 1 status checks per sale:
+    # one when it expires, then one after each delay (seconds after it closed).
+    reconcile_interval: float = 1.0
+    status_recheck_delays: tuple[int, ...] = (600, 3600)
+    close_qr_attempts: int = 3
+    close_qr_retry_delay: int = 60
+
+    webhook_max_bytes: int = 65536
+
+    @property
+    def is_production(self) -> bool:
+        return self.env == "production"
+
+    @classmethod
+    def from_env(cls, environ: Mapping[str, str] | None = None) -> Settings:
+        env = os.environ if environ is None else environ
+        mode = env.get("SOUNDBOX_ENV", "production").strip().lower()
+        if mode not in ENVIRONMENTS:
+            raise ConfigError(f"SOUNDBOX_ENV must be one of {', '.join(ENVIRONMENTS)}")
+        port = _int(env, "SOUNDBOX_PORT", 8000)
+        return cls(
+            env=mode,
+            master_key=_master_key(env, mode),
+            db_path=Path(env.get("SOUNDBOX_DB_PATH", "data/soundbox.db")),
+            host=env.get("SOUNDBOX_HOST", "127.0.0.1"),
+            port=port,
+            public_url=env.get("SOUNDBOX_PUBLIC_URL", f"http://127.0.0.1:{port}").rstrip("/"),
+            gateways=_names(env.get("SOUNDBOX_GATEWAYS", "mock")),
+            gateway_env={k: v for k, v in env.items() if k.startswith("SOUNDBOX_")},
+            forwarded_allow_ips=env.get("SOUNDBOX_FORWARDED_ALLOW_IPS", "127.0.0.1"),
+            log_level=env.get("SOUNDBOX_LOG_LEVEL", "INFO").upper(),
+        )
+
+
+def _master_key(env: Mapping[str, str], mode: str) -> bytes:
+    raw = env.get("SOUNDBOX_MASTER_KEY", "").strip()
+    if not raw:
+        if mode == "production":
+            raise ConfigError(
+                "SOUNDBOX_MASTER_KEY is not set. Create one with `soundboxctl master-key` "
+                "and put it in the environment, or set SOUNDBOX_ENV=dev for local work."
+            )
+        return DEV_MASTER_KEY
+    try:
+        key = bytes.fromhex(raw)
+    except ValueError as exc:
+        raise ConfigError("SOUNDBOX_MASTER_KEY must be 64 hex characters") from exc
+    if len(key) != 32:
+        raise ConfigError("SOUNDBOX_MASTER_KEY must be 64 hex characters")
+    if mode == "production" and key == DEV_MASTER_KEY:
+        raise ConfigError("SOUNDBOX_MASTER_KEY is the public development key")
+    return key
+
+
+def secret_from_env(
+    env: Mapping[str, str], name: str, *, production: bool, dev_default: str
+) -> str:
+    """Read a secret for a gateway adapter.
+
+    Outside production a missing secret falls back to `dev_default`, which is a
+    public constant. Production needs a real value of a sensible length.
+    """
+    value = env.get(name, "").strip()
+    if not production:
+        return value or dev_default
+    if not value:
+        raise ConfigError(f"{name} is not set")
+    if value == dev_default or len(value) < MIN_SECRET_CHARS:
+        raise ConfigError(f"{name} must be a private value of at least {MIN_SECRET_CHARS} chars")
+    return value
+
+
+def load_env_file(path: Path, environ: dict[str, str] | None = None) -> None:
+    """Load `KEY=value` lines from a local `.env`. Variables already set win."""
+    target = os.environ if environ is None else environ
+    if not path.is_file():
+        return
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+            value = value[1:-1]
+        target.setdefault(key.strip(), value)
+
+
+def _int(env: Mapping[str, str], name: str, default: int) -> int:
+    raw = env.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        return int(raw)
+    except ValueError as exc:
+        raise ConfigError(f"{name} must be a whole number") from exc
+
+
+def _names(raw: str) -> tuple[str, ...]:
+    return tuple(part.strip().lower() for part in raw.split(",") if part.strip())

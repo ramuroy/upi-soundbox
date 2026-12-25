@@ -1,0 +1,9 @@
+# Keep the build context small and keep local secrets and data out of the image.
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!README.md
+!src/
+!src/**
+**/__pycache__/

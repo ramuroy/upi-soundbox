@@ -1,0 +1,15 @@
+# Local databases (they hold encrypted device keys and payment records)
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Device keys and simulator state written during local work
+*.key
+*.state.json
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.venv/
+__pycache__/
