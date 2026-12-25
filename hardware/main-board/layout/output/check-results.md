@@ -1,8 +1,8 @@
-# Placement check
+# Board check
 
 Written by `tools/lay_check.py`. Lengths in mm.
 
-**198 checks, 0 failed.** Board 90 x 178 mm.
+**260 checks, 0 failed.** Board 90 x 178 mm.
 
 ## Netlist
 
@@ -98,7 +98,7 @@ Written by `tools/lay_check.py`. Lengths in mm.
 | C11 ground to the ground pins of U2 | 2.21 | at most 2.5 | ok |
 | R3 to pin ILM | 0.97 | at most 1.1 | ok |
 | stray capacitance on ILM, pF, from the pad and a 0.2 mm track over 0.105 mm of prepreg | 0.64 | at most 5 | ok |
-| C12 to its pin | 1.15 | at most 2.5 | ok |
+| C12 to its pin | 1.35 | at most 2.5 | ok |
 | C14 to its pin | 1.19 | at most 2.5 | ok |
 | C13 to its pin | 1.85 | at most 2.5 | ok |
 | C17 to its pin | 1.87 | at most 2.5 | ok |
@@ -109,7 +109,7 @@ Written by `tools/lay_check.py`. Lengths in mm.
 | C2 to pin OUT of U2 | 1.60 | at most 2.5 | ok |
 | U3 to pin OUT of U2 | 4.33 | at most 6 | ok |
 | R3 away from BUCK_SW | 6.76 | at least 5 | ok |
-| C12 away from BUCK_SW | 5.16 | at least 5 | ok |
+| C12 away from BUCK_SW | 5.17 | at least 5 | ok |
 | C13 away from BUCK_SW | 8.44 | at least 5 | ok |
 | C14 away from BUCK_SW | 8.51 | at least 5 | ok |
 | C17 away from BUCK_SW | 9.82 | at least 5 | ok |
@@ -151,9 +151,9 @@ Written by `tools/lay_check.py`. Lengths in mm.
 | C4 to module pin 2 | 4.72 | at most 6.5 | ok |
 | R39 to the CHIP_PU pin | 1.01 | at most 2 | ok |
 | R21 to the SCLK pin | 1.62 | at most 3 | ok |
-| C15 to its module pin (no room beside the pin, see floorplan.md) | 19.76 | at most 24 | ok |
-| C15 beside its divider resistor | 0.72 | at most 1.5 | ok |
-| C16 to its module pin (no room beside the pin, see floorplan.md) | 21.68 | at most 24 | ok |
+| C15 to its module pin (no room beside the pin, see floorplan.md) | 25.25 | at most 27 | ok |
+| C15 beside its divider resistor | 1.12 | at most 1.5 | ok |
+| C16 to its module pin (no room beside the pin, see floorplan.md) | 19.58 | at most 27 | ok |
 | C16 beside its divider resistor | 0.72 | at most 1.5 | ok |
 | R15 to J1 | 12.55 | at most 13 | ok |
 | R16 to J1 | 4.13 | at most 13 | ok |
@@ -192,10 +192,10 @@ Written by `tools/lay_check.py`. Lengths in mm.
 | --- | --- | --- | --- |
 | C7 to its J2 pads | 1.54 | at most 2.5 | ok |
 | C8 to its J2 pads | 1.40 | at most 2.5 | ok |
-| R61 to its J2 pad | 8.48 | at most 13 | ok |
-| R62 to its J2 pad | 9.29 | at most 13 | ok |
-| R63 to its J2 pad | 10.62 | at most 13 | ok |
-| R64 to its J2 pad | 12.30 | at most 13 | ok |
+| R61 to its J2 pad | 9.50 | at most 13 | ok |
+| R62 to its J2 pad | 10.17 | at most 13 | ok |
+| R63 to its J2 pad | 11.35 | at most 13 | ok |
+| R64 to its J2 pad | 12.89 | at most 13 | ok |
 
 ## Keys (rule 15)
 
@@ -215,9 +215,9 @@ Written by `tools/lay_check.py`. Lengths in mm.
 | reflow parts on the back | none | none | ok |
 | global fiducials | 3 | 3 | ok |
 | global fiducials: area of their triangle, share of the board | 0.33 | at least 0.25 | ok |
-| local fiducials at J2, farthest | 3.40 | 2, at most 8 | ok |
+| local fiducials at J2, farthest | 3.90 | 2, at most 8 | ok |
 | local fiducials at U1, farthest | 7.20 | 2, at most 8 | ok |
-| local fiducials at U2, farthest | 5.44 | 2, at most 8 | ok |
+| local fiducials at U2, farthest | 5.96 | 2, at most 8 | ok |
 | local fiducials at U5, farthest | 3.73 | 2, at most 8 | ok |
 | ground plane on layer 2, share of the board area | 0.94 | at least 0.9 | ok |
 | plane in one piece | 1 | 1 | ok |
@@ -235,11 +235,11 @@ Written by `tools/lay_check.py`. Lengths in mm.
 | pad U0RXD to its module pin | 3.99 | at most 5 | ok |
 | pad CHIP_PU to its module pin | 2.89 | at most 4 | ok |
 | name of every part and pad printed | 129 names | all | ok |
-| centre to centre, closest TP10 and TP11 | 2.54 | at least 2.4 | ok |
+| centre to centre, closest TP25 and TP26 | 2.40 | at least 2.4 | ok |
 | probe to the next soldered pin, closest TP1 and J1 | 2.96 | at least 1.5 | ok |
-| probe to a screw circle | 2.75 | at least 0.5 | ok |
+| probe to a screw circle | 2.55 | at least 0.5 | ok |
 | probe to a case post | 26.08 | at least 0.5 | ok |
-| probe to J3 | 7.88 | at least 2 | ok |
+| probe to J3 | 3.95 | at least 2 | ok |
 
 ## Shortest tree of the net
 
@@ -252,8 +252,8 @@ Written by `tools/lay_check.py`. Lengths in mm.
 | BUCK_FB, 3 pads | 3.24 | at most 6 | ok |
 | EFUSE_ILM, 2 pads | 1.68 | at most 3 | ok |
 | EFUSE_ITIMER, 2 pads | 2.31 | at most 4 | ok |
-| EFUSE_DVDT, 2 pads | 2.11 | at most 4 | ok |
-| EFUSE_OVLO, 5 pads | 7.51 | at most 12 | ok |
+| EFUSE_DVDT, 2 pads | 2.30 | at most 4 | ok |
+| EFUSE_OVLO, 5 pads | 8.57 | at most 12 | ok |
 | EFUSE_EN, 5 pads | 7.90 | at most 11 | ok |
 | CHIP_PU, 3 pads | 7.03 | at most 9 | ok |
 | SUPERVISOR_RESET, 2 pads | 8.93 | at most 14 | ok |
@@ -264,25 +264,127 @@ Written by `tools/lay_check.py`. Lengths in mm.
 | SPK_P, 2 pads | 8.59 | at most 11 | ok |
 | SPK_N, 2 pads | 8.71 | at most 11 | ok |
 | AMP_SD_MODE, 2 pads | 2.04 | at most 4 | ok |
-| I2S_BCLK, 3 pads | 46.18 | at most 50 | ok |
-| I2S_LRCLK, 3 pads | 47.33 | at most 50 | ok |
-| I2S_DOUT, 3 pads | 46.35 | at most 50 | ok |
-| LCD_SCLK, 3 pads | 2.78 | at most 5 | ok |
+| I2S_BCLK, 3 pads | 44.37 | at most 50 | ok |
+| I2S_LRCLK, 3 pads | 43.45 | at most 50 | ok |
+| I2S_DOUT, 3 pads | 42.68 | at most 50 | ok |
+| LCD_SCLK, 3 pads | 4.00 | at most 5 | ok |
 | LCD_SCLK_J2, 2 pads | 51.29 | at most 65 | ok |
-| LCD_MOSI, 3 pads | 51.28 | at most 65 | ok |
-| LCD_CS, 4 pads | 52.77 | at most 65 | ok |
-| LCD_DC, 3 pads | 56.62 | at most 70 | ok |
-| LCD_RES, 3 pads | 67.23 | at most 75 | ok |
-| CC1, 6 pads | 14.31 | at most 17 | ok |
+| LCD_MOSI, 3 pads | 53.60 | at most 65 | ok |
+| LCD_CS, 4 pads | 55.04 | at most 65 | ok |
+| LCD_DC, 3 pads | 52.02 | at most 70 | ok |
+| LCD_RES, 3 pads | 64.79 | at most 75 | ok |
+| CC1, 6 pads | 14.10 | at most 17 | ok |
 | CC2, 6 pads | 9.72 | at most 14 | ok |
 | U0TXD, 2 pads | 2.95 | at most 4 | ok |
 | U0RXD, 2 pads | 5.65 | at most 6 | ok |
-| 3V3, 22 pads | 176.45 | at most 230 | ok |
+| 3V3, 22 pads | 176.89 | at most 230 | ok |
 
 ## KiCad
 
 | Check | Measured | Limit | |
 | --- | --- | --- | --- |
 | board size inside the assembly limit for 0.5 mm pitch | 90 x 178.25 | 250 x 250 | ok |
-| design rule check, only missing tracks allowed | 310 missing tracks, nothing else | nothing else | ok |
+| design rule check with all rules of the .kicad_dru file, missing tracks included | no finding | no finding | ok |
 | board against the schematic files | no difference | no difference | ok |
+
+## Copper, general
+
+| Check | Measured | Limit | |
+| --- | --- | --- | --- |
+| pads of every net where they were when its copper was reviewed (copper/reviewed.csv) | 64 nets | none moved | ok |
+| no track thinner than 0.20 (USB pair 0.16) | none | none | ok |
+| layer 2 carries nothing but the ground plane | yes | yes | ok |
+| layer 3 carries only supplies and ground | 3V3 5V0 GND VBUS | 3V3 5V0 GND VBUS | ok |
+| corners sharper than 90 degrees outside pads | none | none | ok |
+
+## Power paths (IPC-2221B, 10 K rise, copper 33 µm outside, 25 µm inside)
+
+| Check | Measured | Limit | |
+| --- | --- | --- | --- |
+| J1 right contacts to their vias: narrowest place for 0.99 A on layer F | 0.73 | at least 0.31 | ok |
+| J1 left contacts to their vias: narrowest place for 0.99 A on layer F | 0.59 | at least 0.31 | ok |
+| J1 to U2: narrowest place for 1.98 A on layer L3 | 3.23 | at least 2.81 | ok |
+| J1 left contacts to the rest: narrowest place for 0.99 A on layer L3 | 1.24 | at least 1.08 | ok |
+| vias to the upper end of pin IN: narrowest place for 0.99 A on layer F | 0.45 | at least 0.31 | ok |
+| vias to the lower end of pin IN: narrowest place for 0.99 A on layer F | 0.42 | at least 0.31 | ok |
+| upper to lower vias of pin IN: narrowest place for 0.99 A on layer L3 | 1.12 | at least 1.08 | ok |
+| upper end of pin OUT to its vias: narrowest place for 0.99 A on layer F | 0.33 | at least 0.31 | ok |
+| lower end of pin OUT to C2 and the vias: narrowest place for 0.99 A on layer F | 0.35 | at least 0.31 | ok |
+| C2 to the converter: narrowest place for 0.5 A on layer F | 3.33 | at least 0.12 | ok |
+| U2 to the amplifier: narrowest place for 1.3 A on layer L3 | 2.06 | at least 1.57 | ok |
+| vias to pin VDD of U5: narrowest place for 1.3 A on layer F | 1.48 | at least 0.46 | ok |
+| U2 to the backlight: narrowest place for 0.124 A on layer L3 | 0.59 | at least 0.06 | ok |
+| U3 to L1: narrowest place for 0.7 A on layer F | 1.66 | at least 0.19 | ok |
+| L1 to C3: narrowest place for 0.5 A on layer F | 1.10 | at least 0.12 | ok |
+| C3 to the vias: narrowest place for 0.5 A on layer F | 1.99 | at least 0.12 | ok |
+| converter to the module: narrowest place for 0.5 A on layer L3 | 0.54 | at least 0.42 | ok |
+| vias to module pin 2: narrowest place for 0.5 A on layer F | 1.48 | at least 0.12 | ok |
+| J1 right contacts: vias for 1.98 A at 0.7 A each | 4 | at least 3 | ok |
+| J1 left contacts: vias for 0.99 A at 0.7 A each | 2 | at least 2 | ok |
+| pin IN of U2, both ends: vias for 1.98 A at 0.7 A each | 6 | at least 3 | ok |
+| pin OUT of U2 and C2: vias for 1.98 A at 0.7 A each | 6 | at least 3 | ok |
+| amplifier: vias for 1.3 A at 0.7 A each | 4 | at least 2 | ok |
+| converter output: vias for 1 A at 0.7 A each | 4 | at least 2 | ok |
+| module: vias for 0.5 A at 0.7 A each | 3 | at least 1 | ok |
+| SPK_P: track thinner than 0.8 only within this distance of U5 | 1.71 | at most 3 | ok |
+| SPK_N: track thinner than 0.8 only within this distance of U5 | 1.68 | at most 3 | ok |
+| copper areas of VBUS before the eFuse, mm² (docs/research/india-compliance.md section 2, point 4) | 140.11 | at most 230 | ok |
+
+## Voltage drop at 1.3 A, copper at 60 °C
+
+| Check | Measured | Limit | |
+| --- | --- | --- | --- |
+| J1 to U2 (VBUS), mV | 9.90 | at most 15 | ok |
+| U2 to U5 (5V0), mV | 10.28 | at most 25 | ok |
+| U5 back to J1 (ground), mV | 1.62 | at most 15 | ok |
+| all copper and the eFuse at 22.875 mOhm, mV | 51.53 | at most 75 | ok |
+
+## Ground plane under fast lines
+
+| Check | Measured | Limit | |
+| --- | --- | --- | --- |
+| USB pair: open area in layer 2 within 0.5 of the tracks, mm² | 0.00 | at most 0.02 | ok |
+| display clock: open area in layer 2 within 0.4 of the tracks, mm² | 0.00 | at most 0.02 | ok |
+| display data, select and command lines: open area in layer 2 within 0.3 of the tracks, mm² | 0.00 | at most 0.02 | ok |
+| holes in the plane longer than 3, away from plated and bare holes | none | none | ok |
+
+## USB pair
+
+| Check | Measured | Limit | |
+| --- | --- | --- | --- |
+| layer changes and other layers between J1 and R19, R20 | 0 | 0 | ok |
+| difference of D+ and D- from U6 to the resistors | 1.09 | at most 2 | ok |
+| longer line, U6 to the resistor | 28.72 | at most 40 | ok |
+| length of D+ that runs 0.36 beside D-, share, the links between the contacts included | 0.66 | at least 0.60 | ok |
+| impedance off 90 ohm, percent (IPC-2141 formula, see fabrication.md) | 0.70 | at most 10 | ok |
+
+## Vias
+
+| Check | Measured | Limit | |
+| --- | --- | --- | --- |
+| vias in or against a pad that is soldered or probed (0.05 of mask between them) | none | none | ok |
+| vias covered with solder mask on both sides | 542 vias | all | ok |
+| signal via to the next ground via (without the DC measuring lines and the test pads of D+ and D-), farthest: AMP_SD at 83.6,26.5 | 2.95 | at most 3 | ok |
+| ground copper to the next ground via, except under the display tail, farthest at 70,50 | 5.62 | at most 6 | ok |
+| heat vias, pin IN of U2 | 6 | at least 6 | ok |
+| heat vias, pin OUT of U2 | 6 | at least 6 | ok |
+| heat vias, ground of U3 and C2 | 6 | at least 6 | ok |
+| heat vias, ground of U5 | 7 | at least 6 | ok |
+| gap between two pads, closest J1.A12 and J1.B4: less would need a solder dam (assembly page of the board maker) | 0.20 | at least 0.17 | ok |
+
+## Free areas
+
+| Check | Measured | Limit | |
+| --- | --- | --- | --- |
+| copper to the board edge, closest GND on layer F | 0.50 | at least 0.5 | ok |
+| copper inside the antenna area, on any layer | none | none | ok |
+| copper in the screw circles, layers 1 and 4 | none | none | ok |
+| tracks and vias on the back under the case posts | none | none | ok |
+| copper on layer 1 and vias under the coil L1 | none | none | ok |
+
+## Silkscreen
+
+| Check | Measured | Limit | |
+| --- | --- | --- | --- |
+| ink on a pad, front | none | none | ok |
+| ink on a pad, back | none | none | ok |

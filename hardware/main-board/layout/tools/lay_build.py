@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pcbnew
 
+import lay_copper as C
 import lay_data as D
 
 MM = pcbnew.FromMM
@@ -188,7 +189,7 @@ def label_parts(board, places: dict[str, D.Place], nets: dict[str, str], blocked
                 if p.IsOnLayer(la) or through:
                     taken[side].append(b)
     failed = []
-    for ref in sorted(places, key=lambda r: (re.sub(r"\d", "", r) == "TP", places[r].block != "fixture", r != "U6", r)):       # U6 has the least room around it
+    for ref in sorted(places, key=lambda r: (re.sub(r"\d", "", r) == "TP", places[r].block != "fixture", r not in ("U6", "R102"), r)):       # these two have the least room around them
         fp = board.FindFootprintByReference(ref)
         if fp is None:
             continue
@@ -251,7 +252,7 @@ def project_file(target: Path, template: dict, nets: list[str], sch_pro: dict) -
     ds["rules"].update({
         "min_clearance": R["pair_gap"], "min_track_width": R["pair_track"], "min_copper_edge_clearance": R["edge"], "min_hole_clearance": R["hole_copper"],
         "min_hole_to_hole": R["hole_hole"], "min_via_annular_width": R["ring"], "min_via_diameter": 0.6, "min_through_hole_diameter": 0.2,
-        "min_text_height": R["text"], "min_text_thickness": R["text_line"], "min_silk_clearance": 0.0, "min_connection": 0.2,
+        "min_text_height": R["text"], "min_text_thickness": R["text_line"], "min_silk_clearance": 0.0, "min_connection": R["pair_track"],
         "solder_mask_to_copper_clearance": 0.0, "min_resolved_spokes": 2})
     sev = ds["rule_severities"]
     for k in sev:
@@ -287,10 +288,6 @@ def rules_file(target: Path) -> None:
     (target / f"{D.NAME}.kicad_dru").write_text(f"""(version 1)
 # Written by lay_build.py. Numbers: fabrication.md.
 
-(rule "USB pair: gap as in the published 90 ohm build-up"
-	(condition "A.NetClass == 'usb' && B.NetClass == 'usb'")
-	(constraint clearance (min {R['pair_gap']}mm)))
-
 (rule "J1: the maker's land pattern has 0.19 mm between the pegs and the outer pads"
 	(condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')")
 	(constraint hole_clearance (min 0.19mm)))
@@ -321,7 +318,7 @@ def stackup_text() -> str:
 
 
 # ---------------------------------------------------------------- the board
-def build(target: Path = D.KICAD, table: Path = D.TABLE, netlist: Path = D.NETLIST) -> dict:
+def build(target: Path = D.KICAD, table: Path = D.TABLE, netlist: Path = D.NETLIST, copper: list[Path] | None = None) -> dict:
     parts, places = D.read_netlist(netlist), D.read_table(table)
     missing = sorted(set(parts) - set(places))
     if missing:
@@ -348,14 +345,14 @@ def build(target: Path = D.KICAD, table: Path = D.TABLE, netlist: Path = D.NETLI
         ds.m_CopperEdgeClearance = MM(D.RULE["edge"])
         board.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
         board.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_MIXED)
-        ds.SetAuxOrigin(pt(0, 0))
+        ds.SetAuxOrigin(pt(0, D.H))          # files for the board maker start at the lower left corner
         ds.SetGridOrigin(pt(0, 0))
         tb = board.GetTitleBlock()
-        tb.SetTitle("Main board, placement")
+        tb.SetTitle("Main board")
         tb.SetCompany("UPI soundbox, main board")
         tb.SetRevision("A draft")
         tb.SetDate("2026-12-25")
-        tb.SetComment(0, "Placement only, no tracks. See hardware/main-board/layout/floorplan.md")
+        tb.SetComment(0, "See hardware/main-board/layout/floorplan.md and routing.md")
 
         outline(board)
         nets: dict[str, pcbnew.NETINFO_ITEM] = {}
@@ -410,6 +407,7 @@ def build(target: Path = D.KICAD, table: Path = D.TABLE, netlist: Path = D.NETLI
         pad_net = {r: next(iter(p.pins.values()), "") for r, p in parts.items()}
         failed = label_parts(board, {r: places[r] for r in parts}, pad_net, blocked)
         ground(board, nets["GND"])
+        laid = C.lay(board, {D.short(n): i for n, i in nets.items()}, C.files() if copper is None else copper, pt)
         pcbnew.SaveBoard(str(first), board)
         template = json.loads(first.with_suffix(".kicad_pro").read_text(encoding="utf-8"))
         raw = first.read_text(encoding="utf-8")
@@ -424,7 +422,7 @@ def build(target: Path = D.KICAD, table: Path = D.TABLE, netlist: Path = D.NETLI
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(str(file), board, True)
     file.with_suffix(".kicad_prl").unlink(missing_ok=True)
-    return {"parts": len(parts), "unused": unused, "no_silk": failed, "file": file}
+    return {"parts": len(parts), "unused": unused, "no_silk": failed, "file": file, "laid": laid}
 
 
 def add_own(board, io, pretty: Path, name: str, ref: str, x: float, y: float) -> None:
@@ -509,9 +507,15 @@ def markings(board, places: dict[str, D.Place], shapes: dict) -> dict[str, list[
 
 
 def ground(board, net) -> None:
+    """Ground on all four layers: the solid plane on layer 2, and everything that is left free on the others."""
+    for name, layer in (("ground plane", pcbnew.In1_Cu), ("ground, front", pcbnew.F_Cu), ("ground, layer 3", pcbnew.In2_Cu), ("ground, back", pcbnew.B_Cu)):
+        ground_area(board, net, name, layer)
+
+
+def ground_area(board, net, name: str, layer: int) -> None:
     z = pcbnew.ZONE(board)
-    z.SetZoneName("ground plane")
-    z.SetLayer(pcbnew.In1_Cu)
+    z.SetZoneName(name)
+    z.SetLayer(layer)
     z.SetNet(net)
     o = z.Outline()
     o.NewOutline()
@@ -529,7 +533,7 @@ def ground(board, net) -> None:
 if __name__ == "__main__":
     where = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else D.KICAD
     r = build(where)
-    print(f"{r['file'].name}: {r['parts']} parts placed")
+    print(f"{r['file'].name}: {r['parts']} parts placed, " + ", ".join(f"{v} {k}s" for k, v in r["laid"].items()))
     if r["unused"]:
         print("in placement.csv but not in the netlist:", " ".join(r["unused"]))
     print("names that found no room on the silkscreen:", " ".join(r["no_silk"]) or "none")

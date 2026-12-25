@@ -117,7 +117,7 @@ Public pages only; nobody was contacted. The board's own limits are in [`fabrica
 - The assembly page allows 0.5 mm pitch on boards up to 250 x 250 mm, and pads at least 0.17 mm apart without a solder dam.
 - The design guide says "0.65 mm Pitch for QFN" in one table. In another it allows 0.5 mm QFN, but only up to 150 x 150 mm.
   Our board is 90 x 178 mm.
-- Our closest pads are 0.177 mm apart (U5) and 0.20 mm (U2, U3, U6 to U8), measured on the footprints. That is inside the limit.
+- Our closest pads are 0.20 mm apart (U2, U3, U5 to U8), measured on the finished board. That is inside the limit.
 - VQFN-HR and USON are not named on any page.
 - **Ask in writing:** "Do you assemble VQFN-HR 2 x 2 mm, USON 1 x 2.5 mm and TQFN 3 x 3 mm, all 0.5 mm pitch, on a 90 x 178 mm
   board, with X-ray?"

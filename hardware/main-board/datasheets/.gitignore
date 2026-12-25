@@ -1,0 +1,3 @@
+# The makers' PDF files stay out of this public repository until the owner has decided whether they may be published.
+# On a new computer, fetch.py downloads them again and compares each with manifest.md.
+*.pdf

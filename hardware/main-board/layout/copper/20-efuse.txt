@@ -1,0 +1,22 @@
+# Setting parts of the eFuse U2, all on layer 1 over the ground plane
+
+net EFUSE_ILM
+F 0.2 : U2.9 | R3.1x,U2.9y
+
+net EFUSE_ITIMER
+F 0.2 : U2.10 | 61.7,U2.10y | C14.1
+
+net EFUSE_DVDT
+F 0.2 : 60.85,31.8 | 61.5,32.45 | C12.1
+
+net EFUSE_EN
+F 0.2 : U2.1 | 58.5,30.3 | 57.75,29.55 | 57.32,29.12 | C17.1
+F 0.2 : C17.1 | R5.1 | R4.2
+via 57.75,29.55
+B 0.2 : 57.75,29.55 | 56.0,27.8 | TP18.1
+
+net EFUSE_OVLO
+F 0.2 : U2.2 | C13.1
+F 0.2 : C13.1 | R12.1 | R11.2 | 56.72,35.1
+via 56.72,35.1
+B 0.2 : 56.72,35.1 | TP19.1

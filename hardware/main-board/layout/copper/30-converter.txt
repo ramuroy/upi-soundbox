@@ -1,0 +1,13 @@
+# Converter U3: switch node, feedback, sense line. TI layout page: TPS629210 p.40
+
+net BUCK_SW
+area F 4 solid : 61.92,38.0 | 62.6,38.0 | 63.9,39.4 | 63.9,40.45 | 61.92,40.45
+
+net BUCK_FB
+F 0.2 : U3.1 | 60.1,38.8 | R14.1
+F 0.2 : R14.1 | R13.2
+
+net 3V3
+# sense line from the pad of C3 to pin VOS and to the feedback divider
+F 0.2 : U3.3 | 61.5,38.7 | 61.5,43.3 | 66.4,43.3 | 66.7,43.0 | C3.1
+F 0.2 : R13.1 | 57.38,42.8 | 57.88,43.3 | 61.5,43.3

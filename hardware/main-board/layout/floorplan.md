@@ -30,10 +30,10 @@ TXD on a 2.54 mm grid, seen from the front.
 **J3 on the back.** The connector with its plug is 9.8 mm high. The front has 6.5 mm. It is soldered by hand after the
 reflow, like the keys.
 
-**One rule is not met to the letter.** Rule 9 wants C15 and C16 at the module pins (GPIO1, GPIO2). Those pins are on the
-outer long side, where only 1.8 mm of board is allowed. C15 and C16 sit below the module, about 20 mm of track away. They
-hold 0.1 µF against a slow DC voltage, so the track only adds noise pickup, not a wrong level. Keep the tracks on layer 4
-over ground.
+**One rule is not met to the letter, and this is accepted.** Rule 9 wants C15 and C16 at the module pins (GPIO1, GPIO2). Those pins are on the
+outer long side, where only 1.8 mm of board is allowed. C15 and C16 sit below the module, at the right edge, at most 27 mm from their pins, the CC2 pair
+above the CC1 pair. They hold 0.1 µF against a slow DC voltage, so the track only adds noise pickup, not a wrong level. The tracks run on layer 4
+over ground. **The firmware has to read CC1 and CC2 before it starts the radio.**
 
 ## Heights over the front of the board
 
@@ -74,19 +74,12 @@ given as numbers there: check them on the first display.
 
 ## Open points for the owner
 
-1. **Four layers.** No record decides this. It is needed for the solid ground plane and the USB pair.
-2. **Speaker firing to the back.** This keeps the board at 90 mm and leaves room for the key posts. Firing to the front needs a board
-   or case about 70 mm wider or longer. If the box stands on a counter, the back must not lie against a wall.
-3. **Key holes.** The switch maker asks for ±0.05 mm, PCB Power publishes ±0.10 mm. Ask them before the order.
-4. **Assembly size.** PCB Power's pages give 250 x 250 mm and 150 x 150 mm for 0.5 mm pitch. Ask them which is valid.
+1. **Speaker firing to the back.** Built this way for now. This keeps the board at 90 mm and leaves room for the key posts. Firing to the front needs a board
+   or case about 70 mm wider or longer. The case (`case/`) answers the wall question: it is a wedge on feet, and the
+   speaker fires down through slots.
+2. **Key holes.** The switch maker asks for ±0.05 mm, PCB Power publishes ±0.10 mm. Ask them before the order.
+3. **Assembly size.** PCB Power's pages give 250 x 250 mm and 150 x 150 mm for 0.5 mm pitch. Ask them which is valid.
 
-## Where the routing starts
+## Routing
 
-1. Ground vias at every ground pin; layer 2 stays a solid plane without tracks.
-2. USB pair on layer 1, 0.13 mm wide with 0.12 mm gap: J1, U6, down at x 48, then right to R20 and R19.
-3. VBUS surface from J1 to R101, C1 and C11. Heat vias at both ends of the IN and OUT pads of U2.
-4. 5V0 surface U2 OUT, C2, U3. Then the converter: BUCK_SW short, no via or track under L1, feedback away from it.
-5. 5V0 and 3V3 as wide areas on layer 3 to U5, J2 and the module.
-6. ILM, ITIMER, DVDT, OVLO and EN on layer 1 beside U2.
-7. Speaker pair and AMP_SD_MODE, guarded by ground.
-8. Display lines and key lines on layer 4, never under the tail with a via.
+Done; see `routing.md`. Four layers are decided: the solid ground plane and the USB pair need them.

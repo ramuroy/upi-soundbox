@@ -1,0 +1,101 @@
+Reference,Part number,Footprint,X mm,Y mm,"Rotation deg, counter-clockwise",Side,Mounting
+C1,GCJ32ER71H475KA12L,C_Murata_GCJ_1210,53.000,162.000,180,front,reflow
+C2,GCJ31CR71C106KA15K,C_Murata_GCJ_1206,61.800,143.300,0,front,reflow
+C3,GCJ32EC71E226KE02L,C_Murata_GCJ_1210,66.700,137.400,90,front,reflow
+C4,GCJ32EC71E226KE02L,C_Murata_GCJ_1210,64.500,164.500,270,front,reflow
+C5,GCJ31CR71C106KA15K,C_Murata_GCJ_1206,78.600,117.400,270,front,reflow
+C6,GCJ188R72A104KA01D,C_Murata_GCJ_0603,67.600,168.400,180,front,reflow
+C7,GCJ188R72A104KA01D,C_Murata_GCJ_0603,32.400,174.050,180,front,reflow
+C8,GCJ188R72A104KA01D,C_Murata_GCJ_0603,35.100,174.050,0,front,reflow
+C9,GCJ188R72A104KA01D,C_Murata_GCJ_0603,75.600,118.400,270,front,reflow
+C10,GCJ188R72A104KA01D,C_Murata_GCJ_0603,61.000,165.100,180,front,reflow
+C11,GCJ188R72A104KA01D,C_Murata_GCJ_0603,58.900,149.500,180,front,reflow
+C12,GCJ188R71H472KA01D,C_Murata_GCJ_0603,63.600,145.550,0,front,reflow
+C13,GCJ188R71H472KA01D,C_Murata_GCJ_0603,55.900,147.230,180,front,reflow
+C14,GCJ188R71H103KA01D,C_Murata_GCJ_0603,63.400,148.900,0,front,reflow
+C15,GCJ188R72A104KA01D,C_Murata_GCJ_0603,85.400,143.400,180,front,reflow
+C16,GCJ188R72A104KA01D,C_Murata_GCJ_0603,85.400,147.800,180,front,reflow
+C17,GCJ188R71H103KA01D,C_Murata_GCJ_0603,55.900,148.880,180,front,reflow
+D1,APT1608SURCK,LED_Kingbright_APT1608_0603,58.500,124.200,0,front,reflow
+J1,USB4105-GF-A,USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,48.300,174.330,180,front,reflow
+J2,54132-4062,Molex_54132-4062_1x40_P0.5mm_BottomContact,28.000,170.000,0,front,reflow
+J3,B2B-XH-A(LF)(SN),JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,84.500,120.750,90,back,"by hand, after the reflow"
+L1,DFE252012F-2R2M=P2,L_Murata_DFE252012F_2.5x2.0mm,62.900,136.900,270,front,reflow
+Q1,AO3400A,AOS_SOT23_PO-00001,5.400,159.400,0,front,reflow
+R1,RK73H1JRTTD5101F,R_0603_1608Metric,52.000,158.800,0,front,reflow
+R2,RK73H1JRTTD5101F,R_0603_1608Metric,44.700,167.300,180,front,reflow
+R3,RK73H1JRTTD3321F,R_0603_1608Metric,63.400,147.230,0,front,reflow
+R4,RK73H1JRTTD4993F,R_0603_1608Metric,55.900,152.100,0,front,reflow
+R5,RK73H1JRTTD2003F,R_0603_1608Metric,55.900,150.500,180,front,reflow
+R7,RK73H1JRTTD1003F,R_0603_1608Metric,5.700,154.500,0,front,reflow
+R8,RK73H1JRTTD5101F,R_0603_1608Metric,70.400,120.400,0,front,reflow
+R9,RK73H1JRTTD1021F,R_0603_1608Metric,58.500,126.000,0,front,reflow
+R11,RG1608P-4322-B-T5,R_0603_1608Metric,55.900,143.950,0,front,reflow
+R12,RG1608P-1152-B-T5,R_0603_1608Metric,55.900,145.550,180,front,reflow
+R13,RG1608P-4322-B-T5,R_0603_1608Metric,58.200,137.550,0,front,reflow
+R14,RG1608P-103-B-T5,R_0603_1608Metric,58.200,139.200,180,front,reflow
+R15,RK73H1JRTTD1003F,R_0603_1608Metric,52.000,157.100,0,front,reflow
+R16,RK73H1JRTTD1003F,R_0603_1608Metric,44.700,165.500,180,front,reflow
+R17,RK73H1JRTTD1003F,R_0603_1608Metric,85.400,145.400,180,front,reflow
+R18,RK73H1JRTTD1003F,R_0603_1608Metric,85.400,149.400,180,front,reflow
+R19,RK73H1JRTTD22R0F,R_0603_1608Metric,65.900,154.100,0,front,reflow
+R20,RK73H1JRTTD22R0F,R_0603_1608Metric,65.900,155.650,0,front,reflow
+R21,RK73H1JRTTD22R0F,R_0603_1608Metric,78.560,149.400,270,front,reflow
+R22,RK73H1JRTTD49R9F,R_0603_1608Metric,72.100,80.800,270,front,reflow
+R23,RK73H1JRTTD49R9F,R_0603_1608Metric,74.700,80.800,270,front,reflow
+R24,RK73H1JRTTD49R9F,R_0603_1608Metric,77.300,80.800,270,front,reflow
+R25,RK73H1JRTTD49R9F,R_0603_1608Metric,79.900,80.800,270,front,reflow
+R26,RK73H1JRTTD49R9F,R_0603_1608Metric,58.500,80.800,270,front,reflow
+R27,RK73H1JRTTD49R9F,R_0603_1608Metric,61.700,80.800,270,front,reflow
+R28,RK73H1JRTTD49R9F,R_0603_1608Metric,64.900,80.800,270,front,reflow
+R29,RK73H1JRTTD49R9F,R_0603_1608Metric,68.100,80.800,270,front,reflow
+R30,RK73H1JRTTD2201F,R_0603_1608Metric,56.900,80.800,270,front,reflow
+R31,RK73H1JRTTD2201F,R_0603_1608Metric,60.100,80.800,270,front,reflow
+R32,RK73H1JRTTD2201F,R_0603_1608Metric,63.300,80.800,270,front,reflow
+R33,RK73H1JRTTD2201F,R_0603_1608Metric,66.500,80.800,270,front,reflow
+R34,RK73H1JRTTD5101F,R_0603_1608Metric,85.400,151.000,0,front,reflow
+R35,RK73H1JRTTD5101F,R_0603_1608Metric,29.400,174.050,0,front,reflow
+R37,RK73H1JRTTD1021F,R_0603_1608Metric,23.500,174.050,180,front,reflow
+R38,RK73H1JRTTD1021F,R_0603_1608Metric,5.700,156.200,0,front,reflow
+R39,RK73H1JRTTD1021F,R_0603_1608Metric,67.600,166.800,0,front,reflow
+R61,RK73H2BTTD1300F,R_1206_3216Metric,10.200,166.800,180,front,reflow
+R62,RK73H2BTTD1300F,R_1206_3216Metric,10.200,164.400,180,front,reflow
+R63,RK73H2BTTD1300F,R_1206_3216Metric,10.200,162.000,180,front,reflow
+R64,RK73H2BTTD1300F,R_1206_3216Metric,10.200,159.600,180,front,reflow
+R101,SG73P2BTTD2R7J,R_1206_3216Metric,53.000,167.600,0,front,reflow
+R102,SG73P2BTTD2R7J,R_1206_3216Metric,53.000,165.100,0,front,reflow
+SW1,B3W-4150,Omron_B3W-4150_12x12mm,18.000,64.000,180,front,"by hand, after the reflow"
+SW2,B3W-4150,Omron_B3W-4150_12x12mm,36.000,64.000,180,front,"by hand, after the reflow"
+SW3,B3W-4150,Omron_B3W-4150_12x12mm,54.000,64.000,180,front,"by hand, after the reflow"
+SW4,B3W-4150,Omron_B3W-4150_12x12mm,72.000,64.000,180,front,"by hand, after the reflow"
+SW5,B3W-4150,Omron_B3W-4150_12x12mm,18.000,46.000,180,front,"by hand, after the reflow"
+SW6,B3W-4150,Omron_B3W-4150_12x12mm,36.000,46.000,180,front,"by hand, after the reflow"
+SW7,B3W-4150,Omron_B3W-4150_12x12mm,54.000,46.000,180,front,"by hand, after the reflow"
+SW8,B3W-4150,Omron_B3W-4150_12x12mm,72.000,46.000,180,front,"by hand, after the reflow"
+SW9,B3W-4150,Omron_B3W-4150_12x12mm,18.000,28.000,180,front,"by hand, after the reflow"
+SW10,B3W-4150,Omron_B3W-4150_12x12mm,36.000,28.000,180,front,"by hand, after the reflow"
+SW11,B3W-4150,Omron_B3W-4150_12x12mm,54.000,28.000,180,front,"by hand, after the reflow"
+SW12,B3W-4150,Omron_B3W-4150_12x12mm,72.000,28.000,180,front,"by hand, after the reflow"
+SW13,B3W-4150,Omron_B3W-4150_12x12mm,18.000,10.000,180,front,"by hand, after the reflow"
+SW14,B3W-4150,Omron_B3W-4150_12x12mm,36.000,10.000,180,front,"by hand, after the reflow"
+SW15,B3W-4150,Omron_B3W-4150_12x12mm,54.000,10.000,180,front,"by hand, after the reflow"
+SW16,B3W-4150,Omron_B3W-4150_12x12mm,72.000,10.000,180,front,"by hand, after the reflow"
+U1,ESP32-S3-WROOM-1-N16,ESP32-S3-WROOM-1,79.200,165.500,0,front,reflow
+U2,TPS25974LRPWR,TI_RPW0010A_VQFN-HR-10_2x2mm,60.000,147.000,0,front,reflow
+U3,TPS629210DRLR,TI_DRL0008A_SOT-5X3-8,61.300,140.400,90,front,reflow
+U4,TLV809EA29DBZR,TI_DBZ0003A_SOT-23-3,60.600,162.500,0,front,reflow
+U5,MAX98357AETE+T,ADI_T1633+4_TQFN-16_3x3mm_EP1.23mm,74.500,122.000,0,front,reflow
+U6,TPD4E05U06DQAR,TI_DQA0010A_USON-10_1x2.5mm,48.300,167.600,270,front,reflow
+U7,TPD4E05U06DQAR,TI_DQA0010A_USON-10_1x2.5mm,76.000,77.000,90,front,reflow
+U8,TPD4E05U06DQAR,TI_DQA0010A_USON-10_1x2.5mm,62.500,77.000,90,front,reflow
+FID1,,"fiducial, bare copper 1 mm",4.500,148.000,0,front,"camera mark, no part"
+FID10,,"fiducial, bare copper 1 mm",71.000,125.400,0,front,"camera mark, no part"
+FID11,,"fiducial, bare copper 1 mm",80.400,125.400,0,front,"camera mark, no part"
+FID2,,"fiducial, bare copper 1 mm",5.000,15.000,0,front,"camera mark, no part"
+FID3,,"fiducial, bare copper 1 mm",85.000,15.000,0,front,"camera mark, no part"
+FID4,,"fiducial, bare copper 1 mm",10.600,173.400,0,front,"camera mark, no part"
+FID5,,"fiducial, bare copper 1 mm",41.500,162.400,0,front,"camera mark, no part"
+FID6,,"fiducial, bare copper 1 mm",62.000,168.400,0,front,"camera mark, no part"
+FID7,,"fiducial, bare copper 1 mm",71.000,147.500,0,front,"camera mark, no part"
+FID8,,"fiducial, bare copper 1 mm",54.900,140.400,0,front,"camera mark, no part"
+FID9,,"fiducial, bare copper 1 mm",66.800,150.000,0,front,"camera mark, no part"

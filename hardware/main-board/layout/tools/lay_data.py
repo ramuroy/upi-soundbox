@@ -85,15 +85,15 @@ SCREWS = {"H1": (5.0, 5.0), "H2": (85.0, 42.0), "H3": (5.0, 109.5), "H4": (85.0,
 POST_D, POST_FREE = 6.0, 7.0      # plastic posts of the case back, on the solder mask, against the key force
 POSTS = [(x, y) for y in (123.0, 141.0, 159.0) for x in (27.0, 45.0, 63.0)]
 FIDUCIALS = {"FID1": (4.5, 30.0, "global"), "FID2": (5.0, 163.0, "global"), "FID3": (85.0, 163.0, "global"),
-             "FID4": (13.2, 4.6, "J2"), "FID5": (41.5, 15.6, "J2"), "FID6": (62.0, 9.6, "U1"), "FID7": (73.5, 28.4, "U1"),
-             "FID8": (64.5, 26.6, "U2"), "FID9": (66.8, 34.6, "U2"), "FID10": (71.0, 52.6, "U5"), "FID11": (80.4, 52.6, "U5")}
+             "FID4": (10.6, 4.6, "J2"), "FID5": (41.5, 15.6, "J2"), "FID6": (62.0, 9.6, "U1"), "FID7": (71.0, 30.5, "U1"),
+             "FID8": (54.9, 37.6, "U2"), "FID9": (66.8, 28.0, "U2"), "FID10": (71.0, 52.6, "U5"), "FID11": (80.4, 52.6, "U5")}
 
 # ---------------------------------------------------------------- PCB Power, read on 2026-12-25; see fabrication.md for the pages
 FAB = {"track": 0.09, "space": 0.09, "track_in": 0.125, "space_in": 0.125, "edge_out": 0.20, "edge_in": 0.25, "ring_out": 0.10,
        "ring_in": 0.125, "drill_copper": 0.20, "drill_drill": 0.15, "mask_web": 0.08, "text": 1.0, "text_line": 0.10, "part_edge": 3.0,
        "hole_tol": 0.10, "legend_copper": 0.20, "assembly_fine": (250.0, 250.0), "assembly_fine_other_page": (150.0, 150.0)}
 # rules used on this board
-RULE = {"clearance": 0.20, "track": 0.20, "pair_track": 0.13, "pair_gap": 0.12, "via": 0.70, "drill": 0.30, "edge": 0.50, "hole_copper": 0.30,
+RULE = {"clearance": 0.20, "track": 0.20, "pair_track": 0.16, "pair_gap": 0.20, "area_gap": 0.20, "via": 0.70, "drill": 0.30, "edge": 0.50, "hole_copper": 0.30,
         "hole_hole": 0.30, "ring": 0.15, "text": 1.0, "text_line": 0.15, "mask_web": 0.08}
 STACK = [("F.Cu", "copper", 0.035), ("dielectric 1", "prepreg", 0.105), ("In1.Cu", "copper", 0.035), ("dielectric 2", "core", 1.20),
          ("In2.Cu", "copper", 0.035), ("dielectric 3", "prepreg", 0.105), ("B.Cu", "copper", 0.035)]
@@ -105,9 +105,57 @@ CLASSES = {
     "power": (1.00, 0.20, 0.70, 0.30, ["VBUS", "VBUS_DAMP", "5V0"]),
     "supply": (0.50, 0.20, 0.70, 0.30, ["3V3", "BUCK_SW", "GND"]),
     "speaker": (0.80, 0.20, 0.70, 0.30, ["SPK_P", "SPK_N"]),
-    "backlight": (0.40, 0.20, 0.70, 0.30, ["BL_DRAIN", "LED_K1", "LED_K2", "LED_K3", "LED_K4"]),
-    "usb": (0.13, 0.20, 0.70, 0.30, ["USB_DP", "USB_DN", "USB_DP_J1", "USB_DN_J1"]),
+    "backlight": (0.30, 0.20, 0.70, 0.30, ["BL_DRAIN", "LED_K1", "LED_K2", "LED_K3", "LED_K4"]),
+    "usb": (0.16, 0.20, 0.70, 0.30, ["USB_DP", "USB_DN", "USB_DP_J1", "USB_DN_J1"]),
 }
+
+# ---------------------------------------------------------------- copper: what lay_route_check.py asks for
+# thickness taken as left at worst after making the board: 33 µm outside, 25 µm inside, 20 µm in the holes, from 35 µm nominal
+# (own assumption after the usual IPC class 2 figures; the board maker publishes none). rho at 60 °C in ohm mm
+COPPER = {"outer": 0.033, "inner": 0.025, "via": 0.020, "rho": 1.72e-5 * (1 + 0.00393 * 40)}
+TEMP_RISE = 10.0                  # K, at the full current for ever
+VIA_AMPS = 0.70                   # one 0.30 mm hole: 0.0188 mm² of copper, IPC-2221B inner curve, 10 K
+PEAK_AMPS = 1.3                   # highest peak on 5V0, amplifier at full volume from 4.5 V (design/budget)
+EFUSE_OHM = 0.0183 * 1.25         # TPS25974, IN to OUT: 18.3 mOhm at most at 25 °C (ti-TPS2597-SLVSGG5D.pdf p.7), +25 % when hot is an estimate
+LIMIT_AMPS = 1.98                 # largest current limit of the eFuse with its resistor (design/owner-decisions.md)
+VBUS_AREA = 230.0                 # mm² at most, layer 1 and 3 together: copper before the eFuse sees all that the charger can give
+# text, net, layer, from, to, current. An end is (part, pads) or a box (x0, y0, x1, y1) around a group of vias
+POWER_PATHS = [
+    ("J1 right contacts to their vias", "VBUS", "F", ("J1", {"A4", "B9"}), (50.0, 8.6, 50.8, 13.6), LIMIT_AMPS / 2),
+    ("J1 left contacts to their vias", "VBUS", "F", ("J1", {"A9", "B4"}), (45.5, 8.4, 46.3, 10.0), LIMIT_AMPS / 2),
+    ("J1 to U2", "VBUS", "L3", (50.0, 8.6, 50.8, 13.6), (59.0, 25.6, 61.4, 27.7), LIMIT_AMPS),
+    ("J1 left contacts to the rest", "VBUS", "L3", (45.5, 8.4, 46.3, 10.0), (50.0, 8.6, 50.8, 13.6), LIMIT_AMPS / 2),
+    ("vias to the upper end of pin IN", "VBUS", "F", (59.0, 25.6, 61.4, 27.7), ("U2", {"5"}), LIMIT_AMPS / 2),
+    ("vias to the lower end of pin IN", "VBUS", "F", (58.0, 32.6, 59.6, 33.3), ("U2", {"5"}), LIMIT_AMPS / 2),
+    ("upper to lower vias of pin IN", "VBUS", "L3", (59.0, 25.6, 61.4, 27.7), (58.0, 32.6, 59.6, 33.3), LIMIT_AMPS / 2),
+    ("upper end of pin OUT to its vias", "5V0", "F", ("U2", {"6"}), (60.5, 28.1, 62.0, 29.6), LIMIT_AMPS / 2),
+    ("lower end of pin OUT to C2 and the vias", "5V0", "F", ("U2", {"6"}), (61.4, 33.0, 62.0, 35.4), LIMIT_AMPS / 2),
+    ("C2 to the converter", "5V0", "F", ("C2", {"1"}), ("U3", {"8"}), 0.5),
+    ("U2 to the amplifier", "5V0", "L3", (61.4, 33.0, 62.0, 35.4), (76.4, 57.8, 80.6, 59.8), PEAK_AMPS),
+    ("vias to pin VDD of U5", "5V0", "F", (76.4, 57.8, 77.4, 59.8), ("U5", {"7", "8"}), PEAK_AMPS),
+    ("U2 to the backlight", "5V0", "L3", (58.4, 33.9, 59.3, 36.5), (19.3, 7.5, 20.2, 8.5), 0.124),
+    ("U3 to L1", "BUCK_SW", "F", ("U3", {"4"}), ("L1", {"1"}), 0.7),
+    ("L1 to C3", "3V3", "F", ("L1", {"2"}), ("C3", {"1"}), 0.5),
+    ("C3 to the vias", "3V3", "F", ("C3", {"1"}), (68.0, 40.0, 69.9, 42.9), 0.5),
+    ("converter to the module", "3V3", "L3", (68.0, 40.0, 69.9, 42.9), (63.4, 7.6, 65.3, 10.4), 0.5),
+    ("vias to module pin 2", "3V3", "F", (63.4, 7.6, 65.3, 10.4), ("U1", {"2"}), 0.5),
+]
+POWER_VIAS = [
+    ("J1 right contacts", "VBUS", (50.0, 8.6, 50.8, 13.6), LIMIT_AMPS), ("J1 left contacts", "VBUS", (45.5, 8.4, 46.3, 10.0), LIMIT_AMPS / 2),
+    ("pin IN of U2, both ends", "VBUS", (57.9, 25.6, 61.4, 33.4), LIMIT_AMPS), ("pin OUT of U2 and C2", "5V0", (58.4, 28.0, 62.1, 36.5), LIMIT_AMPS),
+    ("amplifier", "5V0", (76.4, 57.8, 80.6, 59.8), PEAK_AMPS), ("converter output", "3V3", (68.0, 40.0, 69.9, 42.9), 1.0),
+    ("module", "3V3", (63.4, 7.6, 65.3, 10.4), 0.5),
+]
+WIDE_TRACKS = [("SPK_P", "U5", 0.8, 3.0), ("SPK_N", "U5", 0.8, 3.0)]       # net, part, width, how far from the part it may be thinner
+HEAT_VIAS = [("pin IN of U2", "VBUS", (57.9, 25.6, 61.4, 33.4), 6), ("pin OUT of U2", "5V0", (58.4, 28.0, 62.1, 36.5), 6),
+             ("ground of U3 and C2", "GND", (60.4, 33.9, 65.2, 40.0), 6), ("ground of U5", "GND", (69.8, 53.0, 77.4, 60.9), 6)]
+PLANE_HOLE = 3.0                  # longest hole in the plane that is not a part's own hole
+PAD_GAP = 0.17                    # PCB Power, assembly page: pads at least this far apart without a solder dam
+# vias that need no return via beside them: two DC voltage dividers with 0.1 µF, and D+/D-, whose vias lead to a test pad only
+NO_RETURN = {"CC1_SENSE", "CC2_SENSE", "USB_DP", "USB_DN"}
+RETURN_VIA = 3.0                  # signal via to the next ground via
+STITCH = 6.0                      # ground copper to the next ground via: a tenth of the wavelength at 2.45 GHz in the board (59 mm)
+TAIL_FREE = [(16.75, 13.45, 39.25, 35.6), (7.5, 19.75, 48.5, 31.75)]              # no vias here (rule 12), so no stitching either
 
 # largest height of each part over the board, by footprint. Source in the comment
 HEIGHT = {

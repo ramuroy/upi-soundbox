@@ -7,6 +7,9 @@
 from __future__ import annotations
 
 import math
+import subprocess
+import tempfile
+from pathlib import Path
 
 import matplotlib
 
@@ -317,5 +320,19 @@ def main() -> None:
     print("drawings/floorplan.pdf, .svg, .png written")
 
 
+def layers() -> None:
+    """One picture per copper layer, seen from the front, with the mask openings of the outer layers."""
+    board = D.KICAD / f"{D.NAME}.kicad_pcb"
+    for no, names in ((1, "F.Cu,F.Mask"), (2, "In1.Cu"), (3, "In2.Cu"), (4, "B.Cu,B.Mask")):
+        with tempfile.TemporaryDirectory() as t:
+            pdf = Path(t) / "layer.pdf"
+            subprocess.run(["kicad-cli", "pcb", "export", "pdf", "--mode-single", "--layers", f"Edge.Cuts,{names}", "-o", str(pdf), str(board)], check=True, capture_output=True)
+            k = 300 / 25.4
+            x, y, w, h = (str(round(v * k)) for v in (D.PAGE[0] - 1, D.PAGE[1] - 1, D.W + 2, D.H + 2))
+            subprocess.run(["pdftoppm", "-r", "300", "-x", x, "-y", y, "-W", w, "-H", h, "-png", "-singlefile", str(pdf), str(D.LAYOUT / "drawings" / f"layer-{no}")], check=True)
+    print("drawings/layer-1.png to layer-4.png written")
+
+
 if __name__ == "__main__":
     main()
+    layers()

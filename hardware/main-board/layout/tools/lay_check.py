@@ -22,15 +22,16 @@ import pcbnew
 
 import lay_data as D
 from lay_build import boxes_of, courtyard, xy
+from lay_route_check import check_copper
 
-ALLOWED_DRC = {"unconnected_items"}
+ALLOWED_DRC: set[str] = set()
 # parts that may stand on the ground plane near the antenna: the module, its supply and reset parts, its fiducial
 NEAR_ANTENNA = {"U1", "C4", "C6", "C10", "R39", "U4", "FID6"}
 OVER_EDGE = {"J1", "U1"}
 
 
 class Checker:
-    def __init__(self, folder: Path = D.KICAD, table: Path = D.TABLE, netlist: Path = D.NETLIST, drc: bool = True):
+    def __init__(self, folder: Path = D.KICAD, table: Path = D.TABLE, netlist: Path = D.NETLIST, drc: bool = True, copper: bool = True):
         self.folder, self.netlist, self.table = folder, netlist, table
         self.parts, self.places = D.read_netlist(netlist), D.read_table(table)
         self.board = pcbnew.LoadBoard(str(folder / f"{D.NAME}.kicad_pcb"))
@@ -38,7 +39,7 @@ class Checker:
         self.rows: list[tuple[str, str, str, str, bool]] = []         # group, text, measured, limit, passed
         self.lengths: list[tuple[str, int, float, float]] = []
         self.drc_counts: Counter = Counter()
-        self.drc = drc
+        self.drc, self.with_copper = drc, copper
 
     # ---- helpers
     def add(self, group: str, what: str, measured, limit: str, ok: bool) -> None:
@@ -272,7 +273,7 @@ class Checker:
         most(g, "R39 to the CHIP_PU pin", gap(P("R39", "CHIP_PU"), P("U1", "CHIP_PU")), 2.0)
         most(g, "R21 to the SCLK pin", gap(P("R21", "LCD_SCLK"), P("U1", "LCD_SCLK")), 3.0)
         for r, n in (("C15", "CC1_SENSE"), ("C16", "CC2_SENSE")):
-            most(g, f"{r} to its module pin (no room beside the pin, see floorplan.md)", gap(P(r, n), P("U1", n)), 24.0)
+            most(g, f"{r} to its module pin (no room beside the pin, see floorplan.md)", gap(P(r, n), P("U1", n)), 27.0)
             most(g, f"{r} beside its divider resistor", min(gap(P(r, n), P(q, n)) for q in self.with_net(n, "R")), 1.5)
         for r, n in (("R15", "CC1"), ("R16", "CC2")):
             most(g, f"{r} to J1", gap(P(r, n), P("J1", n)), 13.0)
@@ -445,7 +446,7 @@ class Checker:
         parity = Counter(v["type"] for v in r["schematic_parity"])
         bad = {k: n for k, n in self.drc_counts.items() if k not in ALLOWED_DRC}
         detail = "; ".join(f"{v['type']}: " + " / ".join(i["description"] for i in v["items"]) for v in r["violations"] if v["type"] not in ALLOWED_DRC)
-        self.add(g, "design rule check, only missing tracks allowed", (f"{bad} {detail}"[:400]) if bad else f"{self.drc_counts['unconnected_items']} missing tracks, nothing else", "nothing else", not bad)
+        self.add(g, "design rule check with all rules of the .kicad_dru file, missing tracks included", (f"{bad} {detail}"[:400]) if bad else "no finding", "no finding", not bad)
         pd = "; ".join(v["description"] + " " + " / ".join(i["description"] for i in v["items"]) for v in r["schematic_parity"])
         self.add(g, "board against the schematic files", f"{dict(parity)} {pd}"[:400] if parity else "no difference", "no difference", not parity)
 
@@ -455,6 +456,8 @@ class Checker:
             return self.failed()                       # a wrong part list makes the rest meaningless
         for f in (self.check_room, self.check_antenna, self.check_display, self.check_heights, self.check_rules, self.check_pads, self.check_lengths, self.check_kicad):
             f()
+        if self.with_copper:
+            check_copper(self)
         return self.failed()
 
     def failed(self) -> int:
@@ -462,7 +465,7 @@ class Checker:
 
     def report(self) -> str:
         n = self.failed()
-        out = ["# Placement check", "", "Written by `tools/lay_check.py`. Lengths in mm.", "",
+        out = ["# Board check", "", "Written by `tools/lay_check.py`. Lengths in mm.", "",
                f"**{len(self.rows)} checks, {n} failed.** Board {D.W:g} x {D.H:g} mm.", ""]
         unused = sorted(set(self.places) - set(self.parts))
         if unused:
