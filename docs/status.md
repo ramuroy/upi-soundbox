@@ -1,19 +1,27 @@
 # Project status
 
-*Last updated: 3 October 2026*
+*Last updated: 25 December 2026*
 
-**Where things stand.** The research phase is done. Both research reports were checked at their
-primary sources, 17 decisions are recorded, and the main parts of the circuit board are chosen. One
-question blocks the server work: which payment gateway's sandbox lets us create a per-sale UPI QR
-and simulate its payment without merchant KYC. Razorpay is paused (UP-012). Nothing has been built
-or tested yet.
+**Where things stand.** The backend and the device's logic are written and pass their tests on a
+PC, with a mock gateway and a simulated device. Two paper reviews of the October circuit found
+faults that must be fixed before a schematic is drawn; the corrected design record is being
+written. Cashfree's sandbox is the only one where a UPI QR, a simulated payment and a signed
+notification all worked first-hand. No board exists, nothing has run on an ESP32, and no real
+payment has been taken.
 
 Read alongside this:
 - [`decisions.md`](decisions.md): every decision with its reasons, and a status table.
 - [`research/payment-gateways.md`](research/payment-gateways.md): gateway comparison, NPCI and RBI
   rules, the test-mode finding (section 10), Razorpay pricing.
-- [`research/hardware-components.md`](research/hardware-components.md): part choices, power
-  budget, QR-size calculation, India stock, draft BOM.
+- [`research/hardware-components.md`](research/hardware-components.md): the October part choices.
+  Where a paper review disagrees with it, the review is right.
+- [`architecture.md`](architecture.md) and [`protocol.md`](protocol.md): how the system works, and
+  the messages between device and backend.
+- [`research/gateway-sandboxes.md`](research/gateway-sandboxes.md): gateway sandboxes tested
+  first-hand. It corrects several points in `payment-gateways.md`.
+- The two paper reviews:
+  [digital](../hardware/main-board/reviews/2026-12-25-paper-review-digital/README.md) and
+  [power](../hardware/main-board/reviews/2026-12-25-paper-review-power/README.md).
 
 ---
 
@@ -62,64 +70,71 @@ Read alongside this:
 - **Docs brought up to date.** Hardware decisions UP-013 to UP-017 recorded, all docs updated, and
   this status page added.
 
+### 25 December 2026
+
+- **Architecture and protocol written**, with test vectors and decisions UP-018 to UP-025, all
+  waiting for the owner's review.
+- **Gateway sandboxes tested.** Cashfree worked first-hand. Two limits: its sandbox QR holds a web
+  link to a simulator, not a `upi://` string, and what its production QR holds is not verified.
+- **Backend written** (`backend/`): sales, signed notifications counted once, the authenticated
+  device link, a mock gateway and a device simulator. 608 tests pass.
+- **Device logic written** (`firmware/`): amount entry, keypad, device link, sale states,
+  announcements, QR layout and USB power classes, tested on a PC with memory-error checking on.
+- **The tests were tested.** Faults were planted on purpose: the backend tests catch 46 of 47 and
+  the firmware tests 86 of 87. The two left over cannot happen in the running code.
+- **Paper reviews of the October circuit.** Three blockers and ten major findings between them,
+  some of them the same fault found twice. The main ones:
+  - the USB-C sensing pins break a start-up rule of the ESP32
+  - the speaker would not survive a failed amplifier
+  - the 3.3 V regulator's tolerance is too wide for the parts it feeds
+  - plugging in a 12 V charger can exceed the input protection's limit
+- **Datasheet library started**: 38 documents, listed with source and checksum in the manifests.
+  The files themselves are not in the public repository, pending the owner's decision.
+- **Voice sources and hosting compared.** Nobody has listened to the voices yet.
+
 ---
 
 ## What's left, in order
 
-1. **Gateway sandbox research.** Find a sandbox that provides all of these without merchant KYC:
-   - a per-sale, fixed-amount UPI QR returned as a raw `upi://` string
-   - a simulated payment
-   - a signed notification
-
-   Candidates: Setu (its documented sandbox has a mock-payment trigger), Cashfree, PhonePe and
-   Decentro. Confirm each one with first-hand evidence, not documentation alone.
-2. **Architecture document:**
-   - the device-to-backend protocol
-   - authenticated messages, so a forged "payment received" can't make the speaker announce
-   - where the backend is hosted
-   - handling a payment that lands after the QR is closed
-   - Wi-Fi setup and device provisioning
-   - over-the-air updates
-3. **Schematic** in KiCad, checked on paper against the datasheets. The GPIO map is drafted in the
-   hardware report, section 1.5.
-4. **Backend** against the chosen sandbox:
-   - order creation and cancel/expiry
-   - signature-checked notifications, de-duplicated so each payment counts once
-   - pushing an authenticated message to the device
-5. **PCB layout,** then fabrication and assembly at PCB Power.
-6. **Firmware:**
-   - keypad, QR rendering and the voice announcer
-   - the CC-pin power policy (UP-008)
-   - Secure Boot, flash encryption and OTA
-7. **Case:**
-   - the keypad drip island
-   - at least 15 mm clearance around the antenna
-   - the speaker mount
-   - the FPC path
-8. **Live demo.** Choose one of the UP-012 options: sandbox-only, a real shop pilot, or a
+1. **Corrected design record** for the board: parts, pin map, scripted power budget, and a
+   comparison for each choice that is the owner's. *In progress.*
+2. **Cashfree adapter** in the backend. *In progress.*
+3. **ESP-IDF application** around the tested logic: display, audio, Wi-Fi, set-up, updates.
+   *In progress.*
+4. **Owner's approval** of the design record and of decisions UP-018 onward.
+5. **Schematic** in KiCad, only when every part's datasheet is in the library.
+6. **PCB layout,** then fabrication and assembly at PCB Power.
+7. **Voice recordings** chosen by ear, then the real voice pack.
+8. **Case:** the keypad drip island, at least 15 mm clearance around the antenna, the speaker
+   mount and the display cable's path.
+9. **Live demo.** Choose one of the UP-012 options: sandbox only, a real shop pilot, or a
    truthfully described account of the owner's own.
 
 ## Open questions
 
 | Question | How it gets answered |
 |---|---|
-| Maximum backlight current of the NHD-2.8 panel (100 or 160 mA) | Owner e-mails Newhaven. A draft can be prepared on request. |
-| Stock at Robu, element14 India and Mouser India | Check in the owner's browser; ask which browser first. |
-| Stock of the SXH-001T-P0.6 crimp contacts | Same browser check |
-| Can PCB Power assemble the leadless packages (WSON, USON, TQFN)? | Check with PCB Power |
-| Payload length of the chosen gateway's QR string (must be at most 192 bytes) | First call in its sandbox |
-| Will Razorpay enable QR Codes on a test-mode account before KYC? | Optional question to Razorpay support. A draft can be prepared on request. |
-| Does NPCI require a QR error-correction level? | Nothing found yet. Ask the chosen gateway. |
+| Does Cashfree's production QR hold a `upi://` string, and how long is it? | Only a live account shows it. Not verified. |
+| Does a fresh Cashfree sandbox account allow this flow without extra approval? | The owner creates one and runs one sale |
+| Does Razorpay's test mode return the raw UPI link its documents describe? | Two calls with the owner's test keys (`gateway-sandboxes.md`, section 8) |
+| Maximum backlight current of the NHD-2.8 panel | Owner e-mails Newhaven |
+| Stock at Mouser, element14 and Robu | Browser check |
+| Can PCB Power assemble the leadless packages? | Check with PCB Power |
 | Conformal coat on the keypad zone? | Decide at case design |
 
 ## Owner action items
 
-- *(Optional)* Ask Razorpay support the question above.
+- Decide whether the manufacturers' datasheet PDFs may go in this public repository.
+- Review decisions UP-018 to UP-025.
+- Create a Cashfree sandbox account when ready (no KYC needed for the sandbox itself).
+- Listen to the voice samples and pick one.
+- Choose where the backend is hosted ([`research/backend-hosting.md`](research/backend-hosting.md)).
 - *(When ready)* E-mail Newhaven about the backlight's maximum current.
 - Do not start any merchant KYC for this project (UP-012).
 
 ## How to resume
 
 1. Read this page, then the status table at the top of [`decisions.md`](decisions.md).
-2. Continue from step 1 of "What's left".
-3. Never commit secrets. Gateway keys go in a local `.env` file, which git ignores.
+2. Run the tests: `backend/README.md` and `firmware/README.md` say how.
+3. Continue from step 1 of "What's left".
+4. Never commit secrets. Gateway keys go in a local `.env` file, which git ignores.

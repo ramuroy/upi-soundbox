@@ -42,9 +42,12 @@ the case.
    payment once, and sends the device an authenticated message.
 6. The speaker announces the amount received.
 
-The gateway is being chosen. Razorpay was first choice but is paused, because its test mode doesn't
-include QR codes. The search is now for a sandbox that offers per-sale UPI QR codes without
-merchant KYC (decision UP-012).
+The gateway is not final. The backend works today with a built-in mock gateway, so the whole flow
+runs on one PC with no account. Cashfree's sandbox is the first real one being added
+([`docs/research/gateway-sandboxes.md`](docs/research/gateway-sandboxes.md)).
+
+**Try it:** [`backend/README.md`](backend/README.md) starts the server and a simulated device, and
+runs a sale from amount to announcement.
 
 ## Security goals
 
@@ -57,7 +60,10 @@ merchant KYC (decision UP-012).
 - Secure Boot and flash encryption on the ESP32, so the firmware and stored credentials can't be
   swapped or read out.
 
-## Hardware (chosen, not yet built)
+## Hardware (being revised, not yet built)
+
+*Two paper reviews on 25 December 2026 found faults in the design below. The input protection and the
+3.3 V regulator are among the parts being changed. See [`docs/status.md`](docs/status.md).*
 
 A custom KiCad board in a 3D-printed case, on Wi-Fi, powered from USB-C. Every rating comes from
 guaranteed datasheet limits, and every part is in stock in India.
@@ -77,10 +83,10 @@ Details, the power budget and the draft BOM are in
 
 | Step | State |
 |---|---|
-| 1. Research and design | **Done** for the gateway comparison and the parts. **Next:** choose a gateway sandbox, then write the architecture document. |
-| 2. Backend against a gateway sandbox | Not started |
-| 3. Circuit board: schematic checked on paper, then layout and fabrication | Parts chosen; schematic not started |
-| 4. Firmware for the ESP32 | Not started |
+| 1. Research and architecture | **Done** |
+| 2. Backend | **Works with the mock gateway**, 608 tests. Cashfree sandbox adapter in progress. |
+| 3. Circuit board: schematic checked on paper, then layout and fabrication | Design being corrected after review; schematic not started |
+| 4. Firmware for the ESP32 | **Logic done and tested on a PC.** The application for the chip is in progress. Nothing has run on hardware. |
 | 5. Case | Not started |
 | 6. Live demo | Approach to be chosen (UP-012) |
 
@@ -89,6 +95,8 @@ Details, the power budget and the draft BOM are in
 - [`docs/status.md`](docs/status.md): what is done, what is left, open questions.
 - [`docs/decisions.md`](docs/decisions.md): every decision with its reasons, and which ones still
   hold.
+- [`docs/architecture.md`](docs/architecture.md): how the system fits together.
+- [`docs/protocol.md`](docs/protocol.md): the messages between device and backend.
 - [`docs/research/payment-gateways.md`](docs/research/payment-gateways.md): Indian gateways, NPCI
   and RBI rules.
 - [`docs/research/hardware-components.md`](docs/research/hardware-components.md): part choices from
