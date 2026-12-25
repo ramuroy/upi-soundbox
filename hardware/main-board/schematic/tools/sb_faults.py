@@ -142,6 +142,10 @@ def moved_test_pad(c: Copy) -> None:
     c.edit(c.sheet("power-input"), b, b.replace('"EFUSE_EN"', '"EFUSE_OVLO"'))
 
 
+def fixture_order(c: Copy) -> None:
+    c.edit(c.design / "architecture.md", "CHIP_PU, BOOT, GND, U0RXD, U0TXD in one row", "GND, CHIP_PU, BOOT, U0RXD, U0TXD in one row")
+
+
 def missing_no_connect(c: Copy) -> None:
     c.edit(c.sheet("module"), c.blocks("module", "no_connect")[0], "")
 
@@ -242,6 +246,7 @@ FAULTS: list[tuple[str, Callable[[Copy], None], str]] = [
     ("U2 pins 9 and 10 (ILM, ITIMER) swapped in the symbol", swapped_efuse_pins, "pin names"),
     ("AMP_SD on GPIO39, which has a pull-up in reset", amplifier_on_pull_up, "off in reset"),
     ("Test pad TP18 on EFUSE_OVLO instead of EFUSE_EN", moved_test_pad, "test points"),
+    ("The programming row in another order in the design record", fixture_order, "test points"),
     ("A no-connect flag missing at the module", missing_no_connect, "no-connects"),
     ("U2 footprint numbered mirrored, as seen from below", mirrored_footprint, "footprint drawings"),
     ("Power light D1 the wrong way round", reversed_led, "connections"),

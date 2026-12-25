@@ -110,7 +110,7 @@ OFF_IN_RESET = ("AMP_SD", "BL_PWM")
 HIGH_IN_RESET = {"U1.27": "GPIO0, pull-up", "U1.32": "GPIO39, pull-up until EFUSE_DIS_PAD_JTAG is burnt", "U1.36": "U0RXD, pull-up",
                  "U1.37": "U0TXD, pull-up", "U1.11": "GPIO18, high glitch at power-up", "U1.13": "GPIO19, high glitch at power-up",
                  "U1.14": "GPIO20, USB pull-up and high glitch"}
-FIXTURE = ["3V3", "GND", "CHIP_PU", "BOOT", "U0TXD", "U0RXD"]
+FIXTURE = ["3V3", "CHIP_PU", "BOOT", "GND", "U0RXD", "U0TXD"]    # in this order, seen from the front of the board
 NC_COUNT, TP_COUNT = 19, 40
 
 
@@ -562,11 +562,17 @@ class Gates:
         for n in ("EFUSE_ILM", "BUCK_SW"):
             if got[n]:
                 bad.append(f"{n} must have no test pad")
-        big = {self.net.net_of.get(f"{r}.1") for r, c in tps.items() if c["footprint"].endswith("D1.5mm") and c["sheet"] == "/module/"}
-        if big != set(FIXTURE):
-            bad.append(f"fixture row holds {sorted(map(str, big))}, expected {FIXTURE}")
-        if "3V3, GND, CHIP_PU, BOOT, U0TXD, U0RXD in one row" not in re.sub(r"\s+", " ", self.rec.arch):
-            bad.append("fixture sentence no longer in the record")
+        big = {r: str(self.net.net_of.get(f"{r}.1")) for r, c in tps.items() if c["footprint"].endswith("D1.5mm") and c["sheet"] == "/module/"}
+        with (BOARD / "layout" / "placement.csv").open(encoding="utf-8") as f:
+            placed = {r["ref"]: float(r["x"]) for r in csv.DictReader(f)}
+        page = (self.kicad / "module.kicad_sch").read_text(encoding="utf-8")
+        drawn = {m[2]: float(m[1]) for m in re.finditer(r'^\t\t\(at (\S+) \S+ [^)]*\)(?:(?!^\t\)).)*?\(property "Reference" "(TP\d+)"', page, re.M | re.S)}
+        for where, x in (("on the page", drawn), ("on the board", placed)):
+            order = [big[r] for r in sorted(big, key=lambda r: x.get(r, -1))]
+            if order != FIXTURE:
+                bad.append(f"fixture row {where}: {order}, expected {FIXTURE}")
+        if f"{', '.join(FIXTURE)} in one row" not in re.sub(r"\s+", " ", self.rec.arch):
+            bad.append("the record gives the fixture row in another order")
         self.no_tp = sorted(n for n in self.net.nets if not got[n])
         self.add("test points", f"{sum(got.values())} pads on {len(got)} nets, each on the net it is labelled with; {len(self.no_tp)} nets have none by the record", bad)
 

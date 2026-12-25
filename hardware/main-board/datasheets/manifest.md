@@ -4,6 +4,11 @@ Built 25 Dec 2026 for the named parts chosen in `docs/research/hardware-componen
 Generic passives (resistors, capacitors) and the indicator LED are not in this pass; they are handled separately and
 still need their own rows before the schematic starts.
 
+**The PDF files are not in the public repository.** `python3 fetch.py` gets them again and keeps a file only if its checksum
+is the recorded one. Tried on 25 December 2026 from an empty folder: 38 of 47 came by script. The other nine (Analog Devices,
+Aratas, Molex) refuse scripts: open the addresses it prints in a browser, save under the given name, run `fetch.py --check`.
+The schematic's checks need these files.
+
 Rules this folder follows (owner's datasheet hard rule, 8 Dec 2026):
 
 - Maker's own document, from the maker's site. A copy from anyone else only where the maker publishes none, and the row says so.

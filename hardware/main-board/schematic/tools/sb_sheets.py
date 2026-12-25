@@ -304,8 +304,8 @@ def module(s: Sheet) -> None:
         s.text(t, 212, y - 2.8, 1.6)
 
     s.box(20, 122, 206, 152, "Fixture row: six 1.5 mm pads in one line, 2.54 mm apart, in this order")
-    for i, (n, net, kind, name) in enumerate(((3, "3V3", "p", ""), (5, "GND", "p", "GND at U1"), (8, "CHIP_PU", "g", ""), (9, "BOOT", "l", ""),
-                                              (10, "U0TXD", "l", ""), (11, "U0RXD", "l", ""))):
+    for i, (n, net, kind, name) in enumerate(((3, "3V3", "p", ""), (8, "CHIP_PU", "g", ""), (9, "BOOT", "l", ""), (5, "GND", "p", "GND at U1"),
+                                              (11, "U0RXD", "l", ""), (10, "U0TXD", "l", ""))):
         tp(s, n, net, 34 + 18 * i, 132, 1.5, kind, name)
     s.text("CHIP_PU may be pulled low,\nnever driven high.\nBOOT low at power-up\n= download mode.\nU0TXD, U0RXD: the route\nthat always flashes.", 142, 127, 1.6)
     s.box(210, 122, 310, 152, "Boot strap")

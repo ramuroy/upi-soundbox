@@ -2172,16 +2172,6 @@
 		)
 		(uuid "fe56e7ac-28c1-5f49-8201-01ec85ae34c3")
 	)
-	(label "BOOT"
-		(at 111.76 170.18 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "07082e16-78a3-5c7b-a757-fb85a2df66ce")
-	)
 	(label "U0RXD"
 		(at 160.02 82.55 0)
 		(effects
@@ -2202,16 +2192,6 @@
 		)
 		(uuid "1f26e1cf-cf28-5c08-9a1c-74e50fe466e0")
 	)
-	(label "U0TXD"
-		(at 134.62 170.18 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "4a82ca8e-eafb-543f-b1b6-b2b67bf9c464")
-	)
 	(label "BOOT"
 		(at 160.02 77.47 0)
 		(effects
@@ -2221,6 +2201,16 @@
 			(justify left bottom)
 		)
 		(uuid "87de0f38-1b20-5993-85d3-0b21d4dda3f0")
+	)
+	(label "U0TXD"
+		(at 157.48 170.18 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a2d96c18-b590-5a13-8ad1-492e087988b5")
 	)
 	(label "U0TXD"
 		(at 160.02 80.01 0)
@@ -2233,14 +2223,24 @@
 		(uuid "d4f9d753-30a5-5a21-8141-36e8f744d120")
 	)
 	(label "U0RXD"
-		(at 157.48 170.18 270)
+		(at 134.62 170.18 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "fff2d3a7-c6e8-59e6-bfee-89aac0a410c0")
+		(uuid "eb71c3c0-c40c-59dd-b831-709ca9952da8")
+	)
+	(label "BOOT"
+		(at 88.9 170.18 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f721a726-dec2-56ec-ad33-cf581d815944")
 	)
 	(global_label "KEY_COL2"
 		(shape input)
@@ -2254,6 +2254,28 @@
 		(uuid "005c64d6-c17b-5807-ad3c-6befd73bb20d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 160.02 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "CHIP_PU"
+		(shape passive)
+		(at 66.04 170.18 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1e3b3ca9-b33a-5281-8ebb-a1ded8094e7d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 66.04 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2430,28 +2452,6 @@
 		(uuid "66921a6e-a206-53b9-be54-656e947bec2d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 246.38 74.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "CHIP_PU"
-		(shape passive)
-		(at 88.9 170.18 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "726e8578-187c-589f-a8f2-ed46a256c197")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 88.9 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2816,7 +2816,7 @@
 	)
 	(symbol
 		(lib_id "soundbox:TestPoint")
-		(at 134.62 167.64 0)
+		(at 157.48 167.64 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2826,7 +2826,7 @@
 		(dnp no)
 		(uuid "002aba03-d11f-56d2-8712-7f5bd89f40bb")
 		(property "Reference" "TP10"
-			(at 134.62 162.179 0)
+			(at 157.48 162.179 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2836,7 +2836,7 @@
 			)
 		)
 		(property "Value" "U0TXD"
-			(at 134.62 167.64 0)
+			(at 157.48 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2847,7 +2847,7 @@
 			)
 		)
 		(property "Footprint" "soundbox:TestPoint_Pad_D1.5mm"
-			(at 134.62 167.64 0)
+			(at 157.48 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2858,7 +2858,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 134.62 167.64 0)
+			(at 157.48 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2869,7 +2869,7 @@
 			)
 		)
 		(property "Description" "test pad U0TXD"
-			(at 134.62 167.64 0)
+			(at 157.48 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3506,7 +3506,7 @@
 	)
 	(symbol
 		(lib_id "soundbox:TestPoint")
-		(at 111.76 167.64 0)
+		(at 88.9 167.64 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3516,7 +3516,7 @@
 		(dnp no)
 		(uuid "6761c195-1548-5f09-b3e3-fb4cbc644931")
 		(property "Reference" "TP9"
-			(at 111.76 162.179 0)
+			(at 88.9 162.179 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3526,7 +3526,7 @@
 			)
 		)
 		(property "Value" "BOOT"
-			(at 111.76 167.64 0)
+			(at 88.9 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3537,7 +3537,7 @@
 			)
 		)
 		(property "Footprint" "soundbox:TestPoint_Pad_D1.5mm"
-			(at 111.76 167.64 0)
+			(at 88.9 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3548,7 +3548,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 111.76 167.64 0)
+			(at 88.9 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3559,7 +3559,7 @@
 			)
 		)
 		(property "Description" "test pad BOOT"
-			(at 111.76 167.64 0)
+			(at 88.9 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3583,7 +3583,7 @@
 	)
 	(symbol
 		(lib_id "soundbox:GND")
-		(at 66.04 170.18 0)
+		(at 111.76 170.18 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3593,7 +3593,7 @@
 		(dnp no)
 		(uuid "6b5ab4d6-731a-533f-9fa3-9965932ee197")
 		(property "Reference" "#PWR406"
-			(at 66.04 165.1 0)
+			(at 111.76 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3604,7 +3604,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 66.04 173.863 0)
+			(at 111.76 173.863 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3614,7 +3614,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 66.04 170.18 0)
+			(at 111.76 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3625,7 +3625,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 170.18 0)
+			(at 111.76 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3636,7 +3636,7 @@
 			)
 		)
 		(property "Description" "power net"
-			(at 66.04 170.18 0)
+			(at 111.76 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3851,7 +3851,7 @@
 	)
 	(symbol
 		(lib_id "soundbox:TestPoint")
-		(at 88.9 167.64 0)
+		(at 66.04 167.64 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3861,7 +3861,7 @@
 		(dnp no)
 		(uuid "a3c2fc28-237c-560e-a47b-4837305233bd")
 		(property "Reference" "TP8"
-			(at 88.9 162.179 0)
+			(at 66.04 162.179 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3871,7 +3871,7 @@
 			)
 		)
 		(property "Value" "CHIP_PU"
-			(at 88.9 167.64 0)
+			(at 66.04 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3882,7 +3882,7 @@
 			)
 		)
 		(property "Footprint" "soundbox:TestPoint_Pad_D1.5mm"
-			(at 88.9 167.64 0)
+			(at 66.04 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3893,7 +3893,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 88.9 167.64 0)
+			(at 66.04 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3904,7 +3904,7 @@
 			)
 		)
 		(property "Description" "test pad CHIP_PU"
-			(at 88.9 167.64 0)
+			(at 66.04 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4159,7 +4159,7 @@
 	)
 	(symbol
 		(lib_id "soundbox:TestPoint")
-		(at 157.48 167.64 0)
+		(at 134.62 167.64 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4169,7 +4169,7 @@
 		(dnp no)
 		(uuid "d5d8351d-2e34-5461-b36f-671a37b61f8f")
 		(property "Reference" "TP11"
-			(at 157.48 162.179 0)
+			(at 134.62 162.179 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4179,7 +4179,7 @@
 			)
 		)
 		(property "Value" "U0RXD"
-			(at 157.48 167.64 0)
+			(at 134.62 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4190,7 +4190,7 @@
 			)
 		)
 		(property "Footprint" "soundbox:TestPoint_Pad_D1.5mm"
-			(at 157.48 167.64 0)
+			(at 134.62 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4201,7 +4201,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 157.48 167.64 0)
+			(at 134.62 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4212,7 +4212,7 @@
 			)
 		)
 		(property "Description" "test pad U0RXD"
-			(at 157.48 167.64 0)
+			(at 134.62 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4313,7 +4313,7 @@
 	)
 	(symbol
 		(lib_id "soundbox:TestPoint")
-		(at 66.04 167.64 0)
+		(at 111.76 167.64 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4323,7 +4323,7 @@
 		(dnp no)
 		(uuid "f5173378-5ff8-5109-9096-44a810908c5b")
 		(property "Reference" "TP5"
-			(at 66.04 162.179 0)
+			(at 111.76 162.179 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4333,7 +4333,7 @@
 			)
 		)
 		(property "Value" "GND at U1"
-			(at 66.04 167.64 0)
+			(at 111.76 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4344,7 +4344,7 @@
 			)
 		)
 		(property "Footprint" "soundbox:TestPoint_Pad_D1.5mm"
-			(at 66.04 167.64 0)
+			(at 111.76 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4355,7 +4355,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 66.04 167.64 0)
+			(at 111.76 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4366,7 +4366,7 @@
 			)
 		)
 		(property "Description" "test pad GND at U1"
-			(at 66.04 167.64 0)
+			(at 111.76 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

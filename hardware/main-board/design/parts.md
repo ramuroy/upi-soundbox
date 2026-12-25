@@ -7,6 +7,7 @@ recommendation in `owner-decisions.md` n: going ahead as recommended; owner may 
 - **TYP** marks a figure the maker does not guarantee. Everything else is a stated minimum or maximum.
 - Stock is DigiKey India. Dates: **D** = 25 Dec 2026, **O** = 2 Oct 2026. Prices in ₹ for 1 / 10 / 100, before tax.
 - D figures came through a page reader, not a manual visit. Check stock again when ordering.
+- Every part at every shop, with fallbacks and cost per unit: [`../sourcing/2026-12-25/`](../sourcing/2026-12-25/README.md).
 
 ## 1. Semiconductors and module
 
@@ -28,11 +29,11 @@ recommendation in `owner-decisions.md` n: going ahead as recommended; owner may 
 | L1 | **DFE252012F-2R2M=P2** | Murata | 2.2 µH ±20 %, ≤ 82 mΩ, 3.3 A saturation (`murata-DFE252012F-spec-JETE243A-0017D-01.pdf` p.2) | 2.27 A peak with the output shorted: 1.45 × | O: 180 353; 23.89 / 19.87. Murata's "recommended: NO" flag is **UNVERIFIED** |
 | J1 | **USB4105-GF-A** | GCT | VBUS 5 A together, CC 1.25 A, 48 V, −40 to 85 °C (`gct-USB4105-spec-revA3.pdf` p.2) | 1.98 A: 2.5 × | O: 116 353; 76.44 / 64.59; Active |
 | J2 | **54132-4062** | Molex | 0.5 A per contact (`molex-54132-PS-54132-061-revD.pdf` p.1); 20 actuator cycles (p.3) | 0.124 A on the LED-A pin: 4 × | O: 29 613; 236.96 / 201.23; Active |
-| J3 | **B2B-XH-A(LF)(SN)**, XHP-2, 2 × SXH-001T-P0.6 | JST | 3 A at AWG 22 (`jst-XH-catalog-eXH-2025-07.pdf` p.1) | 1.02 A | O: 293 978 / 244 319; 9.56 / 9.56. Crimp contact stock **not checked** |
-| DS1 | **NHD-2.8-240320AF-CSXP-F, part revision Rev1B only** (OD 6) | Newhaven | IOVDD ≤ 3.3 V (`newhaven-NHD-2.8-240320AF-CSXP-F-rev11.pdf` p.7); backlight 160 mA TYP, no maximum published | 3.239 V; 124 mA | D: 298; 2 685.16; 18 weeks. Single source |
-| SW1–SW16 | **B3W-4150** (OD 2) | Omron/Aratas | 1–50 mA, 3–24 V (`aratas-omron-B3W-A075-E1-08.pdf` p.2); 3 000 000 operations (p.2) | 1.21–1.53 mA, ≥ 3.135 V | D: 599; 113.21 / 96.09 / 79.61; 26 weeks. 599 pieces = 37 boards |
+| J3 | **B2B-XH-A(LF)(SN)**, XHP-2, 2 × SXH-001T-P0.6 | JST | 3 A at AWG 22 (`jst-XH-catalog-eXH-2025-07.pdf` p.1) | 1.02 A | O: 293 978 / 244 319; 9.56 / 9.56. Contact D: Mouser 554 192 |
+| DS1 | **NHD-2.8-240320AF-CSXP-F, part revision Rev1B only** (OD 6) | Newhaven | IOVDD ≤ 3.3 V (`newhaven-NHD-2.8-240320AF-CSXP-F-rev11.pdf` p.7); backlight 160 mA TYP, no maximum published | 3.239 V; 124 mA | D: 298, and 1 316 at Mouser; 2 685.16; 18 weeks. Single source |
+| SW1–SW16 | **B3W-4150** (OD 2) | Omron/Aratas | 1–50 mA, 3–24 V (`aratas-omron-B3W-A075-E1-08.pdf` p.2); 3 000 000 operations (p.2) | 1.21–1.53 mA, ≥ 3.135 V | D: 599; 113.21 / 96.09 / 79.61; 26 weeks. 599 pieces = 37 boards; Mouser has 1 687 = 105 boards |
 | – | Key tops **B32-1310** and colours -1350, -1380, -1330 | Omron/Aratas | Fits the projected plunger (`aratas-omron-B32-A077-E1-08.pdf`) | – | O: 9 470; 35.35 / 31.72 |
-| LS1 | **FRS 7 - 8 OHM**, article 2012 (OD 3) | Visaton | 8 W, 88 dB at 1 W/1 m (`visaton-FRS-7-2011-2012.pdf` p.1) | 6.0 W in the worst fault with the coil 20 % low (assumed) | D: listed at 1 668.17; **stock UNVERIFIED**. A second search did not list it |
+| LS1 | **FRS 7 - 8 OHM**, article 2012 (OD 3) | Visaton | 8 W, 88 dB at 1 W/1 m (`visaton-FRS-7-2011-2012.pdf` p.1) | 6.0 W in the worst fault with the coil 20 % low (assumed) | D: 938 (unverified) at 1 668.17; Mouser 120 at 1 700; 11 weeks |
 
 ## 3. Capacitors (Murata, soft termination, AEC-Q200) (OD 4)
 

@@ -30,8 +30,8 @@ record uses the recommended option. Figures are datasheet limits unless marked T
 | Stock, price | 10 636, ₹122.56 | 11 634, ₹162.79 |
 
 - **Recommend B.** A wrong 9–12 V adapter is the likely mistake in a shop, and A overheats there.
-- Both stay off after an overload until replugged. TPS25974ARPWR restarts by itself and fits the same pads, but has no
-  stock until February 2027.
+- Both stay off after an overload until replugged. TPS25974ARPWR restarts by itself and fits the same pads: a
+  fallback if B runs out (Mouser 43 860).
 - **If you choose A:** U2, R3–R5, C12 change, R11, R12, C13, C14, C17 go, and SMAJ12A-E3/61 is added at J1.
 
 ## 2. Keypad switch
@@ -63,7 +63,7 @@ record uses the recommended option. Figures are datasheet limits unless marked T
 | Temperature | −40 to 100 °C | −20 to 50 °C |
 | Coil data | 7.2 Ω, 0.6 mH (product page) | None published |
 | Depth | 32 mm | 29 mm |
-| Stock, price | Listed at ₹1 668.17, **stock not confirmed** | 2 029, ₹779.35, plus ₹34.62 for the resistor |
+| Stock, price | DigiKey 938 (unverified), ₹1 668; Mouser 120, ₹1 700 | 2 029, ₹779.35, plus ₹34.62 for the resistor |
 
 - **Recommend A.** B can leave a very hot resistor inside a plastic case. The screw holes match (75.5 mm diagonal).
 - Not proven for either: steady DC in a coil that cannot move.
@@ -103,7 +103,7 @@ record uses the recommended option. Figures are datasheet limits unless marked T
 
 ## 6. Display: one source
 
-- Only Newhaven makes this panel. 298 in stock, 18 weeks. No drop-in second source was found.
+- Only Newhaven makes this panel. Mouser has 1 316, DigiKey 298 (unverified), 18 weeks. No drop-in second source was found.
 - Panels before December 2024 (Rev1A) have no SPI. The order code is the same.
 - **Recommend:** accept it, buy the panels for a build before ordering boards, and write "Rev1B only" on the order.
 - **If you want a second source:** the board needs another connector and case window. NHD-2.4-240320AF-CSXP is the nearest
@@ -125,6 +125,7 @@ record uses the recommended option. Figures are datasheet limits unless marked T
 
 ## 9. Certification
 
-- Not checked: whether a payment terminal falls under BIS compulsory registration, and which radio and safety tests apply.
-- **No recommendation can be backed by a source yet.** The design keeps the pads a test lab needs.
-- What could change: clearances, case material, surge protection at the USB port.
+- Researched on 25 December 2026: [`india-compliance.md`](../../../docs/research/india-compliance.md). Not legal advice.
+- A prototype and a sandbox demo need nothing filed, as far as we found. A sale very likely needs BIS registration.
+- **Recommend:** build the prototype now. Nothing in the rules changes a part of the circuit.
+- What could change it: no Indian type approval (ETA) for the radio module. Look that up before buying more than a few.
