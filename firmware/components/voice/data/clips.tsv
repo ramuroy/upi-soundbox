@@ -1,0 +1,224 @@
+# clips.tsv - the voice clip table. THE ONE SOURCE OF TRUTH.
+#
+# Read by firmware/tools/voicepack.py at run time. The C enum and table
+# (include/sb_voice_clips.h, src/sb_voice_clips.c) are generated from this
+# file by "voicepack.py gen-c" and committed; host tests prove that the
+# three agree. After editing this file run:  python3 firmware/tools/voicepack.py gen-c
+#
+# Columns, separated by one TAB:  id  stem  lang  text  transliteration
+#   id     decimal, stable for ever. NEVER renumber or reuse an ID: packs
+#          in the field are indexed by it. Ranges:
+#            0            no clip
+#            1..255       reserved
+#            256..1023    English (256+n is the number word n; 512.. phrases)
+#            1024..2047   Hindi   (1024+n is the number n, 1..99; 1280.. phrases)
+#            2048..       1024 IDs for each further language
+#   stem   file name without ".wav" for "voicepack.py build"; also the C
+#          name: SB_CLIP_<STEM IN UPPER CASE>.
+#   lang   en or hi
+#   text   exactly what the speaker says (English, or Hindi in Devanagari)
+#   transliteration   Latin-letter reading (for English, the text again)
+#
+# Hindi numbers 1 to 99 and sau: the standard forms of the Central Hindi
+# Directorate, Ministry of Education, Government of India, in
+# "Devanagari Lipi evam Hindi Vartani ka Manakikaran", revised edition 2024,
+# section 4.1 "sankhyavachak shabd" (printed page 35),
+# https://chd.education.gov.in/sites/default/files/devanagarilipiandhindivartanikamankikaran.pdf
+# (fetched 25 Dec 2026, SHA-256 3d9d76da8a532b8a798d02d6afa4cd2bd9e9c491727d3223bed3fb62cdd897d3).
+# The 100 words below were compared with that table by script (pdftotext,
+# then a word-for-word comparison after Unicode NFC): all 100 are equal.
+# Cross-checked the same day, also by script, against
+# en.wiktionary.org Module:number_list/data/hi (the "cardinal" entries) and
+# omniglot.com/language/numbers/hindi.htm. All three sources agree on 89 of
+# the 99 words. Where they differ the Directorate's form is used:
+#   5  paanch (Omniglot writes it with anusvara; same sound)
+#   44 chauvaalees (Wiktionary: chavaalees; Omniglot: chauntaalees)
+#   51 ikyaavan, 53 tirpan, 54 chauvan, 91 ikyaanave (Omniglot: ikyaaban,
+#      tirepan, chauban, ikyaanabe)
+#   79 unaasee (Wiktionary: unyaasee)   87 sataasee (Wiktionary: sattaasee)
+#   88 athaasee (Wiktionary: atthaasee) 95 pachaanave (Wiktionary: panchaanave)
+# 31 is ikatees; Wiktionary lists ikattees first and ikatees second.
+# 6 is chhah (not the older spelling with visarga). 1000 is written with the
+# nukta (hazaar), as Wiktionary and Omniglot do; the Directorate's table
+# prints it without. laakh and karod are the same in all three.
+# The Hindi PHRASES (IDs 1280 and up) and the words rupaye, rupaya, paise,
+# paisa were written for this project. They have NOT been checked by a
+# native speaker yet.
+# The transliteration is a plain reading aid: doubled vowels are long, a
+# hyphen separates two vowels that are spoken apart. In the phrases and in
+# rupaya and paisa, a long "a" at the end of a word is written with one
+# letter (rupaya, hua, gaya), as is usual in Latin-letter Hindi. The 100
+# number words were also checked by a mechanical Devanagari-to-Latin
+# conversion: every one matches its transliteration.
+#
+# How the firmware joins the clips (sb_voice.c):
+#   English: "Payment received." + amount, where the amount is
+#            "one hundred twenty five" "rupees" "and" "fifty" "paise".
+#   Hindi:   amount + "praapt hue" ("praapt hua" for exactly one rupee or one
+#            paisa); a late payment starts with "der se bhugtaan".
+#   The whole-sentence clips hi_payment_received and
+#   hi_late_payment_received are used when no amount is spoken.
+#
+# No brand names in any clip.
+257	en_1	en	one	one
+258	en_2	en	two	two
+259	en_3	en	three	three
+260	en_4	en	four	four
+261	en_5	en	five	five
+262	en_6	en	six	six
+263	en_7	en	seven	seven
+264	en_8	en	eight	eight
+265	en_9	en	nine	nine
+266	en_10	en	ten	ten
+267	en_11	en	eleven	eleven
+268	en_12	en	twelve	twelve
+269	en_13	en	thirteen	thirteen
+270	en_14	en	fourteen	fourteen
+271	en_15	en	fifteen	fifteen
+272	en_16	en	sixteen	sixteen
+273	en_17	en	seventeen	seventeen
+274	en_18	en	eighteen	eighteen
+275	en_19	en	nineteen	nineteen
+276	en_20	en	twenty	twenty
+286	en_30	en	thirty	thirty
+296	en_40	en	forty	forty
+306	en_50	en	fifty	fifty
+316	en_60	en	sixty	sixty
+326	en_70	en	seventy	seventy
+336	en_80	en	eighty	eighty
+346	en_90	en	ninety	ninety
+356	en_hundred	en	hundred	hundred
+357	en_thousand	en	thousand	thousand
+358	en_lakh	en	lakh	lakh
+359	en_crore	en	crore	crore
+360	en_rupees	en	rupees	rupees
+361	en_rupee	en	rupee	rupee
+362	en_paise	en	paise	paise
+363	en_paisa	en	paisa	paisa
+364	en_and	en	and	and
+512	en_payment_received	en	Payment received.	Payment received.
+513	en_late_payment_received	en	Late payment received.	Late payment received.
+514	en_payment_failed	en	Payment failed.	Payment failed.
+515	en_amount_mismatch	en	Amount mismatch. Check with customer.	Amount mismatch. Check with customer.
+516	en_unmatched_payment	en	A payment arrived that matches no sale. Please check.	A payment arrived that matches no sale. Please check.
+517	en_use_adapter	en	Use a 5 volt USB-C adapter for full volume.	Use a 5 volt USB-C adapter for full volume.
+518	en_wifi_connected	en	Wi-Fi connected.	Wi-Fi connected.
+519	en_wifi_not_connected	en	Wi-Fi not connected.	Wi-Fi not connected.
+1025	hi_1	hi	एक	ek
+1026	hi_2	hi	दो	do
+1027	hi_3	hi	तीन	teen
+1028	hi_4	hi	चार	chaar
+1029	hi_5	hi	पाँच	paanch
+1030	hi_6	hi	छह	chhah
+1031	hi_7	hi	सात	saat
+1032	hi_8	hi	आठ	aath
+1033	hi_9	hi	नौ	nau
+1034	hi_10	hi	दस	das
+1035	hi_11	hi	ग्यारह	gyaarah
+1036	hi_12	hi	बारह	baarah
+1037	hi_13	hi	तेरह	terah
+1038	hi_14	hi	चौदह	chaudah
+1039	hi_15	hi	पंद्रह	pandrah
+1040	hi_16	hi	सोलह	solah
+1041	hi_17	hi	सत्रह	satrah
+1042	hi_18	hi	अठारह	athaarah
+1043	hi_19	hi	उन्नीस	unnees
+1044	hi_20	hi	बीस	bees
+1045	hi_21	hi	इक्कीस	ikkees
+1046	hi_22	hi	बाईस	baa-ees
+1047	hi_23	hi	तेईस	te-ees
+1048	hi_24	hi	चौबीस	chaubees
+1049	hi_25	hi	पच्चीस	pachchees
+1050	hi_26	hi	छब्बीस	chhabbees
+1051	hi_27	hi	सत्ताईस	sattaa-ees
+1052	hi_28	hi	अट्ठाईस	atthaa-ees
+1053	hi_29	hi	उनतीस	untees
+1054	hi_30	hi	तीस	tees
+1055	hi_31	hi	इकतीस	ikatees
+1056	hi_32	hi	बत्तीस	battees
+1057	hi_33	hi	तैंतीस	taintees
+1058	hi_34	hi	चौंतीस	chauntees
+1059	hi_35	hi	पैंतीस	paintees
+1060	hi_36	hi	छत्तीस	chhattees
+1061	hi_37	hi	सैंतीस	saintees
+1062	hi_38	hi	अड़तीस	adtees
+1063	hi_39	hi	उनतालीस	untaalees
+1064	hi_40	hi	चालीस	chaalees
+1065	hi_41	hi	इकतालीस	iktaalees
+1066	hi_42	hi	बयालीस	bayaalees
+1067	hi_43	hi	तैंतालीस	taintaalees
+1068	hi_44	hi	चौवालीस	chauvaalees
+1069	hi_45	hi	पैंतालीस	paintaalees
+1070	hi_46	hi	छियालीस	chhiyaalees
+1071	hi_47	hi	सैंतालीस	saintaalees
+1072	hi_48	hi	अड़तालीस	adtaalees
+1073	hi_49	hi	उनचास	unchaas
+1074	hi_50	hi	पचास	pachaas
+1075	hi_51	hi	इक्यावन	ikyaavan
+1076	hi_52	hi	बावन	baavan
+1077	hi_53	hi	तिरपन	tirpan
+1078	hi_54	hi	चौवन	chauvan
+1079	hi_55	hi	पचपन	pachpan
+1080	hi_56	hi	छप्पन	chhappan
+1081	hi_57	hi	सत्तावन	sattaavan
+1082	hi_58	hi	अट्ठावन	atthaavan
+1083	hi_59	hi	उनसठ	unsath
+1084	hi_60	hi	साठ	saath
+1085	hi_61	hi	इकसठ	iksath
+1086	hi_62	hi	बासठ	baasath
+1087	hi_63	hi	तिरसठ	tirsath
+1088	hi_64	hi	चौंसठ	chaunsath
+1089	hi_65	hi	पैंसठ	painsath
+1090	hi_66	hi	छियासठ	chhiyaasath
+1091	hi_67	hi	सड़सठ	sadsath
+1092	hi_68	hi	अड़सठ	adsath
+1093	hi_69	hi	उनहत्तर	unhattar
+1094	hi_70	hi	सत्तर	sattar
+1095	hi_71	hi	इकहत्तर	ikhattar
+1096	hi_72	hi	बहत्तर	bahattar
+1097	hi_73	hi	तिहत्तर	tihattar
+1098	hi_74	hi	चौहत्तर	chauhattar
+1099	hi_75	hi	पचहत्तर	pachhattar
+1100	hi_76	hi	छिहत्तर	chhihattar
+1101	hi_77	hi	सतहत्तर	sathattar
+1102	hi_78	hi	अठहत्तर	athhattar
+1103	hi_79	hi	उनासी	unaasee
+1104	hi_80	hi	अस्सी	assee
+1105	hi_81	hi	इक्यासी	ikyaasee
+1106	hi_82	hi	बयासी	bayaasee
+1107	hi_83	hi	तिरासी	tiraasee
+1108	hi_84	hi	चौरासी	chauraasee
+1109	hi_85	hi	पचासी	pachaasee
+1110	hi_86	hi	छियासी	chhiyaasee
+1111	hi_87	hi	सतासी	sataasee
+1112	hi_88	hi	अठासी	athaasee
+1113	hi_89	hi	नवासी	navaasee
+1114	hi_90	hi	नब्बे	nabbe
+1115	hi_91	hi	इक्यानवे	ikyaanave
+1116	hi_92	hi	बानवे	baanave
+1117	hi_93	hi	तिरानवे	tiraanave
+1118	hi_94	hi	चौरानवे	chauraanave
+1119	hi_95	hi	पचानवे	pachaanave
+1120	hi_96	hi	छियानवे	chhiyaanave
+1121	hi_97	hi	सत्तानवे	sattaanave
+1122	hi_98	hi	अट्ठानवे	atthaanave
+1123	hi_99	hi	निन्यानवे	ninyaanave
+1124	hi_sau	hi	सौ	sau
+1125	hi_hazaar	hi	हज़ार	hazaar
+1126	hi_laakh	hi	लाख	laakh
+1127	hi_karod	hi	करोड़	karod
+1128	hi_rupaye	hi	रुपये	rupaye
+1129	hi_rupaya	hi	रुपया	rupaya
+1130	hi_paise	hi	पैसे	paise
+1131	hi_paisa	hi	पैसा	paisa
+1280	hi_payment_received	hi	भुगतान प्राप्त हुआ	bhugtaan praapt hua
+1281	hi_late_payment_received	hi	देर से भुगतान प्राप्त हुआ	der se bhugtaan praapt hua
+1282	hi_payment_failed	hi	भुगतान विफल हुआ	bhugtaan viphal hua
+1283	hi_amount_mismatch	hi	राशि मेल नहीं खाती, ग्राहक से जाँच करें	raashi mel nahin khaatee, graahak se jaanch karen
+1284	hi_unmatched_payment	hi	एक भुगतान आया है जो किसी बिक्री से मेल नहीं खाता, कृपया जाँच करें	ek bhugtaan aaya hai jo kisee bikree se mel nahin khaata, kripaya jaanch karen
+1285	hi_use_adapter	hi	पूरी आवाज़ के लिए पाँच वोल्ट का यूएसबी-सी अडैप्टर लगाएँ	pooree aavaaz ke liye paanch volt ka USB-C adaptor lagaayen
+1286	hi_wifi_connected	hi	वाई-फ़ाई जुड़ गया	vaaee-faaee jud gaya
+1287	hi_wifi_not_connected	hi	वाई-फ़ाई नहीं जुड़ा	vaaee-faaee nahin juda
+1288	hi_late_payment	hi	देर से भुगतान	der se bhugtaan
+1289	hi_praapt_hue	hi	प्राप्त हुए	praapt hue
+1290	hi_praapt_hua	hi	प्राप्त हुआ	praapt hua

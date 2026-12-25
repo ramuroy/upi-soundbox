@@ -1,0 +1,9 @@
+# Python packages for the host tests in this folder (test_*.py).
+# Exact versions, so a test run next year uses the same decoder as today.
+# Installed into host_tests/.venv by "make py" (uv). Nothing here ships on the device.
+#
+# zxing-cpp: the ZXing C++ barcode library with its Python binding (Apache-2.0).
+# Used only by test_qr_decode.py, as a QR decoder that shares no code with the
+# encoder the firmware uses. It has no dependencies of its own. Wheels exist for
+# CPython 3.13 and 3.15 on Linux x86-64 (checked 2026-12-25).
+zxing-cpp==3.2.2

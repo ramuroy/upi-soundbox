@@ -1,0 +1,5 @@
+# Host test build output and the Python virtual environment: never committed.
+host_tests/build/
+host_tests/.venv/
+__pycache__/
+*.sbvp
