@@ -283,7 +283,7 @@ Labelled round pads on one side. 40 in total.
 | # | Rule |
 |---|---|
 | F1 | Start with backlight and amplifier off. Wait 30 ms, then read CC, before the radio starts. One decision only: under 328 mV at the pin (or within 15 mV of it) = 500 mA source |
-| F2 | On a 500 mA source: backlight ≤ 25 %, audio about 8 dB down. Start each sound 100 ms late, so the radio has answered on the air first, and cap Wi-Fi at 13 dBm. Software cannot keep the radio silent: it answers the access point by itself. The chip cannot tell a supply dip from switching on, so write a note in flash before each sound and take it back after it. A note found at start-up means a restart during a sound: step down (UP-036) |
+| F2 | On a 500 mA source: backlight ≤ 25 %, audio about 8 dB down. Start each sound 100 ms late, so the radio has answered on the air first, and cap Wi-Fi at 13 dBm. Software cannot keep the radio silent: it answers the access point by itself. The chip cannot tell a supply dip from switching on, so write a note in flash before each sound and take it back after it. A note found at start-up means a restart during a sound: step down each time, in the end to no sound with the payment on the screen until a key is pressed. The steps are in `firmware/README.md` (UP-036) |
 | F3 | Never enable a pull, or drive, GPIO1 or GPIO2 |
 | F4 | Write eFuses only with the radio, audio and backlight off |
 | F5 | Never burn `EFUSE_STRAP_JTAG_SEL`. Burn `EFUSE_VDD_SPI_FORCE` + `TIEH` and `EFUSE_DIS_USB_OTG_DOWNLOAD_MODE` at provisioning |

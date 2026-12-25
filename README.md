@@ -69,7 +69,7 @@ with the real firmware in an emulator.
 - The device accepts only authenticated messages from the backend, so a forged message cannot make
   it announce a payment.
 - Secure Boot and flash encryption on the ESP32, so the firmware and stored credentials can't be
-  swapped or read out.
+  swapped, or read out by software or over USB.
 
 ## Hardware (designed, not built)
 

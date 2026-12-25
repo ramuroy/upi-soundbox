@@ -8,7 +8,7 @@ firmware, the circuit board and the case. Nothing has been built, ordered or pri
 | Part | State |
 |---|---|
 | Backend | Written and tested (885 tests). The findings of two independent reviews are fixed, apart from a short list. It has never talked to a live gateway |
-| Firmware | Written. It runs in an emulator against the real backend. The findings of two reviews are fixed. No real ESP32 has run it |
+| Firmware | Written. It runs in an emulator against the real backend. The findings of two reviews are fixed, with a menu PIN left to the owner. No real ESP32 has run it |
 | Circuit board | Schematic reviewed twice. Board fully routed, files for the board maker written. **No second person has reviewed the board layout** |
 | Case | Designed. One fault is open: a USB plug with an angled body does not go in fully. Nothing printed |
 | Payment gateway | Mock gateway only. Cashfree's sandbox adapter is written but has not called Cashfree yet |
@@ -32,8 +32,7 @@ Read alongside this:
 - The two reviews of the drawn schematic:
   [signals](../hardware/main-board/reviews/2026-12-25-schematic-review-signals/README.md) and
   [power](../hardware/main-board/reviews/2026-12-25-schematic-review-power/README.md).
-
-- The reviews of 25 December: [security](reviews/2026-12-25-security-review/README.md),
+- The software reviews of 25 December: [security](reviews/2026-12-25-security-review/README.md),
   [backend correctness](../backend/reviews/2026-12-25-correctness/README.md) and
   [firmware robustness](../firmware/reviews/2026-12-25-review-robustness/README.md). Each folder has a resolution file: what
   was fixed, how it is proved, and what is open.
@@ -148,7 +147,7 @@ Read alongside this:
 
 ### 1. Software, can start at once on any PC
 
-1. **A new independent look at the changed code.** Both reviews were made before the fixes.
+1. **A new independent look at the changed code.** All three reviews were made before the fixes.
 2. **Five small faults that random testing found** ([list with proposed fixes](../firmware/host_tests/fuzz/results/README.md)). None can
    announce a false payment:
    - firmware: a number limit in `sb_json.c`, and a slow step up to a stronger charger in `sb_power.c`
@@ -181,7 +180,8 @@ Read alongside this:
 ### 4. Needs the owner
 
 1. **One sale in Cashfree's sandbox** with the owner's own sandbox keys (`backend/README.md` gives the command).
-2. **Choose a voice by ear,** then record or make the clips and build the real voice pack.
+2. **Choose a voice by ear,** then record or make the clips and build the real voice pack. Four clips are new: "Last payment" and "Test", in
+   English and Hindi.
 
 ### 5. With the first board
 
@@ -203,7 +203,7 @@ Read alongside this:
 | Maximum backlight current of the NHD-2.8 panel | Owner e-mails Newhaven |
 | Can PCB Power assemble the leadless parts on a board this long? Their pages contradict each other | Ask PCB Power (question 3 in the order notes) |
 | Is a conformal coat needed around the keys? | Pour water over the first printed case. The coat must not be silicone |
-| Does the display's 15 mm clearance rule for the antenna hold in the case? | Measure the radio range. The plastic is 2.8 mm from the antenna |
+| Does the Wi-Fi reach far enough inside the case? Its plastic is 2.8 mm from the antenna; Espressif advises 15 mm | Measure the range with the first board in a printed case |
 | How many devices can one server carry? | Not measured yet |
 
 ## Owner action items
@@ -229,7 +229,10 @@ Read alongside this:
 
 ```sh
 git clone https://github.com/ramuroy/upi-soundbox && cd upi-soundbox
-git checkout build-out                # or, in an existing copy: git pull
+git checkout build-out
+
+# in a copy that is already there:
+git fetch && git checkout build-out && git pull
 ```
 
 1. Read this page, then the status table at the top of [`decisions.md`](decisions.md).
