@@ -41,6 +41,9 @@
  *                                               the amount is exactly one
  *                                               rupee or exactly one paisa)
  *               "der se bhugtaan" + amount + "praapt hue"   (late payment)
+ *     Repeat key  "Last payment."  + amount            (English)
+ *               "pichhla bhugtaan" + amount             (Hindi)
+ *               never the word "received": nobody has just paid
  * Every other announcement is one whole-sentence clip and never carries an
  * amount. With SB_LANG_MODE_EN_HI the English list comes first, then the
  * Hindi list.
@@ -93,12 +96,14 @@ typedef enum {
     SB_VOICE_USE_ADAPTER,           /* weak USB power (UP-008) */
     SB_VOICE_WIFI_CONNECTED,
     SB_VOICE_WIFI_NOT_CONNECTED,
+    SB_VOICE_LAST_PAYMENT,          /* the Repeat key; with the amount */
     SB_VOICE_KIND_COUNT
 } sb_voice_kind_t;
 
 /*
- * Pass this as the amount of SB_VOICE_PAYMENT_RECEIVED or
- * SB_VOICE_LATE_PAYMENT_RECEIVED to get the sentence alone, with no amount.
+ * Pass this as the amount of SB_VOICE_PAYMENT_RECEIVED,
+ * SB_VOICE_LATE_PAYMENT_RECEIVED or SB_VOICE_LAST_PAYMENT to get the sentence
+ * alone, with no amount.
  */
 #define SB_VOICE_NO_AMOUNT UINT64_MAX
 
@@ -119,7 +124,7 @@ sb_voice_status_t sb_voice_amount(sb_lang_t lang, sb_paise_t paise, sb_clip_id_t
 
 /*
  * The clips of one announcement in one language.
- * paise is used only by the two payment kinds: 1..SB_PAISE_HARD_MAX, or
+ * paise is used only by the three payment kinds: 1..SB_PAISE_HARD_MAX, or
  * SB_VOICE_NO_AMOUNT. The other kinds ignore it.
  * On any error nothing is written to out and *count is 0.
  */

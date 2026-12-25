@@ -8,9 +8,9 @@
 #define SB_VOICE_CLIPS_H
 
 /* Number of clips in the table, in total and for each language. */
-#define SB_VOICE_CLIP_COUNT 162u
-#define SB_VOICE_CLIP_COUNT_EN 44u
-#define SB_VOICE_CLIP_COUNT_HI 118u
+#define SB_VOICE_CLIP_COUNT 166u
+#define SB_VOICE_CLIP_COUNT_EN 46u
+#define SB_VOICE_CLIP_COUNT_HI 120u
 
 /* ID ranges. A number word n has the ID <base> + n. */
 #define SB_CLIP_EN_BASE 256
@@ -65,6 +65,8 @@ enum {
     SB_CLIP_EN_USE_ADAPTER           =  517, /* Use a 5 volt USB-C adapter for full volume. */
     SB_CLIP_EN_WIFI_CONNECTED        =  518, /* Wi-Fi connected. */
     SB_CLIP_EN_WIFI_NOT_CONNECTED    =  519, /* Wi-Fi not connected. */
+    SB_CLIP_EN_LAST_PAYMENT          =  520, /* Last payment. */
+    SB_CLIP_EN_TEST                  =  521, /* Test. */
     SB_CLIP_HI_1                     = 1025, /* ek */
     SB_CLIP_HI_2                     = 1026, /* do */
     SB_CLIP_HI_3                     = 1027, /* teen */
@@ -183,6 +185,8 @@ enum {
     SB_CLIP_HI_LATE_PAYMENT          = 1288, /* der se bhugtaan */
     SB_CLIP_HI_PRAAPT_HUE            = 1289, /* praapt hue */
     SB_CLIP_HI_PRAAPT_HUA            = 1290, /* praapt hua */
+    SB_CLIP_HI_LAST_PAYMENT          = 1291, /* pichhla bhugtaan */
+    SB_CLIP_HI_TEST                  = 1292, /* test */
     SB_CLIP_ID_LIMIT = 65536 /* IDs are below this: they fit sb_clip_id_t */
 };
 

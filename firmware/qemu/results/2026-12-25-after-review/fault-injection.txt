@@ -1,0 +1,113 @@
+Fault injection on the firmware host tests, 25 December 2026, after the review. Tool: host_tests/py/fault_injection.py
+Plain build, SB_FUZZ_ITERS=40000. The results before the review are in host_tests/fault-injection-results.txt.
+
+The one missed fault cannot happen: enter_idle() forgets the sale first, so in the IDLE state there is no
+tracked sale and the added condition is never true.
+
+An earlier run on the same day caught 100 of 102. The second miss was "a repeat keeps the mark from before
+ready"; test_gateway_is_marked_everywhere now covers it.
+
+baseline passes
+caught (test) link: tag check skipped   <- FAIL test_link.c:262: [vectors_server_frame_byte_for_byte] h->last_close_code == SB_LINK_CLOSE_BAD_TAG: got 0 
+caught (test) link: rx counter not advanced   <- FAIL test_link.c:255: [vectors_server_frame_byte_for_byte] h->link.rx_seq == 1: got 0 (0x0), want 1 (0x1)
+caught (test) link: tx counter advanced by 2   <- FAIL test_link.c:216: [vectors_device_frames_byte_for_byte] h->last_frame == v->tag (32 bytes): differ at byte
+caught (test) link: tx counter advanced on failed send   <- FAIL test_link.c:1827: [reliable_resend_after_reconnect_is_not_announced_again] h->link.state == SB_LINK_WAITI
+caught (test) link: server direction byte = device byte   <- FAIL test_link.c:206: [vectors_device_frames_byte_for_byte] h->link.state == SB_LINK_READY
+caught (test) link: ct_equal ignores the last byte   <- FAIL test_link.c:381: [helpers] !sb_link_ct_equal(a, b, 32)
+caught (test) link: duplicate (equal number) delivered again   <- FAIL test_link.c:1791: [reliable_duplicates_are_acked_and_ignored] h->paid_delivered == 1: got 2 (0x2), want 1
+caught (test) link: ack although the store failed   <- FAIL test_link.c:2118: [reliable_no_ack_until_stored] h->acks_len == 0: got 1 (0x1), want 0 (0x0)
+caught (test) link: duplicate acked while it is still announced   <- FAIL test_link.c:2125: [reliable_no_ack_until_stored] h->acks_len == 0: got 1 (0x1), want 0 (0x0)
+caught (test) link: session key not wiped   <- FAIL test_link.c:476: [full_session_with_a_simulated_server] all_zero(h->link.k_s, 32)
+caught (test) link: wrong server proof accepted   <- FAIL test_link.c:666: [hs_device_rule_2_wrong_server_proof] a wrong server proof was not refused
+caught (test) link: session-key label changed   <- FAIL test_link.c:178: [vectors_handshake_byte_for_byte] h->link.k_s == PV_K_S (32 bytes): differ at byte 0: go
+caught (test) link: device-proof label changed   <- FAIL test_link.c:166: [vectors_handshake_byte_for_byte] h->last_text == want_hello: got "{"t":"hello","v":1,"i
+caught (test) link: max frame + 1 accepted   <- FAIL test_link.c:931: [rule_1_frame_sizes] h->link.stat_frames_ok == 1: got 2 (0x2), want 1 (0x1)
+caught (test) link: 33-byte frame reaches the tag check   <- FAIL test_link.c:62: [rule_1_frame_sizes] h->last_why == why: got 10, want 9
+caught (test) link: text after handshake ignored   <- FAIL test_link.c:61: [rule_1_text_frame_after_the_handshake] h->link.state == SB_LINK_WAITING: got 5, want 1
+caught (test) link: jitter range one short   <- FAIL test_link.c:2279: [backoff_jitter_is_20_percent] h->last_delay == base[i] / 10u * 12u: got 800 (0x320), w
+caught (test) link: back-off reset needs more than 60 s   <- FAIL test_link.c:2342: [backoff_resets_after_60_s_up] h->last_delay == 1000: got 30000 (0x7530), want 1000 (0x
+caught (test) link: 4401 uses the back-off table   <- FAIL test_link.c:2198: [close_codes] h->last_delay == c[i].delay: got 1000 (0x3e8), want 30000 (0x7530)
+caught (test) link: 4429 uses the back-off table   <- FAIL test_link.c:2198: [close_codes] h->last_delay == c[i].delay: got 1000 (0x3e8), want 60000 (0xea60)
+caught (test) link: events of other connections accepted   <- FAIL test_link.c:2460: [stale_events_are_ignored] h->link.state == SB_LINK_READY: got 1, want 6
+caught (test) link: upper-case hex accepted   <- FAIL test_link.c:357: [init_checks_its_arguments] !sb_link_init(&l, &io, &c)
+caught (test) link: sale.paid amount 0 accepted   <- FAIL test_link.c:1566: [numeric_limits] sb_link_parse_server_message((const uint8_t *)json, strlen(json), &m) 
+caught (test) link: unknown t closes the connection   <- FAIL test_link.c:489: [long_session_keeps_counters_in_step] sb_link_send_sale_create(&h->link, REF, 100u + i)
+caught (test) link: pong timeout 20 s   <- FAIL test_link.c:61: [keepalive] h->link.state == SB_LINK_WAITING: got 6, want 1
+caught (test) link: upi prefix not checked   <- FAIL test_link.c:1512: [ready_field_rules] h->last_close_code == SB_LINK_CLOSE_MALFORMED: got 0 (0x0), want 44
+caught (test) link: hello says v 2   <- FAIL test_link.c:166: [vectors_handshake_byte_for_byte] h->last_text == want_hello: got "{"t":"hello","v":2,"i
+caught (test) link: sale.create allowed before ready   <- FAIL test_link.c:426: [full_session_with_a_simulated_server] !sb_link_send_sale_create(&h->link, REF, 12550)
+caught (test) link: reconnect planned from an old time   <- FAIL test_link.c:2705: [failed_app_send_plans_the_reconnect_from_the_current_time] h->link.deadline == h->now 
+caught (test) link: payer over 32 characters accepted   <- FAIL test_link.c:1620: [string_length_limits] sb_link_parse_server_message((const uint8_t *)with, strlen(with)
+caught (test) link: ack and store at delivery, not at the end   <- FAIL test_link.c:1920: [hello_tells_the_last_number_handled] h->srv_last == UINT64_C(1798156800123): got 17981
+caught (test) link: a later end covers an earlier message   <- FAIL test_link.c:2014: [waiting_numbers_are_settled_from_the_lowest] h->stores == 0: got 1 (0x1), want 0 (0x0)
+caught (test) link: the 65th message is passed over   <- FAIL test_link.c:2073: [waiting_list_full_ends_the_connection] h->last_why == SB_LINK_DOWN_BEHIND: got 0, want
+caught (test) link: handshake timeout never fires   <- FAIL test_link.c:61: [hs_timeouts] h->link.state == SB_LINK_WAITING: got 3, want 1
+caught (test) link: no-subprotocol accepted   <- FAIL test_link.c:61: [hs_subprotocol_must_be_selected] h->link.state == SB_LINK_WAITING: got 3, want 1
+caught (test) link: status not sent after ready   <- FAIL test_link.c:446: [full_session_with_a_simulated_server] i_deliver >= 0 && i_status_q > i_deliver && i_sta
+caught (test) link: ping interval 30 s (header)   <- FAIL test_link.c:282: [constants_are_those_of_the_protocol] SB_LINK_PING_INTERVAL_MS == 20000: got 30000 (0x75
+caught (test) link: max payload 4097 (header)   <- FAIL test_link.c:274: [constants_are_those_of_the_protocol] SB_LINK_MAX_PAYLOAD == 4096: got 4097 (0x1001), wa
+caught (test) sale: R1 not checked for sale.qr   <- FAIL test_sale.c:947: [r1_sale_qr_with_another_amount] sb_sale_state(&f->sale) == SB_SALE_ERROR: got 2, want 6
+caught (test) sale: R1 not checked for sale.paid   <- FAIL test_sale.c:903: [matrix_every_state_every_event] got == NEXT[e][st]: got 4, want 6
+caught (test) sale: voice at 600 s refused   <- FAIL test_sale.c:1434: [age_rule_600_seconds] f->said[0].voice == c[i].voice: got 0, want 1
+caught (test) sale: voice whatever the age   <- FAIL test_sale.c:1219: [r3_r4_link_drops_while_showing_then_countdown_hits_zero] !f->said[0].voice
+caught (test) sale: countdown zero says not paid   <- FAIL test_sale.c:638: [row_showing_countdown_reaches_zero] sb_sale_state(&f->sale) == SB_SALE_CHECKING: got 5,
+caught (test) sale: link down while showing ends the sale   <- FAIL test_sale.c:903: [matrix_every_state_every_event] got == NEXT[e][st]: got 5, want 2
+caught (test) sale: Cancel leaves at once   <- FAIL test_sale.c:586: [row_showing_cancel_key_waits_for_the_server] sb_sale_state(&f->sale) == SB_SALE_SHOWING
+caught (test) sale: Repeat works while a customer is asked to pay   <- FAIL test_sale.c:1169: [r2_alerts_are_never_a_success_announcement] last_said(f)->repeat == st == SB_SALE_IDLE
+caught (test) sale: Repeat remembers for ever   <- FAIL test_sale.c:1517: [repeat_key] f->said_n == 2: got 3 (0x3), want 2 (0x2)
+caught (test) sale: a repeat says received   <- FAIL test_announce.c:598: [a_missing_mark_leaves_the_tone_alone] words(&pack, true, false, k[i].lang, &s) == 0
+caught (test) sale: alert speaks an amount   <- FAIL test_sale.c:1157: [r2_alerts_are_never_a_success_announcement] !f->said[0].speak_amount
+caught (test) sale: late payment announced as on time   <- FAIL test_sale.c:1018: [r1_applies_to_remembered_past_sales] f->said[0].kind == SB_SALE_SAY_LATE_PAYMENT: got 
+caught (test) sale: ready without the sale ignored while showing   <- FAIL test_sale.c:665: [row_checking] sb_sale_state(&f->sale) == SB_SALE_CLOSED: got 3, want 5
+caught (test) sale: a missing sale is called not paid   <- FAIL test_sale.c:666: [row_checking] f->view.end == SB_SALE_END_UNKNOWN: got 0, want 3
+caught (test) sale: QR too long accepted   <- FAIL test_sale.c:2117: [qr_too_long_for_the_screen] sb_sale_state(&f->sale) == SB_SALE_ERROR: got 2, want 6
+caught (test) sale: one reference remembered twice   <- FAIL test_sale.c:1053: [r1_memory_is_not_used_up_by_one_sale] f->said_n == 0: got 1 (0x1), want 0 (0x0)
+caught (test) sale: re-listed sale takes the server amount   <- FAIL test_sale.c:1993: [restart_during_a_sale] sb_sale_state(&f->sale) == SB_SALE_ERROR: got 2, want 6
+caught (test) sale: paid for another sale id accepted   <- FAIL test_sale.c:1065: [r1_our_ref_but_another_sale_id] sb_sale_state(&f->sale) == SB_SALE_ERROR: got 4, want 
+caught (test) sale: sale.closed of another sale accepted   <- FAIL test_sale.c:577: [row_showing_sale_closed] sb_sale_state(&f->sale) == SB_SALE_SHOWING: got 5, want 2
+caught (test) sale: rejection of another ref accepted   <- FAIL test_sale.c:519: [row_requesting_sale_rejected] sb_sale_state(&f->sale) == SB_SALE_REQUESTING: got 6, wan
+caught (test) sale: paid announced twice   <- FAIL test_sale.c:547: [row_showing_sale_paid] f->said_n == 1
+caught (test) sale: sale.qr puts PAID on the screen   <- FAIL test_sale.c:687: [row_checking] sb_sale_state(&f->sale) == SB_SALE_CHECKING: got 4, want 3
+caught (test) sale: stray QR not cancelled   <- FAIL test_sale.c:2031: [a_request_given_up_is_cancelled_if_the_server_opened_it] f->cancels == 1: got 0 (0x0),
+caught (test) sale: request not re-sent after reconnect   <- FAIL test_sale.c:1901: [enter_while_the_link_is_down] f->creates == 1: got 0 (0x0), want 1 (0x1)
+caught (test) sale: new ref on re-send   <- FAIL test_sale.c:903: [matrix_every_state_every_event] got == NEXT[e][st]: got 4, want 6
+caught (test) sale: PAID shown 6 s (header)   <- FAIL test_sale.c:379: [constants_are_those_of_the_documents] SB_SALE_PAID_SHOW_MS == 5000: got 6000 (0x1770), 
+caught (test) sale: request timeout 9 s (header)   <- FAIL test_sale.c:378: [constants_are_those_of_the_documents] SB_SALE_REQUEST_TIMEOUT_MS == 10000: got 9000 (0x
+caught (test) sale: clips for a wrong amount   <- FAIL test_sale.c:2289: [announcement_to_clips] n == m: got 10 (0xa), want 9 (0x9)
+caught (test) sale: countdown rounds down   <- FAIL test_sale.c:621: [row_showing_countdown_reaches_zero] f->view.seconds_left == TTL: got 299 (0x12b), want 
+caught (test) announce: handled when it starts   <- FAIL test_announce.c:162: [handled_only_when_the_sound_has_ended] f->handled_n == 0: got 1 (0x1), want 0 (0x0)
+caught (test) announce: a sound cut short counts as heard   <- FAIL test_announce.c:217: [cut_short_is_tried_three_times_then_shown] !f->playing
+caught (test) announce: no note before the sound   <- FAIL test_announce.c:369: [note_is_there_during_a_sound_only] f->note_was_there
+caught (test) announce: the note stays after the sound   <- FAIL test_announce.c:375: [note_is_there_during_a_sound_only] !n.running
+caught (test) announce: a payment does not clear the repeat   <- FAIL test_announce.c:316: [one_repeat_waits_and_a_payment_goes_first] !f->playing
+caught (test) announce: a repeat gets the success tone   <- FAIL test_announce.c:526: [a_repeat_and_a_test_have_another_tone] memcmp(&repeated, &notice, sizeof notice) ==
+caught (test) json: duplicate keys accepted   <- FAIL test_json.c:144: [rejects_invalid_documents] !parses(bad[i])
+caught (test) json: depth limit off by one   <- FAIL test_json.c:254: [nesting_limit] parses(doc) == depth <= SB_JSON_MAX_DEPTH: got 1, want 0
+caught (test) json: control characters in strings accepted   <- FAIL test_json.c:219: [every_raw_control_character_is_rejected] a raw control character inside a string was ac
+caught (test) amount: third decimal accepted   <- FAIL test_amount.c:359: [decimals] type(&a, "9") == SB_AMOUNT_KEY_REFUSED_DECIMALS: got 1, want 3
+caught (test) amount: maximum + 1 paisa accepted   <- FAIL test_amount.c:311: [max_lowered_after_typing_is_caught_at_enter] sb_amount_check(&a) == SB_AMOUNT_TOO_HIG
+caught (test) amount: minimum - 1 paisa accepted   <- FAIL test_amount.c:217: [boundary_zero] type(&a, "E") == SB_AMOUNT_KEY_ENTER_LOW: got 5, want 7
+caught (test) link: time not noted on tick   <- FAIL test_link.c:2705: [failed_app_send_plans_the_reconnect_from_the_current_time] h->link.deadline == h->now 
+caught (test) link: ready timeout never fires   <- FAIL test_link.c:61: [hs_timeouts] h->link.state == SB_LINK_WAITING: got 5, want 1
+caught (test) link: the stored number is one too low   <- FAIL test_link.c:1791: [reliable_duplicates_are_acked_and_ignored] h->paid_delivered == 1: got 2 (0x2), want 1
+caught (test) link: stop leaves the key   <- FAIL test_link.c:476: [full_session_with_a_simulated_server] all_zero(h->link.k_s, 32)
+caught (test) link: has_last_msg ignored at init   <- FAIL test_link.c:1860: [reliable_pending_messages_before_ready_in_order] h->paid_delivered == 4: got 6 (0x6), 
+caught (test) link: back-off never grows   <- FAIL test_link.c:2246: [backoff_sequence] h->last_delay == want[i]: got 1000 (0x3e8), want 2000 (0x7d0)
+caught (test) link: challenge ns of 30 hex accepted   <- FAIL test_link.c:564: [hs_device_rule_1_bad_challenge] h->link.state == SB_LINK_WAITING: got 4, want 1
+caught (test) link: sale id of 41 characters accepted   <- FAIL test_link.c:1603: [string_length_limits] sb_link_parse_server_message((const uint8_t *)json, strlen(json)
+caught (test) link: cfg min above max accepted   <- FAIL test_link.c:1512: [ready_field_rules] h->last_close_code == SB_LINK_CLOSE_MALFORMED: got 0 (0x0), want 44
+caught (test) link: ota url without https accepted   <- FAIL test_link.c:87: [string_length_limits] h->link.state == SB_LINK_WAITING: got 6, want 1
+caught (test) announce: a payment played before the settings are known   <- FAIL test_announce.c:273: [nothing_is_said_before_the_settings_are_known] f->plays == 0: got 1 (0x1), want 0 (
+caught (test) announce: settings not given to what waits   <- FAIL test_announce.c:277: [nothing_is_said_before_the_settings_are_known] f->playing && f->sound.what.test
+caught (test) sale: the short notice covers the one that asks for a key   <- FAIL test_sale.c:1657: [unheard_shows_at_once_what_to_press] f->view.notice_waits && f->view.notice_silent
+caught (test) sale: a repeat keeps the mark from before ready   <- FAIL test_sale.c:1882: [test_gateway_is_marked_everywhere] f->said[1].test
+caught (test) sale: PAID from sale.closed   <- FAIL test_sale.c:569: [row_showing_sale_closed] sb_sale_state(&f->sale) == SB_SALE_CLOSED: got 4, want 5
+MISSED          sale: paid while idle changes the screen to PAID
+caught (test) sale: amount line kept after a paid sale   <- FAIL test_sale.c:722: [row_paid_5_s_or_any_key] f->view.entry == "": got "125.50", want ""
+caught (test) sale: cancel sent twice on one connection   <- FAIL test_sale.c:594: [row_showing_cancel_key_waits_for_the_server] f->cancels == 1: got 2 (0x2), want 1 (0x1)
+caught (test) sale: cfg limits not applied   <- FAIL test_sale.c:2146: [cfg_from_ready_is_applied] f->view.min == 5000: got 100 (0x64), want 5000 (0x1388)
+caught (test) sale: language not taken from cfg   <- FAIL test_sale.c:553: [row_showing_sale_paid] f->said[0].lang == SB_LANG_MODE_EN_HI: got 0, want 2
+caught (test) sale: restart sale not shown   <- FAIL test_sale.c:903: [matrix_every_state_every_event] got == NEXT[e][st]: got 0, want 2
+caught (test) sale: notice never cleared   <- FAIL test_sale.c:1395: [late_payment_for_an_earlier_sale] f->view.notice == SB_SALE_SAY_NONE: got 2, want 0
+caught (test) sale: abandoned request not cancelled   <- FAIL test_sale.c:2040: [a_request_given_up_is_cancelled_if_the_server_opened_it] sb_sale_state(&f->sale) == SB
+caught 101, not caught 1

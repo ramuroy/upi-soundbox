@@ -161,7 +161,7 @@ SB_TEST(vectors_handshake_byte_for_byte)
 
     /* The device's hello, to the letter of section 3. */
     snprintf(want_hello, sizeof want_hello,
-             "{\"t\":\"hello\",\"v\":1,\"id\":\"%s\",\"nd\":\"%s\",\"proof\":\"%s\",\"fw\":\"0.1.0-test\"}",
+             "{\"t\":\"hello\",\"v\":1,\"id\":\"%s\",\"nd\":\"%s\",\"proof\":\"%s\",\"fw\":\"0.1.0-test\",\"last\":0}",
              PV_DEVICE_ID, PV_ND_HEX, PV_PROOF_D_HEX);
     SB_CHECK_STR(h->last_text, want_hello);
     SB_CHECK_EQ_I(h->link.state, SB_LINK_WELCOME);
@@ -1300,7 +1300,7 @@ SB_TEST(valid_messages_are_parsed_exactly)
 SB_TEST(every_enumerated_word)
 {
     static const char *const reject[] = { "amount", "busy", "gateway", "disabled", "rate" };
-    static const char *const closed[] = { "expired", "cancelled", "failed" };
+    static const char *const closed[] = { "expired", "cancelled", "failed", "unknown" };
     static const char *const alert[] = { "mismatch", "orphan" };
     static const char *const lang[] = { "en", "hi", "en+hi" };
     sb_link_msg_t m;
@@ -1312,7 +1312,7 @@ SB_TEST(every_enumerated_word)
         SB_CHECK_EQ_I(sb_link_parse_server_message((const uint8_t *)json, strlen(json), &m), 1);
         SB_CHECK_EQ_U(m.u.sale_rejected.code, i);
     }
-    for (i = 0; i < 3u; i++) {
+    for (i = 0; i < 4u; i++) {
         snprintf(json, sizeof json, "{\"t\":\"sale.closed\",\"sale\":\"s\",\"reason\":\"%s\"}", closed[i]);
         SB_CHECK_EQ_I(sb_link_parse_server_message((const uint8_t *)json, strlen(json), &m), 1);
         SB_CHECK_EQ_U(m.u.sale_closed.reason, i);
@@ -1376,7 +1376,7 @@ SB_TEST(missing_fields_and_wrong_types)
         "\"00112233aabbccdg\"", "\"\"", "\"0x112233aabbccdd\"", "\" 0112233aabbccdd\"",
         "\"00112233aabbccd\\u0000\"", "1234567890123456",
     };
-    static const char *const not_word[] = { "\"\"", "\"unknown\"", "\"BUSY\"", "\"Expired\"",
+    static const char *const not_word[] = { "\"\"", "\"paid\"", "\"BUSY\"", "\"Expired\"",
                                             "\"busy \"", "\" busy\"", "\"busyy\"", "\"bus\"",
                                             "\"mismatch\\u0000\"" };
     char json[1024];
@@ -1485,6 +1485,14 @@ SB_TEST(ready_field_rules)
         /* duplicate keys inside the nested objects */
         "{\"t\":\"ready\",\"time\":1,\"cfg\":{\"payee\":\"S\",\"min\":100,\"max\":200,\"ttl\":300,\"lang\":\"en\",\"max\":10000000},\"sale\":null}",
         "{\"t\":\"ready\",\"time\":1,\"cfg\":{\"payee\":\"S\",\"min\":100,\"max\":200,\"ttl\":300,\"lang\":\"en\"},\"sale\":null,\"cfg\":{}}",
+        /* test and closed are optional, but when they are there they are right */
+        "{\"t\":\"ready\",\"time\":1,\"cfg\":{\"payee\":\"S\",\"min\":100,\"max\":200,\"ttl\":300,\"lang\":\"en\",\"test\":1},\"sale\":null}",
+        "{\"t\":\"ready\",\"time\":1,\"cfg\":{\"payee\":\"S\",\"min\":100,\"max\":200,\"ttl\":300,\"lang\":\"en\",\"test\":\"true\"},\"sale\":null}",
+        "{\"t\":\"ready\",\"time\":1,\"cfg\":{\"payee\":\"S\",\"min\":100,\"max\":200,\"ttl\":300,\"lang\":\"en\",\"test\":null},\"sale\":null}",
+        "{\"t\":\"ready\",\"time\":1,\"cfg\":{\"payee\":\"S\",\"min\":100,\"max\":200,\"ttl\":300,\"lang\":\"en\"},\"sale\":null,\"closed\":\"s_1\"}",
+        "{\"t\":\"ready\",\"time\":1,\"cfg\":{\"payee\":\"S\",\"min\":100,\"max\":200,\"ttl\":300,\"lang\":\"en\"},\"sale\":null,\"closed\":{\"sale\":\"s_1\"}}",
+        "{\"t\":\"ready\",\"time\":1,\"cfg\":{\"payee\":\"S\",\"min\":100,\"max\":200,\"ttl\":300,\"lang\":\"en\"},\"sale\":null,\"closed\":{\"sale\":\"s_1\",\"reason\":\"paid\"}}",
+        "{\"t\":\"ready\",\"time\":1,\"cfg\":{\"payee\":\"S\",\"min\":100,\"max\":200,\"ttl\":300,\"lang\":\"en\"},\"sale\":null,\"closed\":{\"sale\":\"\",\"reason\":\"expired\"}}",
         /* the open sale breaks a rule */
         "{\"t\":\"ready\",\"time\":1,\"cfg\":{\"payee\":\"S\",\"min\":100,\"max\":200,\"ttl\":300,\"lang\":\"en\"},\"sale\":{\"sale\":\"s_1\",\"ref\":\"" REF "\",\"amount\":12550,\"upi\":\"upi://pay\"}}",
         "{\"t\":\"ready\",\"time\":1,\"cfg\":{\"payee\":\"S\",\"min\":100,\"max\":200,\"ttl\":300,\"lang\":\"en\"},\"sale\":{\"sale\":\"s_1\",\"ref\":\"" REF "\",\"amount\":\"12550\",\"upi\":\"upi://pay\",\"ttl\":5}}",
@@ -1538,7 +1546,7 @@ SB_TEST(numeric_limits)
         { M_QR, "ttl", "4294967295", true },
         { M_QR, "ttl", "4294967296", false },
         /* message numbers: up to 2^53 - 1 */
-        { M_PAID, "msg", "0", true },
+        { M_PAID, "msg", "0", false },
         { M_PAID, "msg", "9007199254740991", true },
         { M_PAID, "msg", "9007199254740992", false },
         { M_PAID, "msg", "99999999999999999999999999", false },
@@ -1879,21 +1887,223 @@ SB_TEST(reliable_number_survives_a_restart)
     h_srv_send(h, M_ALERT); /* 8 is new */
     SB_CHECK_EQ_U(h->alert_delivered, 1);
 
-    /* A device that has never stored a number handles the first one, even 0. */
+    /* A device that has never stored a number handles the first one. */
     SB_REQUIRE(h_init_with(h, false, 0));
     SB_REQUIRE(h_bring_up(h));
-    h_srv_send(h, "{\"t\":\"alert\",\"msg\":0,\"code\":\"orphan\",\"amount\":100}");
-    SB_CHECK_EQ_U(h->alert_delivered, 1);
-    SB_CHECK_EQ_U(h_count_acks(h, 0), 1);
-    h_srv_send(h, "{\"t\":\"alert\",\"msg\":0,\"code\":\"orphan\",\"amount\":100}");
-    SB_CHECK_EQ_U(h->alert_delivered, 1);
-    /* With 0 stored, 0 is a repeat and 1 is new. */
-    SB_REQUIRE(h_init_with(h, true, 0));
-    SB_REQUIRE(h_bring_up(h));
-    h_srv_send(h, "{\"t\":\"alert\",\"msg\":0,\"code\":\"orphan\",\"amount\":100}");
-    SB_CHECK_EQ_U(h->alert_delivered, 0);
     h_srv_send(h, "{\"t\":\"alert\",\"msg\":1,\"code\":\"orphan\",\"amount\":100}");
     SB_CHECK_EQ_U(h->alert_delivered, 1);
+    SB_CHECK_EQ_U(h_count_acks(h, 1), 1);
+    h_srv_send(h, "{\"t\":\"alert\",\"msg\":1,\"code\":\"orphan\",\"amount\":100}");
+    SB_CHECK_EQ_U(h->alert_delivered, 1);
+}
+
+/* "last" in the hello: the highest number handled, 0 for none. */
+SB_TEST(hello_tells_the_last_number_handled)
+{
+    harness_t *h = &H;
+
+    up(h);
+    SB_CHECK(h->srv_has_last);
+    SB_CHECK_EQ_U(h->srv_last, 0);
+
+    SB_REQUIRE(h_init_with(h, true, UINT64_C(1798156800123)));
+    SB_REQUIRE(h_bring_up(h));
+    SB_CHECK(h->srv_has_last);
+    SB_CHECK_EQ_U(h->srv_last, UINT64_C(1798156800123));
+
+    /* A message that still waits is not handled, and is not counted. */
+    h->hold = true;
+    h_srv_send(h, "{\"t\":\"alert\",\"msg\":1798156800500,\"code\":\"orphan\",\"amount\":100}");
+    SB_CHECK_EQ_U(h->alert_delivered, 1);
+    sb_link_on_closed(&h->link, h->link.conn, 1006, h->now);
+    SB_REQUIRE(h_bring_up(h));
+    SB_CHECK_EQ_U(h->srv_last, UINT64_C(1798156800123));
+    sb_link_handled(&h->link, UINT64_C(1798156800500), h->now);
+    sb_link_on_closed(&h->link, h->link.conn, 1006, h->now);
+    SB_REQUIRE(h_bring_up(h));
+    SB_CHECK_EQ_U(h->srv_last, UINT64_C(1798156800500));
+    SB_CHECK_EQ_U(h->dev_frames_bad, 0);
+}
+
+/* Section 6: numbers are 1 to 2^53 - 1. Anything else is refused, and above
+ * all not stored: every payment after it would count as handled. */
+SB_TEST(reliable_number_out_of_range_is_not_stored)
+{
+    static const char *const bad[] = { "0", "9007199254740992", "18446744073709551615", "-1" };
+    harness_t *h = &H;
+    char msg[160];
+    unsigned i;
+
+    for (i = 0; i < sizeof bad / sizeof bad[0]; i++) {
+        up(h);
+        snprintf(msg, sizeof msg, "{\"t\":\"alert\",\"msg\":%s,\"code\":\"orphan\",\"amount\":1}",
+                 bad[i]);
+        h_srv_send(h, msg);
+        if (!SB_CHECK_EQ_U(h->last_close_code, SB_LINK_CLOSE_MALFORMED)) {
+            printf("    msg %s\n", bad[i]);
+        }
+        SB_CHECK_EQ_U(h->stores, 0);
+        SB_CHECK_EQ_U(h->alert_delivered, 0);
+    }
+    up(h);
+    h_srv_send(h, "{\"t\":\"alert\",\"msg\":9007199254740991,\"code\":\"orphan\",\"amount\":1}");
+    SB_CHECK_EQ_U(h->stored_msg, UINT64_C(9007199254740991));
+}
+
+static const char *paid_n(unsigned msg)
+{
+    static char text[200];
+
+    snprintf(text, sizeof text,
+             "{\"t\":\"sale.paid\",\"msg\":%u,\"sale\":\"s_%u\",\"ref\":\"" REF "\","
+             "\"amount\":%u,\"late\":false,\"age\":1}", msg, msg, msg * 100u);
+    return text;
+}
+
+/* Robustness finding 1: the end of the announcement decides, not its start. */
+SB_TEST(waiting_no_ack_before_it_was_heard)
+{
+    harness_t *h = &H;
+
+    up(h);
+    h->hold = true;
+    h_srv_send(h, M_PAID);
+    SB_CHECK_EQ_U(h->paid_delivered, 1);
+    h_advance(h, 6000); /* it is being spoken */
+    SB_CHECK_EQ_U(h->stores, 0);
+    SB_CHECK_EQ_U(h->acks_len, 0);
+
+    /* Sent again meanwhile: neither announced again nor acknowledged early. */
+    h_srv_send(h, M_PAID);
+    SB_CHECK_EQ_U(h->paid_delivered, 1);
+    SB_CHECK_EQ_U(h->acks_len, 0);
+
+    h_clear_log(h);
+    sb_link_handled(&h->link, 7, h->now);
+    SB_CHECK_EQ_U(h->stored_msg, 7);
+    SB_CHECK_EQ_U(h_count_acks(h, 7), 1);
+    SB_CHECK(h_find_ack(h, 7, 0) > h_find(h, ACT_STORE, 0));
+    sb_link_handled(&h->link, 7, h->now); /* twice, or a number nobody waits for */
+    sb_link_handled(&h->link, 99, h->now);
+    SB_CHECK_EQ_U(h->stores, 1);
+    SB_CHECK_EQ_U(h->acks_len, 1);
+    SB_CHECK_EQ_U(h->closes, 0);
+
+    /* The power goes while it is spoken: after the restart it is new again. */
+    up(h);
+    h->hold = true;
+    h_srv_send(h, M_PAID);
+    SB_REQUIRE(h_init_with(h, h->has_stored, h->stored_msg));
+    SB_REQUIRE(h_bring_up(h));
+    h_srv_send(h, M_PAID);
+    SB_CHECK_EQ_U(h->paid_delivered, 1);
+}
+
+SB_TEST(waiting_numbers_are_settled_from_the_lowest)
+{
+    harness_t *h = &H;
+
+    up(h);
+    h->hold = true;
+    h_srv_send(h, paid_n(3));
+    h_srv_send(h, paid_n(5));
+    h_srv_send(h, paid_n(9));
+    SB_CHECK_EQ_U(h->paid_delivered, 3);
+    /* The flash holds one number: 5 must wait for 3. */
+    sb_link_handled(&h->link, 5, h->now);
+    SB_CHECK_EQ_U(h->stores, 0);
+    SB_CHECK_EQ_U(h->acks_len, 0);
+    sb_link_handled(&h->link, 3, h->now);
+    SB_CHECK_EQ_U(h->stored_msg, 5);
+    SB_CHECK_EQ_U(h->stores, 1);
+    SB_CHECK_EQ_U(h->acks_len, 2);
+    SB_CHECK_EQ_U(h->acks[0], 3);
+    SB_CHECK_EQ_U(h->acks[1], 5);
+    sb_link_handled(&h->link, 9, h->now);
+    SB_CHECK_EQ_U(h->stored_msg, 9);
+    SB_CHECK_EQ_U(h->acks_len, 3);
+}
+
+SB_TEST(waiting_survives_a_new_connection)
+{
+    harness_t *h = &H;
+
+    up(h);
+    h->hold = true;
+    h_srv_send(h, M_PAID);
+    sb_link_on_closed(&h->link, h->link.conn, 1006, h->now);
+    /* It ends while there is no connection: stored, no ack possible. */
+    sb_link_handled(&h->link, 7, h->now);
+    SB_CHECK_EQ_U(h->stored_msg, 7);
+    SB_CHECK_EQ_U(h->acks_len, 0);
+    /* The server sends it again, and gets the ack it lacks. */
+    SB_REQUIRE(h_bring_up(h));
+    h_srv_send(h, M_PAID);
+    SB_CHECK_EQ_U(h->paid_delivered, 1);
+    SB_CHECK_EQ_U(h_count_acks(h, 7), 1);
+
+    /* It still plays when the server sends it again on the next connection. */
+    h_srv_send(h, paid_n(20));
+    sb_link_on_closed(&h->link, h->link.conn, 1006, h->now);
+    SB_REQUIRE(h_bring_up(h));
+    h_srv_send(h, paid_n(20));
+    SB_CHECK_EQ_U(h->paid_delivered, 2);
+    SB_CHECK_EQ_U(h_count_acks(h, 20), 0);
+    sb_link_handled(&h->link, 20, h->now);
+    SB_CHECK_EQ_U(h_count_acks(h, 20), 1);
+    SB_CHECK_EQ_U(h->dev_frames_bad, 0);
+}
+
+SB_TEST(waiting_list_full_ends_the_connection)
+{
+    harness_t *h = &H;
+    unsigned i;
+
+    up(h);
+    h->hold = true;
+    for (i = 1; i <= SB_LINK_WAITING_MAX; i++) {
+        h_srv_send(h, paid_n(i));
+    }
+    SB_CHECK_EQ_U(h->paid_delivered, SB_LINK_WAITING_MAX);
+    SB_CHECK_EQ_I(h->link.state, SB_LINK_READY);
+    /* No room for one more. If it were passed over, a later number would cover
+     * it, and the payment would be lost. */
+    h_srv_send(h, paid_n(SB_LINK_WAITING_MAX + 1u));
+    SB_CHECK_EQ_U(h->paid_delivered, SB_LINK_WAITING_MAX);
+    SB_CHECK_EQ_I(h->last_why, SB_LINK_DOWN_BEHIND);
+    SB_CHECK_EQ_U(h->last_close_code, SB_LINK_CLOSE_NORMAL);
+    for (i = 1; i <= SB_LINK_WAITING_MAX; i++) {
+        sb_link_handled(&h->link, i, h->now);
+    }
+    SB_CHECK_EQ_U(h->stored_msg, SB_LINK_WAITING_MAX);
+    SB_REQUIRE(h_bring_up(h));
+    h_srv_send(h, paid_n(SB_LINK_WAITING_MAX + 1u));
+    SB_CHECK_EQ_U(h->paid_delivered, SB_LINK_WAITING_MAX + 1u);
+}
+
+SB_TEST(ready_optional_fields)
+{
+    static const char base[] =
+        "{\"t\":\"ready\",\"time\":1,\"cfg\":{\"payee\":\"S\",\"min\":100,\"max\":200,\"ttl\":300,"
+        "\"lang\":\"en\"%s},\"sale\":null%s}";
+    sb_link_msg_t m;
+    char json[512];
+
+    snprintf(json, sizeof json, base, "", "");
+    SB_CHECK_EQ_I(sb_link_parse_server_message((const uint8_t *)json, strlen(json), &m), 1);
+    SB_CHECK(!m.u.ready.cfg.test);
+    SB_CHECK(!m.u.ready.has_closed);
+    snprintf(json, sizeof json, base, ",\"test\":true",
+             ",\"closed\":{\"sale\":\"s_9\",\"reason\":\"unknown\"}");
+    SB_CHECK_EQ_I(sb_link_parse_server_message((const uint8_t *)json, strlen(json), &m), 1);
+    SB_CHECK(m.u.ready.cfg.test);
+    SB_CHECK(m.u.ready.has_closed);
+    SB_CHECK_STR(m.u.ready.closed_sale, "s_9");
+    SB_CHECK_EQ_I(m.u.ready.closed_reason, SB_LINK_CLOSED_UNKNOWN);
+    snprintf(json, sizeof json, base, ",\"test\":false", ",\"closed\":null");
+    SB_CHECK_EQ_I(sb_link_parse_server_message((const uint8_t *)json, strlen(json), &m), 1);
+    SB_CHECK(!m.u.ready.cfg.test);
+    SB_CHECK(!m.u.ready.has_closed);
 }
 
 SB_TEST(reliable_no_ack_until_stored)
@@ -1908,16 +2118,19 @@ SB_TEST(reliable_no_ack_until_stored)
     SB_CHECK_EQ_U(h->acks_len, 0);       /* and failed: no ack */
     SB_CHECK_EQ_I(h->link.state, SB_LINK_READY);
 
-    /* A repeat while the store still fails: not announced, still no ack. */
+    /* A repeat while the store still fails: not announced, still no ack. The
+     * link tries the store again by itself, once a second. */
     h_srv_send(h, M_PAID);
     SB_CHECK_EQ_U(h->paid_delivered, 1);
+    SB_CHECK_EQ_U(h->acks_len, 0);
+    h_advance(h, SB_LINK_STORE_RETRY_MS);
     SB_CHECK_EQ_U(h->stores, 2);
     SB_CHECK_EQ_U(h->acks_len, 0);
 
-    /* The store works again: the repeat is stored first, then acknowledged. */
+    /* The store works again: stored first, then acknowledged. */
     h->fail_store = false;
     h_clear_log(h);
-    h_srv_send(h, M_PAID);
+    h_advance(h, SB_LINK_STORE_RETRY_MS);
     SB_CHECK_EQ_U(h->paid_delivered, 1);
     SB_CHECK(h_find(h, ACT_STORE, 0) >= 0);
     SB_CHECK(h_find_ack(h, 7, 0) > h_find(h, ACT_STORE, 0));
@@ -1932,9 +2145,9 @@ SB_TEST(reliable_no_ack_until_stored)
     h_srv_send(h, M_ALERT);
     SB_CHECK_EQ_U(h->stored_msg, 8);
     SB_CHECK_EQ_U(h_count_acks(h, 8), 1);
-    SB_CHECK_EQ_U(h_count_acks(h, 7), 0);
-    h_srv_send(h, M_PAID); /* the server re-sends 7 later */
     SB_CHECK_EQ_U(h_count_acks(h, 7), 1);
+    h_srv_send(h, M_PAID); /* the server re-sends 7 later */
+    SB_CHECK_EQ_U(h_count_acks(h, 7), 2);
     SB_CHECK_EQ_U(h->paid_delivered, 1);
 }
 
@@ -2622,6 +2835,13 @@ int main(void)
     SB_RUN(reliable_pending_messages_before_ready_in_order);
     SB_RUN(reliable_number_survives_a_restart);
     SB_RUN(reliable_no_ack_until_stored);
+    SB_RUN(hello_tells_the_last_number_handled);
+    SB_RUN(reliable_number_out_of_range_is_not_stored);
+    SB_RUN(waiting_no_ack_before_it_was_heard);
+    SB_RUN(waiting_numbers_are_settled_from_the_lowest);
+    SB_RUN(waiting_survives_a_new_connection);
+    SB_RUN(waiting_list_full_ends_the_connection);
+    SB_RUN(ready_optional_fields);
     SB_RUN(close_codes);
     SB_RUN(code_4401_retries_every_30_s_without_backoff);
     SB_RUN(backoff_sequence);

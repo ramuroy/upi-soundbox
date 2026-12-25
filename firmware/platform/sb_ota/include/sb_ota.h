@@ -12,15 +12,28 @@
 
 #include "sb_update.h"
 
-/* Runs in the update task. done = false: pct downloaded so far.
- * done = true: error is NULL when the image is in place and will start at
- * the next restart, or a constant text of at most 64 characters. */
-typedef void (*sb_ota_fn)(bool done, uint8_t pct, const char *error);
+typedef enum {
+    SB_OTA_PROGRESS = 0, /* pct downloaded so far */
+    SB_OTA_CHECKED,      /* the image is in place and good. The task waits for
+                          * sb_ota_go_on(): store first what is being tried */
+    SB_OTA_DONE          /* error is NULL: it starts at the next restart */
+} sb_ota_stage_t;
+
+/* Runs in the update task. error: NULL, or with SB_OTA_DONE a constant text of
+ * at most 64 characters. */
+typedef void (*sb_ota_fn)(sb_ota_stage_t stage, uint8_t pct, const char *error);
+#define SB_OTA_CANCELLED "cancelled" /* the error after sb_ota_cancel() */
 
 /* False when one is already running. The offer is copied. */
 bool sb_ota_start(const sb_update_offer_t *offer, sb_ota_fn report);
 /* Give up as soon as possible; done is still reported. */
 void sb_ota_cancel(void);
+
+/* The answer to SB_OTA_CHECKED. False: it could not be stored, do not switch. */
+void sb_ota_go_on(bool stored);
+/* The bootloader has given up a trial of this version (it can take a second:
+ * the image is checked again). */
+bool sb_ota_rolled_back(const char *version);
 
 /* The running image: is it on trial (first start after an update)? */
 bool sb_ota_on_trial(void);

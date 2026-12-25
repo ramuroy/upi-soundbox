@@ -94,6 +94,10 @@ typedef struct harness {
     bool fixed_nd;       /* use PV_ND as the device nonce */
     uint64_t rng;
 
+    /* The application deals with a message at once, inside deliver. With hold
+     * it does not: the test calls sb_link_handled. */
+    bool hold;
+
     /* What deliver should do (to test sends from inside the callback). */
     void (*on_deliver)(struct harness *h, const sb_link_msg_t *m);
     void (*on_down)(struct harness *h); /* called from schedule_reconnect */
@@ -108,6 +112,8 @@ typedef struct harness {
     uint8_t srv_proof_s[32];
     bool srv_has_session;
     bool srv_device_proof_ok;
+    bool srv_has_last;
+    uint64_t srv_last; /* "last" in the hello */
     uint64_t srv_tx_seq;
     uint64_t srv_rx_seq;
     unsigned dev_frames_ok;  /* device frames whose tag the server accepted */
@@ -395,6 +401,9 @@ static inline void h_deliver(void *ctx, const sb_link_msg_t *m)
     if (h->on_deliver != NULL) {
         h->on_deliver(h, m);
     }
+    if (!h->hold && a->msg != 0u) {
+        sb_link_handled(&h->link, a->msg, h->now);
+    }
 }
 
 static inline bool h_get_status(void *ctx, sb_link_status_t *out)
@@ -543,6 +552,7 @@ static inline bool h_srv_take_hello(harness_t *h)
     uint64_t ver = 0;
 
     h->srv_device_proof_ok = false;
+    h->srv_has_last = false;
     if (!sb_json_parse_object((const uint8_t *)h->last_text, h->last_text_len, &root) ||
         !sb_json_object_get(root, "t", &v) || !sb_json_get_string(v, t, sizeof t, NULL, NULL) ||
         strcmp(t, "hello") != 0 || !sb_json_object_get(root, "v", &v) ||
@@ -559,6 +569,8 @@ static inline bool h_srv_take_hello(harness_t *h)
     if (test_unhex(nd, h->srv_nd, 16) != 16 || test_unhex(proof, got, 32) != 32) {
         return false;
     }
+    h->srv_has_last = sb_json_object_get(root, "last", &v) &&
+                      sb_json_get_uint(v, SB_JSON_MAX_UINT, &h->srv_last);
     memcpy(h->srv_ctx, id, 16);
     h->srv_ctx[16] = 0;
     memcpy(h->srv_ctx + 17, h->srv_ns, 16);

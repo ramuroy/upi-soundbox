@@ -1,0 +1,12 @@
+date: 2026-12-25T09:26:41+05:30
+command: qemu/run.py test update
+emulator: QEMU emulator version 9.2.2 (esp_develop_9.2.2_20260417)
+firmware: qemu 0.1.0 sha256 432f72328d240163411a4b61d673cc5966ab44cd115e2c97d3880d94d9ff0095, qemu-next 0.1.0-next sha256 093ef83c26863c3913f8363bcaf41917107afe776b195ed6dba0ac1a682fca60, qemu-nvs 0.1.0 sha256 5afef6af5acef9cd5cb11528418841538610c4a067a6355933bac60664f773ba
+
+[update]
+ok: one flipped bit in the download: not installed
+ok: the good file: 0.1.0-next installed, started, confirmed after its first READY
+ok: after a power cut: still the new version
+ok: a new version without a connection for 5 minutes: rolled back by itself
+ok: no key and no Wi-Fi password in any log, no crash, no watchdog
+PASS

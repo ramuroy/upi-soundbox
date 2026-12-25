@@ -151,11 +151,12 @@ static void add_number(char *out, size_t cap, uint32_t v, unsigned min_digits)
     add(out, cap, digits + at);
 }
 
-/* "₹1,250.00" */
-static void rupees(char *out, size_t cap, const char *amount)
+/* "₹1,250.00", or "TEST ₹1,250.00" when no real money moves. The mark is part
+ * of the amount, so that no screen can show the one without the other. */
+static void rupees(char *out, size_t cap, const char *amount, bool test)
 {
     out[0] = '\0';
-    add(out, cap, SB_FONT_RUPEE_UTF8);
+    add(out, cap, test ? "TEST " SB_FONT_RUPEE_UTF8 : SB_FONT_RUPEE_UTF8);
     add(out, cap, amount);
 }
 
@@ -175,22 +176,38 @@ static void footer(sb_ui_screen_t *s, const sb_ui_extra_t *x)
     }
 }
 
-/* Two lines over whatever is below: something the shopkeeper must see now. */
+#define NOTICE_ROWS 54u /* 16 + 24 + 12, and a border */
+
+/* Up to three lines over whatever is below: something the shopkeeper must see
+ * now. Green is for a payment that has just come in, not for a repeat. */
 static void notice(sb_ui_screen_t *s, const sb_sale_view_t *v, uint16_t y)
 {
-    char amount[SB_UI_TEXT_SIZE];
+    char text[SB_UI_TEXT_SIZE];
     bool good = v->notice == SB_SALE_SAY_PAYMENT || v->notice == SB_SALE_SAY_LATE_PAYMENT;
 
     if (v->notice == SB_SALE_SAY_NONE) {
         return;
     }
-    (void)sb_ui_band(s, y, 48u, good ? SB_UI_GREEN : SB_UI_RED);
-    (void)sb_ui_text(s, (uint16_t)(y + 3u), SB_FONT_8X16, SB_UI_CENTRE, SB_UI_WHITE,
+    (void)sb_ui_band(s, y, NOTICE_ROWS,
+                     good ? SB_UI_GREEN : v->notice == SB_SALE_SAY_LAST ? SB_UI_BLUE : SB_UI_RED);
+    (void)sb_ui_text(s, (uint16_t)(y + 1u), SB_FONT_8X16, SB_UI_CENTRE, SB_UI_WHITE,
                      sb_sale_notice_text(v->notice));
     if (v->notice_amount > 0u) {
-        rupees(amount, sizeof amount, v->notice_amount_text);
-        (void)sb_ui_text(s, (uint16_t)(y + 21u), SB_FONT_12X24, SB_UI_CENTRE, SB_UI_WHITE, amount);
+        rupees(text, sizeof text, v->notice_amount_text, v->test);
+        (void)sb_ui_text(s, (uint16_t)(y + 17u), SB_FONT_12X24, SB_UI_CENTRE, SB_UI_WHITE, text);
     }
+    text[0] = '\0';
+    if (v->notice_waits) {
+        add(text, sizeof text, v->notice_silent ? "No sound. Enter: seen" : "Enter: seen");
+        if (v->notice_more > 0u) {
+            add(text, sizeof text, ", ");
+            add_number(text, sizeof text, v->notice_more, 1u);
+            add(text, sizeof text, " more");
+        }
+    } else {
+        add(text, sizeof text, v->notice_ago);
+    }
+    (void)sb_ui_text(s, (uint16_t)(y + 41u), SB_FONT_6X12, SB_UI_CENTRE, SB_UI_WHITE, text);
 }
 
 static void sale_idle(sb_ui_screen_t *s, const sb_sale_view_t *v, const sb_ui_extra_t *x)
@@ -200,15 +217,16 @@ static void sale_idle(sb_ui_screen_t *s, const sb_sale_view_t *v, const sb_ui_ex
     char high[SB_AMOUNT_FORMAT_SIZE];
 
     sb_ui_clear(s, SB_UI_WHITE);
-    (void)sb_ui_band(s, 0u, 28u, SB_UI_BLUE);
-    (void)sb_ui_text(s, 6u, SB_FONT_8X16, SB_UI_CENTRE, SB_UI_WHITE,
-                     v->payee != NULL && v->payee[0] != '\0' ? v->payee : "UPI Soundbox");
+    (void)sb_ui_band(s, 0u, 28u, v->test ? SB_UI_AMBER : SB_UI_BLUE);
+    (void)sb_ui_text(s, 6u, SB_FONT_8X16, SB_UI_CENTRE, v->test ? SB_UI_BLACK : SB_UI_WHITE,
+                     v->test ? "TEST: no real money"
+                     : v->payee != NULL && v->payee[0] != '\0' ? v->payee : "UPI Soundbox");
     if (x->trouble != NULL) {
         (void)sb_ui_text(s, 34u, SB_FONT_8X16, SB_UI_CENTRE, SB_UI_RED, x->trouble);
     }
     (void)sb_ui_text(s, 62u, SB_FONT_12X24, SB_UI_CENTRE, SB_UI_GREY,
                      sb_sale_state_text(SB_SALE_IDLE));
-    rupees(text, sizeof text, v->entry[0] != '\0' ? v->entry : "0");
+    rupees(text, sizeof text, v->entry[0] != '\0' ? v->entry : "0", false);
     (void)sb_ui_text(s, 98u, SB_FONT_16X32, SB_UI_CENTRE,
                      v->entry[0] != '\0' ? SB_UI_BLACK : SB_UI_GREY, text);
     if (v->hint != SB_SALE_HINT_NONE) {
@@ -252,10 +270,10 @@ static void sale_showing(sb_ui_screen_t *s, const sb_sale_view_t *v, const sb_ui
     s->qr_len = (uint16_t)v->upi_len;
     y = lay.text_y;
 
-    rupees(text, sizeof text, v->amount_text);
-    (void)sb_ui_text(s, y, SB_FONT_16X32, SB_UI_CENTRE, SB_UI_BLACK, text);
+    rupees(text, sizeof text, v->amount_text, v->test);
+    (void)sb_ui_text(s, y, SB_FONT_16X32, SB_UI_CENTRE, v->test ? SB_UI_RED : SB_UI_BLACK, text);
     if (v->notice != SB_SALE_SAY_NONE) {
-        notice(s, v, (uint16_t)(y + 36u));
+        notice(s, v, (uint16_t)(y + 33u)); /* the longest code ends at row 231 */
         return;
     }
     (void)sb_ui_text(s, (uint16_t)(y + 33u), SB_FONT_8X16, SB_UI_CENTRE, SB_UI_BLACK, v->payee);
@@ -283,12 +301,12 @@ static void sale_plain(sb_ui_screen_t *s, const sb_sale_view_t *v, const sb_ui_e
 {
     char text[SB_UI_TEXT_SIZE];
     bool light = colour == SB_UI_WHITE;
-    uint16_t fg = light ? SB_UI_BLACK : SB_UI_WHITE;
+    uint16_t fg = light || colour == SB_UI_AMBER ? SB_UI_BLACK : SB_UI_WHITE;
     uint16_t y;
 
     sb_ui_clear(s, colour);
     if (v->amount > 0u) {
-        rupees(text, sizeof text, v->amount_text);
+        rupees(text, sizeof text, v->amount_text, v->test);
         (void)sb_ui_text(s, 60u, SB_FONT_16X32, SB_UI_CENTRE, fg, text);
     }
     y = sb_ui_wrapped(s, 110u, SB_FONT_12X24, fg, title, 3u);
@@ -302,6 +320,21 @@ static void sale_plain(sb_ui_screen_t *s, const sb_sale_view_t *v, const sb_ui_e
     } else if (light) {
         footer(s, x);
     }
+}
+
+/* The PAID screen: why it is late, why it was silent, why it stays. */
+static void sale_paid(sb_ui_screen_t *s, const sb_sale_view_t *v, const sb_ui_extra_t *x)
+{
+    char under[SB_UI_TEXT_SIZE] = "";
+
+    if (v->late) {
+        add(under, sizeof under, sb_sale_notice_text(SB_SALE_SAY_LATE_PAYMENT));
+        add(under, sizeof under, v->paid_waits ? ". " : "");
+    }
+    if (v->paid_waits) {
+        add(under, sizeof under, v->paid_silent ? "No sound. Press any key" : "Press any key");
+    }
+    sale_plain(s, v, x, SB_UI_GREEN, sb_sale_state_text(v->state), under);
 }
 
 void sb_ui_sale(sb_ui_screen_t *s, const sb_sale_view_t *v, const sb_ui_extra_t *x)
@@ -319,11 +352,16 @@ void sb_ui_sale(sb_ui_screen_t *s, const sb_sale_view_t *v, const sb_ui_extra_t 
                    "Do not ask the customer to pay again yet");
         break;
     case SB_SALE_PAID:
-        sale_plain(s, v, x, SB_UI_GREEN, sb_sale_state_text(v->state),
-                   v->late ? sb_sale_notice_text(SB_SALE_SAY_LATE_PAYMENT) : "");
+        sale_paid(s, v, x);
         break;
     case SB_SALE_CLOSED:
-        sale_plain(s, v, x, SB_UI_GREY, sb_sale_end_text(v->end), "");
+        if (v->end == SB_SALE_END_UNKNOWN) {
+            /* Not grey like "Not paid": the customer may have paid. */
+            sale_plain(s, v, x, SB_UI_AMBER, sb_sale_end_text(v->end),
+                       "Check before you ask again. Press any key");
+        } else {
+            sale_plain(s, v, x, SB_UI_GREY, sb_sale_end_text(v->end), "");
+        }
         break;
     case SB_SALE_ERROR:
         sale_plain(s, v, x, SB_UI_RED, sb_sale_error_text(v->error), "Press any key");

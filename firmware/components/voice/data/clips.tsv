@@ -58,6 +58,8 @@
 #            paisa); a late payment starts with "der se bhugtaan".
 #   The whole-sentence clips hi_payment_received and
 #   hi_late_payment_received are used when no amount is spoken.
+#   Repeat key: "Last payment." + amount; "pichhla bhugtaan" + amount.
+#   With a test gateway every announcement starts with "Test.".
 #
 # No brand names in any clip.
 257	en_1	en	one	one
@@ -104,6 +106,8 @@
 517	en_use_adapter	en	Use a 5 volt USB-C adapter for full volume.	Use a 5 volt USB-C adapter for full volume.
 518	en_wifi_connected	en	Wi-Fi connected.	Wi-Fi connected.
 519	en_wifi_not_connected	en	Wi-Fi not connected.	Wi-Fi not connected.
+520	en_last_payment	en	Last payment.	Last payment.
+521	en_test	en	Test.	Test.
 1025	hi_1	hi	एक	ek
 1026	hi_2	hi	दो	do
 1027	hi_3	hi	तीन	teen
@@ -222,3 +226,5 @@
 1288	hi_late_payment	hi	देर से भुगतान	der se bhugtaan
 1289	hi_praapt_hue	hi	प्राप्त हुए	praapt hue
 1290	hi_praapt_hua	hi	प्राप्त हुआ	praapt hua
+1291	hi_last_payment	hi	पिछला भुगतान	pichhla bhugtaan
+1292	hi_test	hi	टेस्ट	test

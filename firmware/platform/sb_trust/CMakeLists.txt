@@ -12,5 +12,8 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
     endif()
     configure_file("${roots}" "${CMAKE_CURRENT_BINARY_DIR}/trust_roots.pem" COPYONLY)
 endif()
-idf_component_register(SRCS "sb_trust.c" INCLUDE_DIRS "include")
+idf_component_register(SRCS "sb_trust.c"
+                       INCLUDE_DIRS "include"
+                       REQUIRES esp_common
+                       PRIV_REQUIRES clock mbedtls log)
 target_add_binary_data(${COMPONENT_LIB} "${CMAKE_CURRENT_BINARY_DIR}/trust_roots.pem" TEXT)

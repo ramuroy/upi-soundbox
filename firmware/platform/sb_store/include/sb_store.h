@@ -4,11 +4,16 @@
  *   namespace  keys                    written by
  *   factory    id, host, kdev          the bench (tools/provision.py). kdev
  *                                      exists on development boards only.
- *   shop       ssid, pass, menu        set-up and menu
+ *   shop       wifi, menu              set-up and menu
  *   link       msg                     the last reliable message handled
- *   ota        trying, refused         sb_update
+ *   ota        state                   sb_update
  *   clock      floor                   the latest time the backend gave
  *   power      brownouts               restarts by low voltage
+ *              sound                   the note of the announce component
+ *
+ * Every nvs_set_...() of this ESP-IDF writes at once; nvs_commit() does
+ * nothing. So what belongs together is one value: a power cut leaves the old
+ * one or the new one.
  *
  * The partition is never erased by the firmware, not even when it cannot be
  * read: that would forget the device's identity and the message number that
@@ -48,8 +53,9 @@ bool sb_store_set_wifi(const sb_setup_form_t *in);
 void sb_store_menu(uint8_t *volume_pct, uint8_t *lang);
 bool sb_store_set_menu(uint8_t volume_pct, uint8_t lang);
 
-void sb_store_update(char trying[SB_UPDATE_VERSION_SIZE], char refused[SB_UPDATE_VERSION_SIZE]);
-bool sb_store_set_update(const char *trying, const char *refused);
+/* All zero when nothing was stored. */
+void sb_store_update(sb_update_state_t *state);
+bool sb_store_set_update(const sb_update_state_t *state);
 
 /* Factory reset: forgets the "shop" values and nothing else. The identity,
  * the last message (or old payments would be announced again), the state of an
@@ -58,6 +64,10 @@ bool sb_store_forget_shop(void);
 
 /* One more restart by low voltage; returns how many there have been. */
 uint32_t sb_store_count_brownout(void);
+
+/* The note "a sound is playing" (sb_announce.h); 0 when there is none. */
+uint64_t sb_store_note(void);
+bool sb_store_set_note(uint64_t packed);
 
 uint64_t sb_store_time_floor(void);
 bool sb_store_set_time_floor(uint64_t unix_time);

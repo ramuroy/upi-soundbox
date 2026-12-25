@@ -15,9 +15,13 @@
  *     counter per direction, every receiver rule of section 4;
  *   - strict checking of every server message against the field rules of
  *     section 5 (see "Field rules" below);
- *   - reliable messages (section 6): the highest handled number is stored
- *     through store_last_msg BEFORE the ack is sent; a repeat is acked
- *     again and not delivered;
+ *   - reliable messages (section 6): each is delivered once and then waits,
+ *     in memory, until the application says that it is dealt with
+ *     (sb_link_handled: a payment has been heard). Then the number is stored
+ *     through store_last_msg, and only then acknowledged. A repeat of a
+ *     waiting message is ignored; a repeat of a handled one is acked again;
+ *   - "last" in "hello" (section 3): the highest number handled, so that the
+ *     server can notice a clash of numbers;
  *   - keepalive pings, the reconnect back-off with jitter, and the close
  *     codes (sections 7 and 8).
  *
@@ -29,9 +33,9 @@
  * Calling rules.
  *   - One thread at a time. Callbacks run inside the sb_link_* call that
  *     caused them.
- *   - A callback may call the sb_link_send_* functions and the getters. It
- *     must not call sb_link_on_*, sb_link_tick, sb_link_start or
- *     sb_link_stop.
+ *   - A callback may call the sb_link_send_* functions, sb_link_handled and
+ *     the getters. It must not call sb_link_on_*, sb_link_tick, sb_link_start
+ *     or sb_link_stop.
  *   - Every connection attempt has a number, conn. The link passes it to
  *     connect and the platform passes it back with every event of that
  *     connection. Events that carry an old number are ignored, so a frame
@@ -44,6 +48,7 @@
  * breaks one closes the connection with code 4400:
  *   - integers are JSON integers written without sign, fraction or
  *     exponent, at most 2^53 - 1;
+ *   - msg: at least 1;
  *   - amount: 1 .. SB_PAISE_HARD_MAX (0 allowed in "alert");
  *   - ttl, age: at most 2^32 - 1 seconds; size: 1 .. 2^32 - 1;
  *   - ref: 16 lowercase hex; sha256: 64 lowercase hex;
@@ -51,6 +56,7 @@
  *     characters (payer may be absent or null); upi: 1 to 512 bytes and
  *     starts with "upi://"; url: starts with "https://", at most 512 bytes;
  *   - cfg.min <= cfg.max, both amounts; cfg.lang is "en", "hi" or "en+hi";
+ *     cfg.test, when it is there, is true or false;
  *   - code and reason are one of the listed words;
  *   - a "character" is a Unicode code point; strings are valid UTF-8 with
  *     no U+0000;
@@ -101,6 +107,11 @@ extern "C" {
 #define SB_LINK_RETRY_REFUSED_MS 30000u     /* section 8, code 4401 */
 #define SB_LINK_RETRY_RATE_MS 60000u        /* section 8, code 4429 */
 #define SB_LINK_JITTER_PERMILLE 200u        /* section 7: +/- 20 % */
+#define SB_LINK_STORE_RETRY_MS 1000u        /* after a failed store_last_msg */
+
+/* Reliable messages that can wait to be handled. When one more arrives, the
+ * link closes the connection, and the server sends that one again later. */
+#define SB_LINK_WAITING_MAX 64u
 
 /* Close codes (section 8, plus the standard ones). */
 #define SB_LINK_CLOSE_NORMAL 1000u
@@ -138,7 +149,8 @@ typedef enum {
 typedef enum {
     SB_LINK_CLOSED_EXPIRED = 0,
     SB_LINK_CLOSED_CANCELLED,
-    SB_LINK_CLOSED_FAILED
+    SB_LINK_CLOSED_FAILED,
+    SB_LINK_CLOSED_UNKNOWN /* the gateway could not say whether it was paid */
 } sb_link_closed_t;
 
 typedef enum {
@@ -162,6 +174,7 @@ typedef struct {
     sb_paise_t max;
     uint32_t ttl_s;
     sb_lang_mode_t lang;
+    bool test; /* the payment gateway is a test one: no real money moves */
 } sb_link_cfg_t;
 
 typedef struct {
@@ -172,6 +185,9 @@ typedef struct {
             sb_link_cfg_t cfg;
             bool has_sale;
             sb_link_sale_t sale;
+            bool has_closed; /* the device's last sale that ended unpaid */
+            char closed_sale[SB_LINK_SALE_ID_SIZE];
+            sb_link_closed_t closed_reason;
         } ready;
         sb_link_sale_t sale_qr;
         struct {
@@ -260,6 +276,7 @@ typedef enum {
     SB_LINK_DOWN_NO_PONG,
     SB_LINK_DOWN_NO_READY,
     SB_LINK_DOWN_SEND_FAILED,    /* send_text or send_binary returned false */
+    SB_LINK_DOWN_BEHIND,         /* SB_LINK_WAITING_MAX messages wait to be handled */
     SB_LINK_DOWN_INTERNAL        /* an HMAC or random callback failed */
 } sb_link_down_t;
 
@@ -295,7 +312,8 @@ typedef struct {
     /*
      * Store the highest reliable-message number handled, so that it
      * survives a restart (NVS). Return true only when it is safely written.
-     * The link sends the ack only after this returns true.
+     * The link sends the ack only after this returns true, and tries again
+     * every second until it does.
      */
     bool (*store_last_msg)(void *ctx, uint64_t msg);
 
@@ -323,7 +341,9 @@ typedef struct {
     /*
      * A checked message from the server, from a frame whose tag was
      * accepted. For sale.paid and alert it is called once per message
-     * number. The pointer is valid only during the call.
+     * number, and the application must answer each of them with
+     * sb_link_handled: during this call, or later when the sound has ended.
+     * The pointer is valid only during the call.
      */
     void (*deliver)(void *ctx, const sb_link_msg_t *msg);
 
@@ -340,6 +360,12 @@ typedef struct {
     bool has_last_msg;      /* false on a device that has never stored one */
     uint64_t last_msg;      /* the number last given to store_last_msg */
 } sb_link_config_t;
+
+/* A reliable message that was delivered and is not stored yet. */
+typedef struct {
+    uint64_t msg;
+    bool done; /* handled; waiting for an earlier one, or for the flash */
+} sb_link_waiting_t;
 
 typedef struct {
     sb_link_io_t io;
@@ -367,8 +393,10 @@ typedef struct {
 
     /* Reliable messages. */
     bool has_handled;
-    uint64_t handled_msg;   /* highest number handled */
-    bool store_pending;     /* handled_msg is not safely stored yet */
+    uint64_t handled_msg; /* highest number handled and safely stored */
+    sb_link_waiting_t waiting[SB_LINK_WAITING_MAX]; /* in the order of msg */
+    uint8_t waiting_count;
+    sb_ms_t store_again_at; /* 0: the last store went well */
 
     sb_link_cfg_t cfg; /* from the last "ready"; protocol defaults before */
     bool has_cfg;
@@ -410,6 +438,15 @@ void sb_link_on_closed(sb_link_t *l, uint32_t conn, uint16_t code, sb_ms_t now);
 /* Call at least every 250 ms. Runs every timer. */
 void sb_link_tick(sb_link_t *l, sb_ms_t now);
 
+/*
+ * The reliable message msg is dealt with: its announcement has been heard to
+ * the end, or it needs none. Stores the number and sends the ack, as soon as
+ * every earlier message is handled too. May be called from deliver, and also
+ * while there is no connection: the server then learns it on the next one.
+ * A number that is not waiting is ignored.
+ */
+void sb_link_handled(sb_link_t *l, uint64_t msg, sb_ms_t now);
+
 /* ---- sending -------------------------------------------------------- */
 
 /*
@@ -428,6 +465,8 @@ sb_link_state_t sb_link_state(const sb_link_t *l);
 bool sb_link_is_ready(const sb_link_t *l);
 /* The limits and names from the last "ready". NULL before the first one. */
 const sb_link_cfg_t *sb_link_cfg(const sb_link_t *l);
+/* How many reliable messages have been delivered and are not handled. */
+unsigned sb_link_waiting(const sb_link_t *l);
 
 /* ---- helpers shared with other components and the tests ------------- */
 

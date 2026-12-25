@@ -59,9 +59,27 @@ static bool get_str(const char *space, const char *key, char *out, size_t cap)
     return true;
 }
 
-/* Two strings that belong together: one commit. */
-static bool set_strs(const char *space, const char *key1, const char *val1, const char *key2,
-                     const char *val2)
+/* Exactly len bytes, or nothing. */
+static bool get_blob(const char *space, const char *key, void *out, size_t len)
+{
+    nvs_handle_t h;
+    size_t have = len;
+    esp_err_t err;
+
+    if (nvs_open(space, NVS_READONLY, &h) != ESP_OK) {
+        memset(out, 0, len);
+        return false;
+    }
+    err = nvs_get_blob(h, key, out, &have);
+    nvs_close(h);
+    if (err != ESP_OK || have != len) {
+        memset(out, 0, len);
+        return false;
+    }
+    return true;
+}
+
+static bool set_blob(const char *space, const char *key, const void *data, size_t len)
 {
     nvs_handle_t h;
     esp_err_t err = nvs_open(space, NVS_READWRITE, &h);
@@ -70,16 +88,13 @@ static bool set_strs(const char *space, const char *key1, const char *val1, cons
         ESP_LOGE(TAG, "%s: %s", space, esp_err_to_name(err));
         return false;
     }
-    err = nvs_set_str(h, key1, val1);
-    if (err == ESP_OK) {
-        err = nvs_set_str(h, key2, val2);
-    }
+    err = nvs_set_blob(h, key, data, len);
     if (err == ESP_OK) {
         err = nvs_commit(h);
     }
     nvs_close(h);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "%s: not written: %s", space, esp_err_to_name(err));
+        ESP_LOGE(TAG, "%s/%s: not written: %s", space, key, esp_err_to_name(err));
     }
     return err == ESP_OK;
 }
@@ -140,16 +155,7 @@ bool sb_store_identity(char id[SB_STORE_ID_SIZE], char host[SB_STORE_HOST_SIZE])
 #ifdef CONFIG_SB_DEV_KEY_IN_NVS
 bool sb_store_dev_key(uint8_t key[32])
 {
-    nvs_handle_t h;
-    size_t len = 32;
-    esp_err_t err;
-
-    if (nvs_open("factory", NVS_READONLY, &h) != ESP_OK) {
-        return false;
-    }
-    err = nvs_get_blob(h, "kdev", key, &len);
-    nvs_close(h);
-    return err == ESP_OK && len == 32u;
+    return get_blob("factory", "kdev", key, 32);
 }
 #endif
 
@@ -163,19 +169,19 @@ bool sb_store_set_last_msg(uint64_t msg)
     return set_u64("link", "msg", msg);
 }
 
+/* The name, then the password, each in its full field with zeros behind it.
+ * tools/provision.py writes the same. */
+_Static_assert(sizeof(sb_setup_form_t) == SB_SETUP_SSID_SIZE + SB_SETUP_PASS_SIZE, "no padding");
+
 bool sb_store_wifi(sb_setup_form_t *out)
 {
-    memset(out, 0, sizeof *out);
-    if (!get_str("shop", "ssid", out->ssid, sizeof out->ssid) || out->ssid[0] == '\0') {
-        return false;
-    }
-    (void)get_str("shop", "pass", out->pass, sizeof out->pass);
-    return true;
+    return get_blob("shop", "wifi", out, sizeof *out) && out->ssid[0] != '\0' &&
+           out->ssid[sizeof out->ssid - 1u] == '\0' && out->pass[sizeof out->pass - 1u] == '\0';
 }
 
 bool sb_store_set_wifi(const sb_setup_form_t *in)
 {
-    return set_strs("shop", "ssid", in->ssid, "pass", in->pass);
+    return set_blob("shop", "wifi", in, sizeof *in);
 }
 
 void sb_store_menu(uint8_t *volume_pct, uint8_t *lang)
@@ -195,15 +201,14 @@ bool sb_store_set_menu(uint8_t volume_pct, uint8_t lang)
     return set_u64("shop", "menu", (uint64_t)volume_pct | ((uint64_t)lang << 8));
 }
 
-void sb_store_update(char trying[SB_UPDATE_VERSION_SIZE], char refused[SB_UPDATE_VERSION_SIZE])
+void sb_store_update(sb_update_state_t *state)
 {
-    (void)get_str("ota", "trying", trying, SB_UPDATE_VERSION_SIZE);
-    (void)get_str("ota", "refused", refused, SB_UPDATE_VERSION_SIZE);
+    (void)get_blob("ota", "state", state, sizeof *state);
 }
 
-bool sb_store_set_update(const char *trying, const char *refused)
+bool sb_store_set_update(const sb_update_state_t *state)
 {
-    return set_strs("ota", "trying", trying, "refused", refused);
+    return set_blob("ota", "state", state, sizeof *state);
 }
 
 uint64_t sb_store_time_floor(void)
@@ -244,4 +249,16 @@ uint32_t sb_store_count_brownout(void)
     n++;
     (void)set_u64("power", "brownouts", n);
     return n > UINT32_MAX ? UINT32_MAX : (uint32_t)n;
+}
+
+uint64_t sb_store_note(void)
+{
+    uint64_t note = 0;
+
+    return get_u64("power", "sound", &note) ? note : 0u;
+}
+
+bool sb_store_set_note(uint64_t packed)
+{
+    return set_u64("power", "sound", packed);
 }

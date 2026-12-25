@@ -2,9 +2,9 @@
  * sb_sound.h - what the speaker plays, as 16 kHz 16-bit mono samples.
  *
  * A sound is a list of parts: tones made in code, recorded clips from the
- * voice pack, and gaps. The caller asks for samples block by block, so the
- * volume can change while a sound plays (a weak USB source is noticed in
- * 20 ms and must be obeyed at once, decision UP-008).
+ * voice pack, and gaps. The caller asks for samples block by block, so that
+ * it can stop in the middle (a weak USB source is noticed in 20 ms and must be
+ * obeyed at once, decision UP-008).
  *
  * The tones need no voice pack: they still work when the pack is damaged
  * (architecture 6.4).
@@ -24,7 +24,7 @@ extern "C" {
 #define SB_SOUND_TONE_PCT 50u     /* tone amplitude before the volume */
 #define SB_SOUND_RAMP_SAMPLES 80u /* 5 ms */
 
-/* The longest announcement: 33 clips with 32 gaps, and a signal in front
+/* The longest announcement: 34 clips with 33 gaps, and a signal in front
  * (four tones, four gaps). */
 #define SB_SOUND_MAX_PARTS 80u
 
@@ -69,6 +69,9 @@ int32_t sb_sound_gain_q15(uint8_t volume_pct, uint8_t cap_pct, uint8_t ceiling_p
 size_t sb_sound_fill(sb_sound_t *s, int16_t *out, size_t samples, int32_t gain_q15);
 
 bool sb_sound_finished(const sb_sound_t *s);
+
+/* From the beginning again. */
+void sb_sound_rewind(sb_sound_t *s);
 
 #ifdef __cplusplus
 }

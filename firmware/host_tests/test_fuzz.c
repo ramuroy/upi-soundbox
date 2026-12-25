@@ -3,7 +3,8 @@
  *
  * Part 1 feeds the JSON reader and the server-message parser.
  * Part 2 feeds the link state machine with frames and events of every kind,
- * with the sale state machine wired behind it as on the device, and checks
+ * with the sale state machine and the announcements wired behind it as on the
+ * device, and checks
  * after every step that:
  *
  *   - nothing is delivered unless the frame being fed is authentic (right
@@ -13,7 +14,10 @@
  *   - an authentic frame is never refused as a bad tag (the two counters
  *     never drift apart), and every frame the device sends is accepted by
  *     the simulated server with its own counter;
- *   - a reliable message is delivered at most once;
+ *   - a reliable message is delivered at most once between two power cuts;
+ *   - its number is stored and acknowledged only after the speaker has played
+ *     it to the end, or a key has confirmed it on the screen. Sounds end late,
+ *     fail and are cut short, and the power goes at any moment;
  *   - a payment is announced only while an authentic sale.paid is being
  *     delivered, with the amount of that message, and never with an amount
  *     other than the one the device asked for;
@@ -27,6 +31,7 @@
  * Seed: SB_FUZZ_SEED (default fixed, so a failure can be repeated).
  */
 #include "link_harness.h"
+#include "sb_announce.h"
 #include "sb_sale.h"
 #include "sb_test.h"
 
@@ -173,6 +178,10 @@ static const char *const CORPUS[] = {
     "\"upi\":\"" UPI_OK "\",\"ttl\":300}",
     "{\"t\":\"sale.rejected\",\"ref\":\"00112233aabbccdd\",\"code\":\"busy\"}",
     "{\"t\":\"sale.closed\",\"sale\":\"s_1\",\"reason\":\"expired\"}",
+    "{\"t\":\"sale.closed\",\"sale\":\"s_1\",\"reason\":\"unknown\"}",
+    "{\"t\":\"ready\",\"time\":1798156800,\"cfg\":{\"payee\":\"Shop\",\"min\":100,\"max\":10000000,"
+    "\"ttl\":300,\"lang\":\"en\",\"test\":true},\"sale\":null,\"closed\":{\"sale\":\"s_1\","
+    "\"reason\":\"expired\"}}",
     "{\"t\":\"sale.paid\",\"msg\":7,\"sale\":\"s_1\",\"ref\":\"00112233aabbccdd\","
     "\"amount\":12550,\"late\":false,\"age\":1}",
     "{\"t\":\"sale.paid\",\"msg\":9,\"sale\":\"s_2\",\"ref\":\"ffeeddccbbaa9988\","
@@ -223,7 +232,7 @@ static void check_parsed(const sb_link_msg_t *m)
     case SB_LINK_MSG_SALE_CLOSED:
         if (!nul_within(m->u.sale_closed.sale, sizeof m->u.sale_closed.sale) ||
             m->u.sale_closed.sale[0] == '\0' ||
-            (unsigned)m->u.sale_closed.reason > (unsigned)SB_LINK_CLOSED_FAILED) {
+            (unsigned)m->u.sale_closed.reason > (unsigned)SB_LINK_CLOSED_UNKNOWN) {
             violation("parser accepted a bad sale.closed");
         }
         break;
@@ -233,12 +242,13 @@ static void check_parsed(const sb_link_msg_t *m)
             m->u.sale_paid.sale[0] == '\0' ||
             !nul_within(m->u.sale_paid.payer, sizeof m->u.sale_paid.payer) ||
             m->u.sale_paid.amount < 1u || m->u.sale_paid.amount > SB_PAISE_HARD_MAX ||
-            m->u.sale_paid.msg > SB_JSON_MAX_UINT) {
+            m->u.sale_paid.msg < 1u || m->u.sale_paid.msg > SB_JSON_MAX_UINT) {
             violation("parser accepted a bad sale.paid");
         }
         break;
     case SB_LINK_MSG_ALERT:
-        if (m->u.alert.amount > SB_PAISE_HARD_MAX || m->u.alert.msg > SB_JSON_MAX_UINT ||
+        if (m->u.alert.amount > SB_PAISE_HARD_MAX || m->u.alert.msg < 1u ||
+            m->u.alert.msg > SB_JSON_MAX_UINT ||
             (unsigned)m->u.alert.code > (unsigned)SB_LINK_ALERT_ORPHAN) {
             violation("parser accepted a bad alert");
         }
@@ -413,11 +423,24 @@ SB_TEST(json_reader_and_message_parser)
 
 /* ---- part 2: the link, with the sale machine behind it --------------- */
 
+/* A reliable message that was delivered and whose number is not stored yet. */
+typedef struct {
+    uint64_t msg;
+    bool dealt_with; /* heard to the end, confirmed by a key, or without a sound */
+} z_open_t;
+
 typedef struct {
     harness_t h;
     sb_sale_t sale;
+    sb_announce_t ann;
+    bool playing;   /* the speaker */
+    bool known;     /* "ready" was delivered since the last start */
+    uint64_t flash; /* the note about the sound */
 
     /* The model. */
+    z_open_t open[SB_LINK_WAITING_MAX + 2u];
+    size_t open_n;
+    uint64_t stored_seen; /* the number in the flash at the last check */
     uint64_t rx_ok;      /* server frames the link must have counted on this connection */
     bool feeding_auth;   /* an authentic frame is being fed right now */
     bool has_max;
@@ -436,6 +459,7 @@ typedef struct {
     unsigned long link_states[7], sale_states[7];
     unsigned long code_4400, code_4401, code_4403, code_4408, code_1000, code_1002;
     unsigned long dup_acked;
+    unsigned long cuts, cut_sounds, unheard, most_open, behind;
 } fz_t;
 
 static fz_t Z;
@@ -483,6 +507,81 @@ static void zs_show(void *ctx, const sb_sale_view_t *v)
     }
 }
 
+static void z_dealt_with(uint64_t msg)
+{
+    size_t i;
+
+    for (i = 0; i < Z.open_n; i++) {
+        if (Z.open[i].msg == msg) {
+            Z.open[i].dealt_with = true;
+            return;
+        }
+    }
+    /* Twice is fine: a key can confirm it while its sound is still playing. */
+    if (!Z.h.has_stored || msg > Z.h.stored_msg) {
+        violation("a message was reported as handled that was never delivered");
+    }
+}
+
+/* The sale is done with it: no sound is needed, or a key confirmed it. */
+static void zs_handled(void *ctx, uint64_t msg)
+{
+    (void)ctx;
+    z_dealt_with(msg);
+    sb_announce_confirmed(&Z.ann);
+    sb_link_handled(&Z.h.link, msg, Z.h.now);
+}
+
+/* -- the speaker and the flash behind sb_announce -- */
+
+static bool za_play(void *ctx, const sb_announce_sound_t *sound, sb_announce_limits_t limits)
+{
+    sb_announce_note_t n;
+
+    (void)ctx;
+    (void)limits;
+    sb_announce_unpack(Z.flash, &n);
+    if (!Z.known && !sound->signal_only && !sound->what.repeat) {
+        violation("a payment was announced before the shop's settings were known");
+    }
+    if (Z.playing || !n.running) {
+        violation("a sound started over another one, or without a note in the flash");
+    }
+    Z.playing = !chance(3);
+    return Z.playing;
+}
+
+static bool za_note(void *ctx, uint64_t packed)
+{
+    (void)ctx;
+    Z.flash = packed;
+    return true;
+}
+
+static void za_heard(void *ctx, uint64_t msg)
+{
+    (void)ctx;
+    z_dealt_with(msg);
+    sb_sale_heard(&Z.sale, msg);
+    sb_link_handled(&Z.h.link, msg, Z.h.now);
+}
+
+static void za_unheard(void *ctx, const sb_sale_announce_t *what)
+{
+    (void)ctx;
+    Z.unheard++;
+    sb_sale_unheard(&Z.sale, what, Z.h.now);
+}
+
+static void z_sounds(void)
+{
+    if (Z.playing && chance(30)) {
+        Z.playing = false;
+        sb_announce_done(&Z.ann, chance(90), Z.h.now);
+    }
+    sb_announce_tick(&Z.ann, Z.h.now);
+}
+
 static void zs_announce(void *ctx, const sb_sale_announce_t *a)
 {
     const sb_link_msg_t *m = &Z.h.link.rx_msg; /* the message being delivered, if any */
@@ -493,7 +592,11 @@ static void zs_announce(void *ctx, const sb_sale_announce_t *a)
     (void)ctx;
     if (a->repeat) {
         Z.repeats++;
+        (void)sb_announce_repeat(&Z.ann, a);
         return;
+    }
+    if (!sb_announce_message(&Z.ann, a)) {
+        violation("there was no room for an announcement");
     }
     if (a->kind == SB_SALE_SAY_PAYMENT || a->kind == SB_SALE_SAY_LATE_PAYMENT) {
         Z.paid_said++;
@@ -549,14 +652,35 @@ static void z_on_deliver(harness_t *h, const sb_link_msg_t *m)
         msg = m->u.alert.msg;
     }
     if (reliable) {
-        if (Z.has_max && msg <= Z.max_msg) {
-            violation("a reliable message was delivered a second time");
+        size_t i;
+
+        for (i = 0; i < Z.open_n; i++) {
+            if (Z.open[i].msg == msg) {
+                violation("a reliable message was delivered a second time");
+            }
+        }
+        if (h->has_stored && msg <= h->stored_msg) {
+            violation("a reliable message was delivered after its number was stored");
+        }
+        if (Z.open_n < SB_LINK_WAITING_MAX) {
+            Z.open[Z.open_n++] = (z_open_t){ msg, false };
+        } else {
+            violation("more messages are open than the link may hold");
+        }
+        if (Z.open_n > Z.most_open) {
+            Z.most_open = Z.open_n;
+        }
+        if (!Z.has_max || msg > Z.max_msg) {
+            Z.max_msg = msg;
         }
         Z.has_max = true;
-        Z.max_msg = msg;
     }
     if (m->type == SB_LINK_MSG_SALE_CLOSED || m->type == SB_LINK_MSG_READY) {
         Z.server_closed_word = true;
+    }
+    if (m->type == SB_LINK_MSG_READY) {
+        Z.known = true;
+        sb_announce_settings(&Z.ann, m->u.ready.cfg.lang, m->u.ready.cfg.test);
     }
     sb_sale_on_message(&Z.sale, m, h->now);
     /* R1 on the screen: a QR is never shown for another amount. */
@@ -606,6 +730,7 @@ static void z_advance(uint64_t ms)
         h->now += step;
         sb_link_tick(&h->link, h->now);
         sb_sale_tick(&Z.sale, h->now);
+        z_sounds();
         if (h->pings != pings && !chance(3)) {
             sb_link_on_pong(&h->link, h->link.conn, h->now);
         }
@@ -669,7 +794,7 @@ static void pick_sale_id(char *out, size_t cap)
 static size_t gen_message(char *out, size_t cap, int kind)
 {
     static const char *const REJECT[] = { "amount", "busy", "gateway", "disabled", "rate" };
-    static const char *const REASON[] = { "expired", "cancelled", "failed" };
+    static const char *const REASON[] = { "expired", "cancelled", "failed", "unknown" };
     static const char *const LANG[] = { "en", "hi", "en+hi" };
     char ref[17];
     char sid[48];
@@ -696,9 +821,15 @@ static size_t gen_message(char *out, size_t cap, int kind)
     case 0:
         n = snprintf(out, cap,
                      "{\"t\":\"ready\",\"time\":%u,\"cfg\":{\"payee\":\"Shop %u\",\"min\":100,"
-                     "\"max\":%u,\"ttl\":300,\"lang\":\"%s\"},\"sale\":null}",
+                     "\"max\":%u,\"ttl\":300,\"lang\":\"%s\"%s},\"sale\":null",
                      1798156800u + rnd(100000), rnd(100), chance(80) ? 10000000u : 50000u,
-                     LANG[rnd(3)]);
+                     LANG[rnd(3)], chance(10) ? ",\"test\":true" : "");
+        if (n > 0 && (size_t)n < cap) { /* half of them name the last closed sale */
+            n += chance(50) ? snprintf(out + n, cap - (size_t)n,
+                                       ",\"closed\":{\"sale\":\"%s\",\"reason\":\"%s\"}}", sid,
+                                       REASON[rnd(4)])
+                            : snprintf(out + n, cap - (size_t)n, "}");
+        }
         break;
     case 1:
         n = snprintf(out, cap,
@@ -720,7 +851,7 @@ static size_t gen_message(char *out, size_t cap, int kind)
         break;
     case 4:
         n = snprintf(out, cap, "{\"t\":\"sale.closed\",\"sale\":\"%s\",\"reason\":\"%s\"}", sid,
-                     REASON[rnd(3)]);
+                     REASON[rnd(4)]);
         break;
     case 5:
         n = snprintf(out, cap,
@@ -966,6 +1097,40 @@ static void feed_stale(void)
     }
 }
 
+/* The power goes, and comes back. Only the flash is left. */
+static void check_invariants(void);
+
+static void power_cut(void)
+{
+    harness_t *h = &Z.h;
+    const sb_sale_io_t sale_io = Z.sale.io;
+    const sb_announce_io_t ann_io = Z.ann.io;
+    const sb_link_io_t link_io = h_io(h);
+    sb_link_config_t cfg;
+
+    check_invariants(); /* what this step did before the cut */
+    Z.cuts++;
+    Z.cut_sounds += Z.playing ? 1u : 0u;
+    memset(&cfg, 0, sizeof cfg);
+    cfg.device_id = PV_DEVICE_ID;
+    cfg.fw_version = "0.1.0-test";
+    cfg.has_last_msg = h->has_stored;
+    cfg.last_msg = h->stored_msg;
+    h->srv_has_session = false;
+    h->log_len = 0;
+    if (!sb_link_init(&h->link, &link_io, &cfg) || !sb_sale_init(&Z.sale, &sale_io, 0)) {
+        violation("no start after a power cut");
+    }
+    Z.playing = false;
+    Z.known = false;
+    (void)sb_announce_init(&Z.ann, &ann_io, Z.flash, h->has_stored ? h->stored_msg : 0u,
+                           SB_LINK_RESET_POWERON);
+    /* What was not stored is lost here, so the server must still have it: no
+     * ack may have gone out for it. The acks are checked after every step. */
+    Z.open_n = 0;
+    Z.prev_sale_state = SB_SALE_IDLE;
+}
+
 static void random_event(void)
 {
     harness_t *h = &Z.h;
@@ -1038,6 +1203,9 @@ static void random_event(void)
             sb_link_stop(&h->link);
             h->srv_has_session = false;
             sb_sale_on_link_down(&Z.sale, h->now); /* the platform tells the sale */
+        } else if (chance(8)) {
+            g_step = "power cut";
+            power_cut();
         }
         break;
     }
@@ -1232,6 +1400,12 @@ static void step(void)
 
     h->fail_hmac_dev = h->fail_hmac_key = h->fail_random = false;
     h->fail_store = h->fail_send_text = h->fail_send_binary = false;
+    if (Z.playing && chance(3)) {
+        g_step = "power cut during a sound";
+        power_cut();
+    } else if (chance(30)) {
+        z_sounds();
+    }
 }
 
 /* -- what must hold after every step -- */
@@ -1288,8 +1462,27 @@ static void check_invariants(void)
     Z.prev_sale_state = ss;
     Z.paid_said_before = Z.paid_said;
     Z.server_closed_word = false;
-    if (h->has_stored && Z.has_max && h->stored_msg > Z.max_msg) {
-        violation("a message number was stored that was never delivered");
+    if (h->has_stored && h->stored_msg != Z.stored_seen) {
+        size_t i;
+        size_t left = 0;
+        bool found = false;
+
+        if (h->stored_msg < Z.stored_seen) {
+            violation("the stored message number went down");
+        }
+        for (i = 0; i < Z.open_n; i++) {
+            found = found || Z.open[i].msg == h->stored_msg;
+            if (Z.open[i].msg > h->stored_msg) {
+                Z.open[left++] = Z.open[i];
+            } else if (!Z.open[i].dealt_with) {
+                violation("a message was stored as handled that nobody heard or confirmed");
+            }
+        }
+        Z.open_n = left;
+        if (!found) {
+            violation("a message number was stored that was never delivered");
+        }
+        Z.stored_seen = h->stored_msg;
     }
     if (h->acks_len > 0u) {
         /* Every ack is for a number that was delivered and stored. */
@@ -1306,7 +1499,10 @@ static void check_invariants(void)
     switch (h->last_close_code) {
     case 4400: Z.code_4400++; break;
     case 4408: Z.code_4408++; break;
-    case 1000: Z.code_1000++; break;
+    case 1000:
+        Z.code_1000++;
+        Z.behind += h->last_why == SB_LINK_DOWN_BEHIND ? 1u : 0u;
+        break;
     default: break;
     }
     h->last_close_code = 0;
@@ -1358,6 +1554,7 @@ SB_TEST(link_and_sale_under_random_frames)
     harness_t *h = &Z.h;
     unsigned long iters = 5ul * env_ul("SB_FUZZ_ITERS", 300000ul);
     sb_sale_io_t io;
+    sb_announce_io_t ann_io;
     char payload[700];
     char ref[17];
     size_t n;
@@ -1371,12 +1568,20 @@ SB_TEST(link_and_sale_under_random_frames)
     h->on_deliver = z_on_deliver;
     h->on_down = z_on_down;
     h->jitter_raw = 0;
+    h->hold = true; /* the end of the sound decides, not the delivery */
+    memset(&ann_io, 0, sizeof ann_io);
+    ann_io.play = za_play;
+    ann_io.note = za_note;
+    ann_io.handled = za_heard;
+    ann_io.unheard = za_unheard;
+    (void)sb_announce_init(&Z.ann, &ann_io, 0, 0, SB_LINK_RESET_POWERON);
     memset(&io, 0, sizeof io);
     io.random = zs_random;
     io.send_create = zs_create;
     io.send_cancel = zs_cancel;
     io.show = zs_show;
     io.announce = zs_announce;
+    io.handled = zs_handled;
     SB_REQUIRE(sb_sale_init(&Z.sale, &io, 0));
 
     for (i = 0; i < iters && g_violations == 0ul; i++) {
@@ -1393,6 +1598,17 @@ SB_TEST(link_and_sale_under_random_frames)
     if (g_violations == 0ul) {
         recover();
         g_step = "final sale";
+        /* Let every sound end, and confirm what the speaker left to the screen:
+         * after that nothing may be open. */
+        for (k = 0; k < 4000 && (Z.open_n > 0u || sb_sale_view(&Z.sale)->notice_waits ||
+                                 sb_announce_busy(&Z.ann)); k++) {
+            h->auto_pong = true;
+            sb_sale_on_key(&Z.sale, SB_KEY_ENTER, h->now);
+            z_advance(SB_SALE_SEEN_MS + 1u);
+            check_invariants();
+        }
+        SB_CHECK_EQ_U(Z.open_n, 0);
+        recover();
         for (k = 0; k < 6 && sb_sale_state(&Z.sale) != SB_SALE_IDLE; k++) {
             if (Z.sale.state == SB_SALE_SHOWING || Z.sale.state == SB_SALE_CHECKING) {
                 n = (size_t)snprintf(payload, sizeof payload,
@@ -1434,6 +1650,14 @@ SB_TEST(link_and_sale_under_random_frames)
             SB_CHECK_EQ_I(sb_sale_state(&Z.sale), SB_SALE_PAID);
             SB_CHECK_EQ_U(Z.paid_said, said + 1ul);
             SB_CHECK_EQ_U(Z.sale.last.amount, 4200);
+            /* No ack before it was heard, however long that takes. */
+            SB_CHECK_EQ_U(h_count_acks(h, msg), 0);
+            for (k = 0; k < 2000 && !(h->has_stored && h->stored_msg == msg); k++) {
+                sb_sale_on_key(&Z.sale, SB_KEY_ENTER, h->now); /* confirms what is unheard */
+                h->now += 250u;
+                sb_sale_tick(&Z.sale, h->now);
+                z_sounds();
+            }
             SB_CHECK(h->has_stored && h->stored_msg == msg);
             SB_CHECK_EQ_U(h_count_acks(h, msg), 1);
         }
@@ -1451,6 +1675,9 @@ SB_TEST(link_and_sale_under_random_frames)
     printf("  link: %lu messages delivered, %lu acks sent, %u device frames accepted by the server, "
            "%u refused\n",
            Z.delivered, Z.dup_acked, h->dev_frames_ok, h->dev_frames_bad);
+    printf("  sound: %lu power cuts, %lu of them during a sound, %lu messages left to the screen, "
+           "at most %lu open, %lu times too many\n",
+           Z.cuts, Z.cut_sounds, Z.unheard, Z.most_open, Z.behind);
     printf("  closes sent: 4403 x %lu, 4400 x %lu, 4401 x %lu, 4408 x %lu, 1002 x %lu, 1000 x %lu\n",
            Z.code_4403, Z.code_4400, Z.code_4401, Z.code_4408, Z.code_1002, Z.code_1000);
     printf("  sale: %lu payments announced, %lu alerts, %lu repeats, %lu screens; steps in "
@@ -1474,6 +1701,9 @@ SB_TEST(link_and_sale_under_random_frames)
     SB_CHECK(Z.delivered > iters / 50ul);
     SB_CHECK(Z.paid_said > iters / 2000ul);
     SB_CHECK(Z.alerts_said > iters / 5000ul);
+    SB_CHECK(Z.cuts > iters / 5000ul);
+    SB_CHECK(Z.cut_sounds > iters / 20000ul);
+    SB_CHECK(Z.unheard > iters / 20000ul);
     SB_CHECK(Z.code_4403 > iters / 100ul);
     SB_CHECK(Z.code_4400 > iters / 1000ul);
     SB_CHECK(Z.code_4401 > iters / 1000ul);

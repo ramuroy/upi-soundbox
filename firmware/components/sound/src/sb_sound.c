@@ -161,3 +161,11 @@ bool sb_sound_finished(const sb_sound_t *s)
 {
     return s == NULL || s->now >= s->count;
 }
+
+void sb_sound_rewind(sb_sound_t *s)
+{
+    if (s != NULL) {
+        s->now = 0;
+        s->at = 0;
+    }
+}

@@ -195,6 +195,42 @@ SB_TEST(steps_first_time)
     SB_CHECK_STR(s.ap_pass, ""); /* wiped */
 }
 
+/* Finding 11: a network that worked once is tried for ever. */
+SB_TEST(a_stored_network_is_never_given_up)
+{
+    open_it(false);
+    SB_CHECK(sb_setup_on_form(&s, 3000));
+    SB_CHECK_EQ_I(sb_setup_on_address(&s, 4000), SB_SETUP_DO_STORE);
+    SB_CHECK(s.stored);
+    /* The router restarts while the backend is being asked. */
+    SB_CHECK_EQ_I(sb_setup_on_join_failed(&s, SB_SETUP_WHY_NOT_FOUND, 5000),
+                  SB_SETUP_DO_NOTHING); /* not DO_STOP: the radio goes on trying */
+    SB_CHECK_EQ_I(s.step, SB_SETUP_FAILED);
+    SB_CHECK_EQ_I(sb_setup_on_join_failed(&s, SB_SETUP_WHY_NOT_FOUND, 6000),
+                  SB_SETUP_DO_NOTHING);
+    /* It is back an hour later: on it goes without anybody touching it. */
+    SB_CHECK_EQ_I(sb_setup_on_address(&s, 3600000), SB_SETUP_DO_NOTHING);
+    SB_CHECK_EQ_I(s.step, SB_SETUP_CHECKING);
+    SB_CHECK_EQ_I(sb_setup_on_server(&s, 3601000), SB_SETUP_DO_CLOSE);
+    SB_CHECK(!sb_setup_is_open(&s));
+
+    /* Another network is tried and fails: DO_STOP, and stored tells the caller
+     * to join the good one again. */
+    open_it(false);
+    SB_CHECK(!s.stored);
+    SB_CHECK(sb_setup_on_form(&s, 3000));
+    SB_CHECK_EQ_I(sb_setup_on_address(&s, 4000), SB_SETUP_DO_STORE);
+    (void)sb_setup_tick(&s, 4000 + SB_SETUP_CHECK_MS);
+    SB_CHECK_EQ_I(s.step, SB_SETUP_FAILED);
+    SB_CHECK(sb_setup_on_form(&s, 70000));
+    /* An answer through the network before is no proof for this one. */
+    SB_CHECK_EQ_I(sb_setup_on_server(&s, 70001), SB_SETUP_DO_NOTHING);
+    SB_CHECK_EQ_I(sb_setup_on_join_failed(&s, SB_SETUP_WHY_PASSWORD, 71000), SB_SETUP_DO_STOP);
+    SB_CHECK(s.stored);
+    SB_CHECK_EQ_I(sb_setup_on_address(&s, 72000), SB_SETUP_DO_NOTHING);
+    SB_CHECK_EQ_I(sb_setup_on_server(&s, 73000), SB_SETUP_DO_CLOSE);
+}
+
 SB_TEST(steps_from_menu)
 {
     open_it(true);
@@ -267,6 +303,7 @@ int main(void)
     SB_RUN(good_forms);
     SB_RUN(refused_forms);
     SB_RUN(steps_first_time);
+    SB_RUN(a_stored_network_is_never_given_up);
     SB_RUN(steps_from_menu);
     SB_RUN(page_escapes_names_from_the_air);
     return sb_test_end();

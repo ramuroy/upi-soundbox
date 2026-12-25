@@ -33,7 +33,7 @@ static const char *const POWER_WORDS[] = { "default", "1500", "3000" };
 static const char *const RESET_WORDS[] = { "poweron", "software", "watchdog",
                                            "brownout", "panic", "other" };
 static const char *const REJECT_WORDS[] = { "amount", "busy", "gateway", "disabled", "rate" };
-static const char *const CLOSED_WORDS[] = { "expired", "cancelled", "failed" };
+static const char *const CLOSED_WORDS[] = { "expired", "cancelled", "failed", "unknown" };
 static const char *const ALERT_WORDS[] = { "mismatch", "orphan" };
 static const char *const LANG_WORDS[] = { "en", "hi", "en+hi" };
 
@@ -241,10 +241,26 @@ static bool parse_sale(sb_json_val_t obj, sb_link_sale_t *s)
     return s->upi_len >= 6u && memcmp(s->upi, "upi://", 6) == 0;
 }
 
+/* { "sale", "reason" }: "sale.closed", and "closed" inside "ready". */
+static bool parse_closed(sb_json_val_t obj, char sale[SB_LINK_SALE_ID_SIZE],
+                         sb_link_closed_t *reason)
+{
+    unsigned word = 0;
+
+    if (!f_sale_id(obj, sale) ||
+        !f_word(obj, "reason", CLOSED_WORDS, COUNT_OF(CLOSED_WORDS), &word)) {
+        return false;
+    }
+    *reason = (sb_link_closed_t)word;
+    return true;
+}
+
 static bool parse_ready(sb_json_val_t obj, sb_link_msg_t *m)
 {
     sb_json_val_t cfg;
     sb_json_val_t sale;
+    sb_json_val_t closed;
+    sb_json_val_t test;
     unsigned lang = 0;
 
     if (!f_uint(obj, "time", SB_JSON_MAX_UINT, &m->u.ready.time)) {
@@ -262,6 +278,19 @@ static bool parse_ready(sb_json_val_t obj, sb_link_msg_t *m)
         return false;
     }
     m->u.ready.cfg.lang = (sb_lang_mode_t)lang;
+    /* Optional; absent means a real gateway. */
+    if (sb_json_object_get(cfg, "test", &test) &&
+        !sb_json_get_bool(test, &m->u.ready.cfg.test)) {
+        return false;
+    }
+    /* Optional; absent or null means that no sale has ended unpaid yet. */
+    if (sb_json_object_get(obj, "closed", &closed) && sb_json_type(closed) != SB_JSON_NULL) {
+        if (sb_json_type(closed) != SB_JSON_OBJECT ||
+            !parse_closed(closed, m->u.ready.closed_sale, &m->u.ready.closed_reason)) {
+            return false;
+        }
+        m->u.ready.has_closed = true;
+    }
 
     if (!sb_json_object_get(obj, "sale", &sale)) {
         return false; /* "sale" must be there: null or an object */
@@ -277,11 +306,17 @@ static bool parse_ready(sb_json_val_t obj, sb_link_msg_t *m)
     return parse_sale(sale, &m->u.ready.sale);
 }
 
+/* Section 6: message numbers start at 1. In "hello", "last" is 0 for none. */
+static bool f_msg(sb_json_val_t obj, uint64_t *out)
+{
+    return f_uint(obj, "msg", SB_JSON_MAX_UINT, out) && *out != 0u;
+}
+
 static bool parse_paid(sb_json_val_t obj, sb_link_msg_t *m)
 {
     sb_json_val_t payer;
 
-    if (!f_uint(obj, "msg", SB_JSON_MAX_UINT, &m->u.sale_paid.msg) ||
+    if (!f_msg(obj, &m->u.sale_paid.msg) ||
         !f_sale_id(obj, m->u.sale_paid.sale) ||
         !f_hex(obj, "ref", m->u.sale_paid.ref, SB_LINK_ID_HEX) ||
         !f_amount(obj, "amount", 1u, &m->u.sale_paid.amount) ||
@@ -354,15 +389,13 @@ int sb_link_parse_server_message(const uint8_t *payload, size_t len, sb_link_msg
         out->u.sale_rejected.code = (sb_link_reject_t)word;
     } else if (strcmp(t, "sale.closed") == 0) {
         out->type = SB_LINK_MSG_SALE_CLOSED;
-        ok = f_sale_id(obj, out->u.sale_closed.sale) &&
-             f_word(obj, "reason", CLOSED_WORDS, COUNT_OF(CLOSED_WORDS), &word);
-        out->u.sale_closed.reason = (sb_link_closed_t)word;
+        ok = parse_closed(obj, out->u.sale_closed.sale, &out->u.sale_closed.reason);
     } else if (strcmp(t, "sale.paid") == 0) {
         out->type = SB_LINK_MSG_SALE_PAID;
         ok = parse_paid(obj, out);
     } else if (strcmp(t, "alert") == 0) {
         out->type = SB_LINK_MSG_ALERT;
-        ok = f_uint(obj, "msg", SB_JSON_MAX_UINT, &out->u.alert.msg) &&
+        ok = f_msg(obj, &out->u.alert.msg) &&
              f_word(obj, "code", ALERT_WORDS, COUNT_OF(ALERT_WORDS), &word) &&
              f_amount(obj, "amount", 0u, &out->u.alert.amount);
         out->u.alert.code = (sb_link_alert_t)word;
@@ -659,6 +692,8 @@ static void on_challenge(sb_link_t *l, sb_json_val_t obj, sb_ms_t now)
     sb_json_w_string(&w, "nd", nd_hex);
     sb_json_w_string(&w, "proof", proof_hex);
     sb_json_w_string(&w, "fw", l->fw);
+    /* For the server to notice that its numbers clash. Not in the proof. */
+    sb_json_w_uint(&w, "last", l->has_handled ? l->handled_msg : 0u);
     n = sb_json_w_finish(&w);
     if (n == 0u) {
         link_down(l, SB_LINK_DOWN_INTERNAL, SB_LINK_CLOSE_NORMAL, now);
@@ -707,43 +742,89 @@ static void on_welcome(sb_link_t *l, sb_json_val_t obj, sb_ms_t now)
 
 /* ---- authenticated messages ----------------------------------------- */
 
-static bool try_store(sb_link_t *l)
+/*
+ * Store and acknowledge every handled message that has no unhandled one before
+ * it: the flash holds one number, and everything up to it counts as handled.
+ */
+static void settle(sb_link_t *l, sb_ms_t now)
 {
-    if (!l->store_pending) {
-        return true;
+    uint64_t acks[SB_LINK_WAITING_MAX];
+    uint32_t conn = l->conn;
+    unsigned done = 0;
+    unsigned i;
+
+    while (done < l->waiting_count && l->waiting[done].done) {
+        done++;
     }
-    if (l->io.store_last_msg(l->io.ctx, l->handled_msg)) {
-        l->store_pending = false;
-        return true;
+    if (done == 0u) {
+        return;
     }
-    return false;
+    if (!l->io.store_last_msg(l->io.ctx, l->waiting[done - 1u].msg)) {
+        l->store_again_at = now + SB_LINK_STORE_RETRY_MS; /* and no ack until then */
+        return;
+    }
+    l->store_again_at = 0;
+    l->has_handled = true;
+    l->handled_msg = l->waiting[done - 1u].msg;
+    for (i = 0; i < done; i++) {
+        acks[i] = l->waiting[i].msg;
+    }
+    l->waiting_count = (uint8_t)(l->waiting_count - done);
+    memmove(l->waiting, l->waiting + done, l->waiting_count * sizeof l->waiting[0]);
+    /* Without a connection there is no ack now. The server sends the message
+     * again on the next one, and on_reliable answers it. */
+    for (i = 0; i < done && l->conn == conn && l->state >= SB_LINK_SYNCING; i++) {
+        (void)send_ack(l, acks[i], now);
+    }
+}
+
+void sb_link_handled(sb_link_t *l, uint64_t msg, sb_ms_t now)
+{
+    unsigned i;
+
+    if (l == NULL) {
+        return;
+    }
+    note_time(l, now);
+    for (i = 0; i < l->waiting_count; i++) {
+        if (l->waiting[i].msg == msg && !l->waiting[i].done) {
+            l->waiting[i].done = true;
+            settle(l, now);
+            return;
+        }
+    }
 }
 
 /* Section 6. msg is the number of the sale.paid or alert in l->rx_msg. */
 static void on_reliable(sb_link_t *l, uint64_t msg, sb_ms_t now)
 {
-    uint32_t conn = l->conn;
+    unsigned i;
 
     if (l->has_handled && msg <= l->handled_msg) {
-        /* Handled before: acknowledge again, otherwise ignore. If an
-         * earlier store failed, it must succeed before any ack goes out. */
+        /* Handled and stored: acknowledge again, otherwise ignore. */
         l->stat_duplicates++;
-        if (try_store(l)) {
-            (void)send_ack(l, msg, now);
-        }
+        (void)send_ack(l, msg, now);
         return;
     }
+    /* Its place in the list. The server sends in the order of the numbers. */
+    for (i = l->waiting_count; i > 0u && l->waiting[i - 1u].msg >= msg; i--) {
+        if (l->waiting[i - 1u].msg == msg) {
+            l->stat_duplicates++; /* still being announced: no ack before the end */
+            return;
+        }
+    }
+    if (l->waiting_count >= SB_LINK_WAITING_MAX) {
+        /* No room. It must not be passed over, or a later number would cover
+         * it: end the connection, and the server sends it again on the next. */
+        link_down(l, SB_LINK_DOWN_BEHIND, SB_LINK_CLOSE_NORMAL, now);
+        return;
+    }
+    memmove(l->waiting + i + 1u, l->waiting + i,
+            (size_t)(l->waiting_count - i) * sizeof l->waiting[0]);
+    l->waiting[i].msg = msg;
+    l->waiting[i].done = false;
+    l->waiting_count++;
     l->io.deliver(l->io.ctx, &l->rx_msg);
-    l->has_handled = true;
-    l->handled_msg = msg;
-    l->store_pending = true;
-    /* Store first. Only then acknowledge. */
-    if (!try_store(l)) {
-        return; /* no ack: the server keeps the message and sends it again */
-    }
-    if (l->conn == conn && l->state >= SB_LINK_SYNCING) {
-        (void)send_ack(l, msg, now);
-    }
 }
 
 static void on_ready(sb_link_t *l, sb_ms_t now)
@@ -937,6 +1018,9 @@ void sb_link_tick(sb_link_t *l, sb_ms_t now)
         return;
     }
     note_time(l, now);
+    if (l->store_again_at != 0u && now >= l->store_again_at) {
+        settle(l, now);
+    }
     switch (l->state) {
     case SB_LINK_STOPPED:
         return;
@@ -1077,6 +1161,11 @@ sb_link_state_t sb_link_state(const sb_link_t *l)
 bool sb_link_is_ready(const sb_link_t *l)
 {
     return l != NULL && l->state == SB_LINK_READY;
+}
+
+unsigned sb_link_waiting(const sb_link_t *l)
+{
+    return l == NULL ? 0u : l->waiting_count;
 }
 
 const sb_link_cfg_t *sb_link_cfg(const sb_link_t *l)

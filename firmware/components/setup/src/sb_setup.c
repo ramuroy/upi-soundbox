@@ -89,30 +89,35 @@ bool sb_setup_on_form(sb_setup_t *s, sb_ms_t now)
 
 sb_setup_do_t sb_setup_on_address(sb_setup_t *s, sb_ms_t now)
 {
-    if (s->step != SB_SETUP_TRYING) {
-        return SB_SETUP_DO_NOTHING;
+    if (s->step == SB_SETUP_TRYING) {
+        s->stored = true;
+        enter(s, SB_SETUP_CHECKING, now + SB_SETUP_CHECK_MS);
+        return SB_SETUP_DO_STORE;
     }
-    enter(s, SB_SETUP_CHECKING, now + SB_SETUP_CHECK_MS);
-    return SB_SETUP_DO_STORE;
+    if (s->stored && sb_setup_is_open(s) && s->step != SB_SETUP_CHECKING) {
+        s->why = SB_SETUP_WHY_NONE; /* the stored network is back */
+        enter(s, SB_SETUP_CHECKING, now + SB_SETUP_CHECK_MS);
+    }
+    return SB_SETUP_DO_NOTHING;
 }
 
 sb_setup_do_t sb_setup_on_join_failed(sb_setup_t *s, sb_setup_why_t why, sb_ms_t now)
 {
-    if (s->step != SB_SETUP_TRYING && s->step != SB_SETUP_CHECKING) {
+    bool other = s->step == SB_SETUP_TRYING; /* than the stored one */
+
+    if (!other && s->step != SB_SETUP_CHECKING) {
         return SB_SETUP_DO_NOTHING;
     }
     s->why = why;
     enter(s, SB_SETUP_FAILED, idle_deadline(s, now));
-    return SB_SETUP_DO_STOP;
+    return other ? SB_SETUP_DO_STOP : SB_SETUP_DO_NOTHING;
 }
 
 sb_setup_do_t sb_setup_on_server(sb_setup_t *s, sb_ms_t now)
 {
     (void)now;
-    if (s->step != SB_SETUP_CHECKING && s->step != SB_SETUP_FAILED) {
-        return SB_SETUP_DO_NOTHING;
-    }
-    if (s->step == SB_SETUP_FAILED && s->why != SB_SETUP_WHY_SERVER) {
+    /* In TRYING the answer came through the network before. */
+    if (!sb_setup_is_open(s) || !s->stored || s->step == SB_SETUP_TRYING) {
         return SB_SETUP_DO_NOTHING;
     }
     sb_setup_close(s);

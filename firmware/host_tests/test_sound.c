@@ -140,6 +140,29 @@ SB_TEST(longest_announcement_fits)
     SB_CHECK_EQ_U(s.count, SB_SOUND_MAX_PARTS);
 }
 
+/* The speaker starts a sound again when the supply gets weaker. */
+SB_TEST(rewind_gives_the_same_samples_again)
+{
+    static const uint8_t clip[8] = { 1, 0, 2, 0, 3, 0, 4, 0 };
+    static int16_t again[40000];
+    size_t n;
+    size_t part;
+
+    sb_sound_clear(&s);
+    SB_CHECK(sb_sound_add_tone(&s, 880, 20));
+    SB_CHECK(sb_sound_add_clip(&s, clip, sizeof clip));
+    SB_CHECK(sb_sound_add_gap(&s, 5));
+    n = sb_sound_fill(&s, out, sizeof out / sizeof out[0], 32768);
+    SB_CHECK(sb_sound_finished(&s));
+    for (part = 0; part < n; part += 97u) {
+        sb_sound_rewind(&s);
+        (void)sb_sound_fill(&s, again, part, 32768);
+        sb_sound_rewind(&s);
+        SB_CHECK_EQ_U(sb_sound_fill(&s, again, n + 10u, 32768), n);
+        SB_CHECK(memcmp(out, again, n * sizeof out[0]) == 0);
+    }
+}
+
 SB_TEST(bad_arguments)
 {
     static const uint8_t two[2] = { 1, 0 };
@@ -166,6 +189,7 @@ int main(void)
     SB_RUN(volume_and_cap);
     SB_RUN(signals_differ);
     SB_RUN(longest_announcement_fits);
+    SB_RUN(rewind_gives_the_same_samples_again);
     SB_RUN(bad_arguments);
     return sb_test_end();
 }

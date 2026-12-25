@@ -12,6 +12,7 @@
 #include "esp_log.h"
 #include "esp_ota_ops.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "psa/crypto.h"
 #include "sb_trust.h"
@@ -21,6 +22,10 @@ static atomic_bool running;
 static atomic_bool cancelled;
 static sb_update_offer_t offer;
 static sb_ota_fn report;
+static SemaphoreHandle_t answered;
+static atomic_bool may_switch;
+
+#define ANSWER_MS 10000u
 
 /* Read the whole image into the slot. NULL when all is well. */
 static const char *transfer(esp_http_client_handle_t http, esp_ota_handle_t ota)
@@ -42,7 +47,7 @@ static const char *transfer(esp_http_client_handle_t http, esp_ota_handle_t ota)
                                      (int)(left < sizeof buf ? left : sizeof buf));
 
         if (atomic_load(&cancelled)) {
-            error = "cancelled";
+            error = SB_OTA_CANCELLED;
         } else if (k <= 0) {
             error = "download interrupted";
         } else if (psa_hash_update(&sha, buf, (size_t)k) != PSA_SUCCESS) {
@@ -56,7 +61,7 @@ static const char *transfer(esp_http_client_handle_t http, esp_ota_handle_t ota)
             pct = (uint8_t)((uint64_t)have * 100u / offer.size);
             if (pct >= shown + 5u) {
                 shown = pct;
-                report(false, pct, NULL);
+                report(SB_OTA_PROGRESS, pct, NULL);
             }
         }
     }
@@ -66,6 +71,20 @@ static const char *transfer(esp_http_client_handle_t http, esp_ota_handle_t ota)
     }
     (void)psa_hash_abort(&sha);
     return error;
+}
+
+/* The record first, then the switch: a new version must never start without a
+ * record that says so. */
+static const char *switch_to(const esp_partition_t *slot)
+{
+    (void)xSemaphoreTake(answered, 0);
+    atomic_store(&may_switch, false);
+    report(SB_OTA_CHECKED, 100, NULL);
+    if (xSemaphoreTake(answered, pdMS_TO_TICKS(ANSWER_MS)) != pdTRUE ||
+        !atomic_load(&may_switch)) {
+        return "the update could not be recorded";
+    }
+    return esp_ota_set_boot_partition(slot) == ESP_OK ? NULL : "slot not accepted for start";
 }
 
 static const char *install(void)
@@ -122,8 +141,8 @@ static const char *install(void)
         if (esp_ota_get_partition_description(slot, &desc) != ESP_OK ||
             strncmp(desc.version, offer.version, sizeof desc.version) != 0) {
             error = "another version than offered";
-        } else if (esp_ota_set_boot_partition(slot) != ESP_OK) {
-            error = "slot not accepted for start";
+        } else {
+            error = switch_to(slot);
         }
     }
     return error;
@@ -142,13 +161,20 @@ static void task(void *arg)
         ESP_LOGI(TAG, "installed");
     }
     atomic_store(&running, false);
-    report(true, 100, error);
+    report(SB_OTA_DONE, 100, error);
     vTaskDelete(NULL);
 }
 
 bool sb_ota_start(const sb_update_offer_t *o, sb_ota_fn fn)
 {
     if (atomic_exchange(&running, true)) {
+        return false;
+    }
+    if (answered == NULL) {
+        answered = xSemaphoreCreateBinary();
+    }
+    if (answered == NULL) {
+        atomic_store(&running, false);
         return false;
     }
     offer = *o;
@@ -164,6 +190,21 @@ bool sb_ota_start(const sb_update_offer_t *o, sb_ota_fn fn)
 void sb_ota_cancel(void)
 {
     atomic_store(&cancelled, true);
+}
+
+void sb_ota_go_on(bool stored)
+{
+    atomic_store(&may_switch, stored);
+    xSemaphoreGive(answered);
+}
+
+bool sb_ota_rolled_back(const char *version)
+{
+    const esp_partition_t *slot = esp_ota_get_last_invalid_partition();
+    esp_app_desc_t desc;
+
+    return slot != NULL && esp_ota_get_partition_description(slot, &desc) == ESP_OK &&
+           strncmp(desc.version, version, sizeof desc.version) == 0;
 }
 
 bool sb_ota_on_trial(void)

@@ -8,8 +8,10 @@
 #include "sb_devkey.h"
 
 #include "esp_efuse.h"
+#include "esp_flash_encrypt.h"
 #include "esp_hmac.h"
 #include "esp_log.h"
+#include "esp_secure_boot.h"
 #include "mbedtls/platform_util.h"
 #include "psa/crypto.h"
 #include "sb_board.h"
@@ -17,6 +19,23 @@
 
 static const char *TAG = "devkey";
 static sb_devkey_source_t source;
+
+static bool sealed(unsigned key)
+{
+    const esp_efuse_block_t block = (esp_efuse_block_t)(EFUSE_BLK_KEY0 + key);
+
+    return esp_efuse_get_key_purpose(block) == ESP_EFUSE_KEY_PURPOSE_HMAC_UP &&
+           esp_efuse_get_key_dis_read(block);
+}
+
+void sb_devkey_lockdown(sb_lockdown_t *out)
+{
+    out->device_key = sealed(SB_EFUSE_KEY_DEVICE);
+    out->nvs_key = sealed(SB_EFUSE_KEY_NVS);
+    out->secure_boot = esp_secure_boot_enabled();
+    out->flash_encryption = esp_efuse_is_flash_encryption_enabled() &&
+                            esp_get_flash_encryption_mode() == ESP_FLASH_ENC_MODE_RELEASE;
+}
 
 sb_devkey_source_t sb_devkey_init(void)
 {

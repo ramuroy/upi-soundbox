@@ -56,8 +56,9 @@ PAY_TOKEN = "insecure-dev-mock-pay-token"  # the backend's public development va
 
 # ---- certificates --------------------------------------------------------
 def make_certs(folder, name_in_cert):
-    """ca.pem, and two certificates from it: "server" for the address the
-    device connects to, "wrong-name" for another one."""
+    """ca.pem, and three certificates from it: "server" for the address the
+    device connects to, "wrong-name" for another one, and "not-yet" for the right
+    one but valid only in 300 days."""
     from cryptography import x509
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import ec
@@ -68,7 +69,7 @@ def make_certs(folder, name_in_cert):
     def name(text):
         return x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, text)])
 
-    def builder(subject, issuer, key):
+    def builder(subject, issuer, key, start=start):
         return (x509.CertificateBuilder().subject_name(name(subject)).issuer_name(name(issuer))
                 .public_key(key.public_key()).serial_number(x509.random_serial_number())
                 .not_valid_before(start).not_valid_after(end))
@@ -83,9 +84,12 @@ def make_certs(folder, name_in_cert):
     with open(os.path.join(folder, "ca.pem"), "wb") as f:
         f.write(ca.public_bytes(pem))
     # The authority's own key is not kept at all.
-    for file, address in (("server", name_in_cert), ("wrong-name", "10.0.2.99")):
+    later = start + datetime.timedelta(days=330)
+    for file, address, first in (("server", name_in_cert, start),
+                                 ("wrong-name", "10.0.2.99", start),
+                                 ("not-yet", name_in_cert, later)):
         key = ec.generate_private_key(ec.SECP256R1())
-        cert = (builder("soundbox-qemu", ca_name, key)
+        cert = (builder("soundbox-qemu", ca_name, key, first)
                 .add_extension(x509.SubjectAlternativeName(
                     [x509.IPAddress(ipaddress.ip_address(address))]), critical=False)
                 .sign(ca_key, hashes.SHA256()))
@@ -302,9 +306,9 @@ class Device:
                     raise Failed(f"{self.name}: no line with /{pattern}/ in {timeout} s")
                 self.cond.wait(left)
 
-    def count(self, pattern, since=0):
+    def count(self, pattern, since=0, to=None):
         with self.cond:
-            return sum(1 for line in self.lines[since:] if re.search(pattern, line))
+            return sum(1 for line in self.lines[since:to] if re.search(pattern, line))
 
 
 def qemu_binary():
@@ -432,11 +436,18 @@ class Test:
         ref = self.sale(dev, "150", "150.00")
         self.ok("1 5 0 Enter: the QR of a sale of 150.00 is on the screen")
         self.backend.pay(ref)
-        m = dev.wait(r"ANNOUNCE .*, 15000 paise, (\d+) clips")
+        m = dev.wait(r"ANNOUNCE .*, 15000 paise, (\d+) clips \(TEST\)")
         if int(m.group(1)) == 0:
             raise Failed("the announcement had no voice clips")
+        self.ok(f"paid: announced with {m.group(1)} clips and a tone, and marked as a test, as "
+                "the gateway is one")
+        begin = dev.mark
         dev.wait(r"QEMU: played \d+ ms")
-        self.ok(f"paid: announced once, with {m.group(1)} clips and a tone")
+        if dev.count(r"message \d+ stored", begin, dev.mark):
+            raise Failed("the message was stored before the sound had ended")
+        dev.wait(r"message \d+ stored")
+        self.ok("stored and acknowledged after the end of the sound, not before")
+        self.repeat_key(dev)
         if self.backend.ctl("sale", "list").count(" PAID ") != 1:
             raise Failed("the backend does not show one paid sale")
 
@@ -460,8 +471,8 @@ class Test:
         dev.power_off()
         self.backend.pay(ref)
         dev.power_on()
-        dev.wait(r"ANNOUNCE .*, 2050 paise")
-        dev.wait(r"READY")
+        dev.wait(r"ANNOUNCE .*, 2050 paise, \d+ clips \(TEST\)")  # it came before "ready"
+        dev.wait(r"message \d+ stored")
         self.ok("paid while the device was off: announced when it came back")
 
         self.power_cuts(dev)
@@ -469,39 +480,101 @@ class Test:
             raise Failed("the device restarted by itself")
         dev.power_off()
 
+    def repeat_key(self, dev):
+        """Repeat says "last payment", and says nothing while a sale is open."""
+        dev.keys("R")
+        dev.wait(r"REPEAT Last payment.*, 15000 paise")
+        dev.wait(r"QEMU: played \d+ ms")
+        time.sleep(6)  # PAID goes by itself
+        self.sale(dev, "7", "7.00")
+        begin = len(dev.lines)
+        dev.keys("R")
+        time.sleep(2)
+        if dev.count("REPEAT|ANNOUNCE", begin):
+            raise Failed("Repeat made a sound while a customer was being asked to pay")
+        dev.keys("X")
+        dev.wait(r"QEMU: .*Cancelled")
+        time.sleep(4)  # so does that screen
+        self.ok("Repeat: its own words after the sale, and nothing while a QR is on the screen")
+
     def power_cuts(self, dev, rounds=10):
-        """Cut the power 0 to 60 ms after a payment is announced. The device
-        announces first, then stores the message number, then acknowledges
-        (protocol.md section 6): a cut between the first two repeats the
-        announcement, and no cut may ever lose one.
+        """Cut the power 0 to 5 s after an announcement starts. A payment counts
+        as handled when its sound has ended (protocol.md section 6): a cut
+        before that repeats it, a cut after its number was stored does not, and
+        no cut may ever lose one.
         What was stored is what the next start reads from the flash. The log
         line "message N stored" does not decide it: the power can go after the
         write and before the line."""
         repeated = 0
-        lines = "\n".join(dev.lines)
-        last = max(int(n) for n in re.findall(r"app: message (\d+) stored", lines))
+        last = int(re.findall(r"app: message (\d+) stored", "\n".join(dev.lines))[-1])
         for i in range(rounds):
             begin = len(dev.lines)
             rupees = 31 + i
+            said = rf"ANNOUNCE .*, {rupees}00 paise, \d+ clips \(TEST\)"
             self.backend.pay(self.sale(dev, str(rupees), f"{rupees}.00"))
-            dev.wait(rf"ANNOUNCE .*, {rupees}00 paise")
-            time.sleep(secrets.randbelow(61) / 1000)
+            dev.wait(said)
+            after = secrets.randbelow(5001) / 1000
+            time.sleep(after)
             dev.power_off()
+            heard = dev.count(r"QEMU: played", begin) > 0
             dev.power_on()
             found = int(dev.wait(r"last message (\d+)").group(1))
-            dev.wait(r"READY")
-            time.sleep(1)
-            n = dev.count(rf"ANNOUNCE .*, {rupees}00 paise", begin)
-            if found not in (last, last + 1) or n != (1 if found == last + 1 else 2):
-                raise Failed(f"cut {i}: announced {n} times, message {last + 1}, in flash: {found}")
-            repeated += n - 1
-            last += 1
-        self.ok(f"{rounds} power cuts 0 to 60 ms after an announcement: none lost, none repeated "
-                f"once its number was stored; {repeated} repeated because the cut came before that")
+            if found == last:
+                dev.wait(said)  # again
+                found = int(dev.wait(r"message (\d+) stored").group(1))
+                repeated += 1
+                times = 2
+            else:
+                if not heard:
+                    raise Failed(f"cut {i}: message {found} was stored before it was heard")
+                dev.wait(r"READY")
+                time.sleep(1)
+                times = 1
+            n = dev.count(said, begin)
+            if found <= last or n != times:
+                raise Failed(f"cut {i} after {after} s: announced {n} times, stored {last}, "
+                             f"then {found}")
+            last = found
+        if repeated in (0, rounds):
+            raise Failed(f"{repeated} of {rounds} cuts came before the end of the sound")
+        self.ok(f"{rounds} power cuts 0 to 5 s after an announcement began: none lost; "
+                f"{repeated} came before its end and it was announced again; the others were not")
+
+    # -- a supply that fails at every sound
+    def weak_supply(self):
+        """Announce, voltage dip, restart, announce: this must end."""
+        dev = self.device("weak-supply")
+        dev.power_on()
+        dev.wait(r"READY")
+        self.backend.pay(self.sale(dev, "88", "88.00"))
+        for level in (1, 2, 3):
+            dev.wait(r"ANNOUNCE .*, 8800 paise")
+            time.sleep(0.7)
+            dev.power_off()
+            dev.power_on()
+            dev.wait(rf"restarted during a sound: level {level}")
+        begin = dev.mark
+        dev.wait(r"message \d+ was not heard: it waits for a key")
+        dev.wait(r"QEMU: .*88\.00.*No sound")
+        time.sleep(3)
+        if dev.count("ANNOUNCE", begin):
+            raise Failed("it was announced a fourth time")
+        self.ok("three restarts during the same sound: then no sound, and the payment is on the "
+                "screen")
+        dev.keys("E")
+        dev.wait(r"message \d+ confirmed by a key")
+        dev.wait(r"message \d+ stored")
+        self.ok("Enter confirms it: stored and acknowledged")
+        self.backend.pay(self.sale(dev, "89", "89.00"))
+        dev.wait(r"ANNOUNCE .*, 8900 paise")
+        dev.wait(r"QEMU: played \d+ ms")
+        dev.wait(r"message \d+ stored")
+        self.ok("the next payment is announced again")
+        dev.power_off()
 
     @staticmethod
     def expect_announced(dev, paise, times):
-        n = dev.count(rf"ANNOUNCE .*, {paise} paise, \d+ clips$")
+        n = dev.count(rf"ANNOUNCE .*, {paise} paise, \d+ clips")
         if n != times:
             raise Failed(f"{paise} paise was announced {n} times, not {times}")
 
@@ -540,6 +613,39 @@ class Test:
             raise Failed("a device with a wrong key became ready")
         self.ok("a device with a wrong key: no session, and the screen says so")
         dev.power_off()
+
+    # -- a device whose clock is behind the server's certificate
+    def clock_behind(self):
+        """The device only knows the day of its build, and the certificate begins
+        300 days later. It must not reach an NTP server for that, and QEMU passes
+        the internet on. So run this one without a network:
+        unshare -rn sh -c "ip link set lo up; python3 qemu/run.py test clock" """
+        moved = r"moved up to the first day of the server's certificate"
+        dev = self.device("clock")
+        other = os.path.join(self.work, "other-ca-not-yet")
+        make_certs(other, GUEST_HOST)
+        self.front.stop()
+        self.front.start(other, "not-yet")
+        dev.power_on()
+        dev.wait(r"link down", 60)
+        dev.wait(r"link down", 60)
+        if not dev.count("Clock not set"):
+            raise Failed("the device has the time from the internet: run this scenario without "
+                         "a network (see clock_behind)")
+        if dev.count(moved) or dev.count("READY"):
+            raise Failed("a certificate from an unknown authority moved the clock")
+        self.ok("not valid yet and from an unknown authority: refused, the clock stays")
+        self.front.stop()
+        self.front.start(LOCAL, "not-yet")
+        dev.wait(moved, 90)
+        if dev.count("READY"):
+            raise Failed("the certificate was accepted before its first day")
+        dev.wait(r"READY", 60)
+        self.ok("not valid yet, and right in all else: refused once, the clock moved to its first "
+                "day, then connected")
+        dev.power_off()
+        self.front.stop()
+        self.front.start(LOCAL)
 
     # -- the device key in the (emulated) eFuse block
     def efuse_key(self):
@@ -729,8 +835,9 @@ class Test:
         dev.power_off()
         self.backend.ctl("firmware", "clear")
 
-    SCENARIOS = {"sale": sale_and_restarts, "impostors": impostors, "efuse": efuse_key,
-                 "release-store": release_store, "setup": set_up, "update": update}
+    SCENARIOS = {"sale": sale_and_restarts, "weak-supply": weak_supply, "impostors": impostors,
+                 "clock": clock_behind, "efuse": efuse_key, "release-store": release_store,
+                 "setup": set_up, "update": update}
 
     def check_logs(self):
         """No key and no password in any log."""
@@ -752,7 +859,7 @@ class Test:
 
 def cmd_certs(_):
     make_certs(LOCAL, GUEST_HOST)
-    print("local/qemu: ca.pem and two server certificates. Build again: ./build.sh qemu")
+    print("local/qemu: ca.pem and three server certificates. Build again: ./build.sh qemu")
 
 
 def cmd_test(args):
@@ -760,7 +867,8 @@ def cmd_test(args):
     for n in names:
         if n not in Test.SCENARIOS:
             sys.exit(f"unknown scenario {n}; there are: {', '.join(Test.SCENARIOS)}")
-    if not os.path.exists(VOICE):
+    clips = os.path.join(FIRMWARE, "components", "voice", "data", "clips.tsv")
+    if not os.path.exists(VOICE) or os.path.getmtime(VOICE) < os.path.getmtime(clips):
         subprocess.run([sys.executable, os.path.join(FIRMWARE, "tools", "voicepack.py"),
                         "placeholder", VOICE], check=True, stdout=subprocess.DEVNULL)
     os.makedirs(args.work, exist_ok=True)

@@ -280,6 +280,84 @@ SB_TEST(what_each_sale_screen_says)
     SB_CHECK(has("Amount mismatch, check"));
 }
 
+SB_TEST(what_the_speaker_could_not_say)
+{
+    sb_sale_view_t v = showing();
+    sb_ui_extra_t x = { 0 };
+
+    v.state = SB_SALE_PAID;
+    v.paid_waits = true;
+    v.paid_silent = true;
+    sb_ui_sale(&s, &v, &x);
+    SB_CHECK(has("Paid") && has("No sound") && has("Press any key"));
+
+    v = showing();
+    v.notice = SB_SALE_SAY_PAYMENT;
+    v.notice_amount = 7700;
+    memcpy(v.notice_amount_text, "77.00", 6);
+    v.notice_waits = true;
+    v.notice_silent = true;
+    v.notice_more = 2;
+    sb_ui_sale(&s, &v, &x);
+    SB_CHECK(has(SB_FONT_RUPEE_UTF8 "77.00") && has("No sound") && has("Enter") && has("2 more"));
+}
+
+/* Finding 2 and S-B1: the screen of the Repeat key cannot be taken for a new
+ * payment either. */
+SB_TEST(a_repeat_says_last_payment_and_when)
+{
+    sb_sale_view_t v = showing();
+    sb_ui_extra_t x = { 0 };
+
+    v.state = SB_SALE_IDLE;
+    v.notice = SB_SALE_SAY_LAST;
+    v.notice_amount = 15000;
+    memcpy(v.notice_amount_text, "150.00", 7);
+    memcpy(v.notice_ago, "2 minutes ago", 14);
+    sb_ui_sale(&s, &v, &x);
+    SB_CHECK(has("Last payment") && has("150.00") && has("2 minutes ago"));
+    SB_CHECK(!has("received") && !has("Paid"));
+    SB_REQUIRE(draw());
+    SB_CHECK_EQ_U(count(whole, 0, SB_UI_ROWS, SB_UI_GREEN), 0);
+}
+
+SB_TEST(not_confirmed_is_not_not_paid)
+{
+    sb_sale_view_t v = showing();
+    sb_ui_extra_t x = { 0 };
+
+    v.state = SB_SALE_CLOSED;
+    v.end = SB_SALE_END_UNKNOWN;
+    sb_ui_sale(&s, &v, &x);
+    SB_CHECK(has("Not confirmed") && has("Check before you ask") && has("Press any key"));
+    SB_CHECK(!has("Not paid") && !has("not paid"));
+}
+
+/* S-m7: with a test gateway every screen of a sale says so. */
+SB_TEST(test_is_on_every_screen_of_a_sale)
+{
+    sb_ui_extra_t x = { "Device not registered", SB_POWER_WARNING_TEXT, true, true };
+    unsigned state;
+    unsigned notice;
+
+    for (state = 0; state <= (unsigned)SB_SALE_ERROR; state++) {
+        for (notice = 0; notice <= (unsigned)SB_SALE_SAY_LAST; notice++) {
+            sb_sale_view_t v = showing();
+
+            v.state = (sb_sale_state_t)state;
+            v.notice = (sb_sale_say_t)notice;
+            memcpy(v.notice_amount_text, "77.00", 6);
+            sb_ui_sale(&s, &v, &x);
+            SB_CHECK(!has("TEST"));
+            v.test = true;
+            sb_ui_sale(&s, &v, &x);
+            if (!SB_CHECK(has("TEST"))) {
+                printf("    state %u, notice %u\n", state, notice);
+            }
+        }
+    }
+}
+
 /* Every screen, with everything on it at once: all lines were kept, all are
  * inside the panel, and none lies over another. */
 static void check_layout(const char *name)
@@ -319,8 +397,8 @@ SB_TEST(nothing_overlaps)
     unsigned c;
 
     for (a = 0; a <= (unsigned)SB_SALE_ERROR; a++) {
-        for (b = 0; b <= (unsigned)SB_SALE_SAY_MISMATCH; b++) {
-            for (c = 0; c < 11u; c++) {
+        for (b = 0; b <= (unsigned)SB_SALE_SAY_LAST; b++) {
+            for (c = 0; c < 44u; c++) {
                 sb_sale_view_t v = showing();
 
                 v.state = (sb_sale_state_t)a;
@@ -329,9 +407,14 @@ SB_TEST(nothing_overlaps)
                 memcpy(v.notice_amount_text, "99,99,99,999.99", 16);
                 memcpy(v.entry, "99,99,99,999.99", 16);
                 memcpy(v.amount_text, "99,99,99,999.99", 16);
-                v.hint = (sb_sale_hint_t)(c % 5u);
+                v.hint = (sb_sale_hint_t)(c % 6u);
                 v.end = (sb_sale_end_t)(c % 4u);
-                v.error = (sb_sale_error_t)c;
+                v.error = (sb_sale_error_t)(c % 11u);
+                v.test = (c & 2u) != 0u;
+                v.paid_waits = v.notice_waits = (c & 4u) != 0u;
+                v.paid_silent = v.notice_silent = (c & 8u) != 0u;
+                v.notice_more = (uint8_t)((c & 16u) != 0u ? 63u : 0u);
+                memcpy(v.notice_ago, "59 minutes ago", 15);
                 v.online = false;
                 v.late = (c & 1u) != 0u;
                 v.max = SB_PAISE_HARD_MAX;
@@ -371,6 +454,10 @@ int main(void)
     SB_RUN(strips_of_any_height_give_one_picture);
     SB_RUN(nothing_touches_the_qr);
     SB_RUN(what_each_sale_screen_says);
+    SB_RUN(what_the_speaker_could_not_say);
+    SB_RUN(a_repeat_says_last_payment_and_when);
+    SB_RUN(not_confirmed_is_not_not_paid);
+    SB_RUN(test_is_on_every_screen_of_a_sale);
     SB_RUN(nothing_overlaps);
     return sb_test_end();
 }

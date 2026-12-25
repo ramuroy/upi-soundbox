@@ -22,5 +22,8 @@ void sb_screen_show(const sb_ui_screen_t *s);
  * one counts, at once. Any task. */
 void sb_screen_brightness(uint8_t pct);
 void sb_screen_cap(uint8_t pct);
+/* The backlight goes off and stays off until the next restart, whatever the
+ * other two are told. For eFuse writes (board rule F4). */
+void sb_screen_dark(void);
 
 #endif /* SB_SCREEN_H */

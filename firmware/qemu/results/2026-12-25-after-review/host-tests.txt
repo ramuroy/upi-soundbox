@@ -1,0 +1,124 @@
+python3 ../tools/lint_sources.py ../components build/all/plain/comp
+SB_BUILD=firmware/host_tests/build/all/plain SB_FIRMWARE=firmware \
+    .venv/bin/python -m unittest discover -s py -p 'test_*.py' -v
+test_allowed (test_provision.OutsideTheRepository.test_allowed) ... ok
+test_both_commands_refuse (test_provision.OutsideTheRepository.test_both_commands_refuse) ... ok
+test_refused_inside (test_provision.OutsideTheRepository.test_refused_inside) ... ok
+test_refused_through_a_link (test_provision.OutsideTheRepository.test_refused_through_a_link) ... ok
+test_all_256_byte_values (test_qr_decode.QrDecodeTest.test_all_256_byte_values) ... ok
+test_every_printable_ascii_character (test_qr_decode.QrDecodeTest.test_every_printable_ascii_character) ... ok
+test_every_version_and_level_decodes (test_qr_decode.QrDecodeTest.test_every_version_and_level_decodes)
+The longest payload of each version at each level the rule can pick. ... ok
+test_named_lengths (test_qr_decode.QrDecodeTest.test_named_lengths) ... ok
+test_non_ascii_utf8_payload (test_qr_decode.QrDecodeTest.test_non_ascii_utf8_payload) ... ok
+test_plan_for_every_length (test_qr_decode.QrDecodeTest.test_plan_for_every_length)
+sb_qr_plan against the capacity table typed in above, 1 to 426 bytes. ... [lint] 48 source files checked, 0 findings: PASS
+ok
+test_quiet_zone_alone_is_enough (test_qr_decode.QrDecodeTest.test_quiet_zone_alone_is_enough)
+Surrounded by black right up to the 4-module quiet zone, it still decodes. ... ok
+test_sample_upi_string_decodes_to_the_same_bytes (test_qr_decode.QrDecodeTest.test_sample_upi_string_decodes_to_the_same_bytes) ... ok
+test_strip_height_does_not_change_the_picture (test_qr_decode.QrDecodeTest.test_strip_height_does_not_change_the_picture) ... ok
+test_too_long_and_empty_are_refused (test_qr_decode.QrDecodeTest.test_too_long_and_empty_are_refused) ... ok
+test_not_ignored (test_trust_roots.TrustRoots.test_not_ignored) ... ok
+test_only_certificates (test_trust_roots.TrustRoots.test_only_certificates) ... ok
+test_the_ones_the_readme_lists (test_trust_roots.TrustRoots.test_the_ones_the_readme_lists) ... ok
+test_longest_payload_scans (test_ui_screens.Screens.test_longest_payload_scans) ... ok
+test_other_screens_have_no_code (test_ui_screens.Screens.test_other_screens_have_no_code) ... ok
+test_page_address_scans (test_ui_screens.Screens.test_page_address_scans) ... ok
+test_sale_screen_scans (test_ui_screens.Screens.test_sale_screen_scans) ... [amount] 21 tests, 12299 checks, 0 failed checks in 0 tests: PASS
+[announce (order, end and restarts of the sounds)] 15 tests, 1016 checks, 0 failed checks in 0 tests: PASS
+[chord] 3 tests, 20012 checks, 0 failed checks in 0 tests: PASS
+ok
+test_sale_screen_with_a_notice_scans (test_ui_screens.Screens.test_sale_screen_with_a_notice_scans) ... [clock (which time to believe)] 4 tests, 35 checks, 0 failed checks in 0 tests: PASS
+[crypto (test-only SHA-256 and HMAC)] 6 tests, 153 checks, 0 failed checks in 0 tests: PASS
+ok
+test_wifi_qr_scans (test_ui_screens.Screens.test_wifi_qr_scans) ... ok
+test_bad_metadata_is_refused (test_voicepack.BuildAndVerify.test_bad_metadata_is_refused) ... ok
+test_build_is_reproducible (test_voicepack.BuildAndVerify.test_build_is_reproducible) ... ok
+test_extract_gives_the_wavs_back (test_voicepack.BuildAndVerify.test_extract_gives_the_wavs_back) ...   json: 300000 documents: 53332 well-formed, 26687 known messages, 13550 unknown type, 259763 refused, 92287 strings read
+ok
+test_full_pack_round_trip_and_c_agrees (test_voicepack.BuildAndVerify.test_full_pack_round_trip_and_c_agrees) ... ok
+test_incomplete_pack_needs_the_flag_and_c_reports_what_is_missing (test_voicepack.BuildAndVerify.test_incomplete_pack_needs_the_flag_and_c_reports_what_is_missing) ... ok
+test_other_bad_inputs_are_refused (test_voicepack.BuildAndVerify.test_other_bad_inputs_are_refused) ... ok
+test_placeholder_flag_from_build (test_voicepack.BuildAndVerify.test_placeholder_flag_from_build) ... ok
+test_size_limit (test_voicepack.BuildAndVerify.test_size_limit) ... ok
+test_wavs_named_by_id (test_voicepack.BuildAndVerify.test_wavs_named_by_id) ... ok
+test_wrong_wav_formats_are_refused (test_voicepack.BuildAndVerify.test_wrong_wav_formats_are_refused) ... [amount] 21 tests, 12299 checks, 0 failed checks in 0 tests: PASS
+[announce (order, end and restarts of the sounds)] 15 tests, 1016 checks, 0 failed checks in 0 tests: PASS
+[chord] 3 tests, 20012 checks, 0 failed checks in 0 tests: PASS
+[clock (which time to believe)] 4 tests, 35 checks, 0 failed checks in 0 tests: PASS
+[crypto (test-only SHA-256 and HMAC)] 6 tests, 153 checks, 0 failed checks in 0 tests: PASS
+ok
+test_a_bad_table_is_refused (test_voicepack.ClipTable.test_a_bad_table_is_refused) ... ok
+test_compiled_c_table_equals_the_tsv (test_voicepack.ClipTable.test_compiled_c_table_equals_the_tsv) ... ok
+test_generated_c_files_match_the_tsv (test_voicepack.ClipTable.test_generated_c_files_match_the_tsv) ... ok
+test_list_command_prints_the_table (test_voicepack.ClipTable.test_list_command_prints_the_table) ... ok
+test_no_brand_names_in_any_clip (test_voicepack.ClipTable.test_no_brand_names_in_any_clip) ... ok
+test_table_shape (test_voicepack.ClipTable.test_table_shape) ... ok
+test_announcement_helper_speaks_in_table_words (test_voicepack.CrossChecks.test_announcement_helper_speaks_in_table_words) ... ok
+test_build_pack_refuses_bad_clips (test_voicepack.CrossChecks.test_build_pack_refuses_bad_clips) ... ok
+test_c_written_pack_is_accepted_by_the_tool (test_voicepack.CrossChecks.test_c_written_pack_is_accepted_by_the_tool) ... ok
+test_every_single_byte_flip_is_refused_by_both (test_voicepack.CrossChecks.test_every_single_byte_flip_is_refused_by_both) ... ok
+test_layout_is_what_the_header_file_says (test_voicepack.CrossChecks.test_layout_is_what_the_header_file_says) ... ok
+test_pack_followed_by_other_bytes_is_still_the_pack (test_voicepack.CrossChecks.test_pack_followed_by_other_bytes_is_still_the_pack) ... ok
+test_tool_and_c_refuse_the_same_damage (test_voicepack.CrossChecks.test_tool_and_c_refuse_the_same_damage) ...   link: 1500000 steps, 65237 handshakes, 168624 authentic frames, 82555 forged frames, 23000 text frames, 22771 stale events, 303 recoveries
+  link: 140896 messages delivered, 10539 acks sent, 120890 device frames accepted by the server, 0 refused
+  sound: 2784 power cuts, 1187 of them during a sound, 672 messages left to the screen, at most 26 open, 0 times too many
+  closes sent: 4403 x 37757, 4400 x 25045, 4401 x 7267, 4408 x 667, 1002 x 11208, 1000 x 4431
+  sale: 22876 payments announced, 4780 alerts, 2093 repeats, 409473 screens; steps in IDLE 1049753, REQUESTING 12296, SHOWING 127205, CHECKING 12429, PAID 51826, CLOSED 122083, ERROR 127500
+[fuzz (JSON reader, link, sale)] 2 tests, 51 checks, 0 failed checks in 0 tests: PASS
+[json (strict reader and writer)] 17 tests, 200753 checks, 0 failed checks in 0 tests: PASS
+ok
+test_placeholder_pack_is_complete_flagged_and_fits_the_partition (test_voicepack.Placeholder.test_placeholder_pack_is_complete_flagged_and_fits_the_partition) ...   ghost: 5482 presses of real keys, 0 of the phantom
+  soak: 3160 presses, 6562 events (fast reader), 6423 events and 36 overflow markers (slow reader), 74 dropped
+[keypad] 29 tests, 1507134 checks, 0 failed checks in 0 tests: PASS
+[link (device side of protocol.md)] 64 tests, 15172 checks, 0 failed checks in 0 tests: PASS
+[lockdown (protection of a release device)] 2 tests, 37 checks, 0 failed checks in 0 tests: PASS
+[menu] 5 tests, 70 checks, 0 failed checks in 0 tests: PASS
+  json: 300000 documents: 53332 well-formed, 26687 known messages, 13550 unknown type, 259763 refused, 92287 strings read
+  soak: 1855 upgrades, 1848 downgrades, 299972 + 8059 liveness checks
+[power] 32 tests, 10891 checks, 0 failed checks in 0 tests: PASS
+[qr (encode, layout, strip renderer)] 16 tests, 1673 checks, 0 failed checks in 0 tests: PASS
+[sale (state machine of architecture 6.3)] 54 tests, 4813 checks, 0 failed checks in 0 tests: PASS
+[setup] 8 tests, 250 checks, 0 failed checks in 0 tests: PASS
+[sound] 7 tests, 545 checks, 0 failed checks in 0 tests: PASS
+[ui] 12 tests, 67381 checks, 0 failed checks in 0 tests: PASS
+[update] 9 tests, 213 checks, 0 failed checks in 0 tests: PASS
+[voice] 31 tests, 10723 checks, 0 failed checks in 0 tests: PASS
+  random damage: 200000 packs, 8421 still valid and walked safely
+[voicepack] 27 tests, 1475430 checks, 0 failed checks in 0 tests: PASS
+[wsmsg] 5 tests, 62778 checks, 0 failed checks in 0 tests: PASS
+== all C tests passed (plain build) ==
+ok
+
+----------------------------------------------------------------------
+Ran 47 tests in 17.094s
+
+OK
+  link: 1500000 steps, 65237 handshakes, 168624 authentic frames, 82555 forged frames, 23000 text frames, 22771 stale events, 303 recoveries
+  link: 140896 messages delivered, 10539 acks sent, 120890 device frames accepted by the server, 0 refused
+  sound: 2784 power cuts, 1187 of them during a sound, 672 messages left to the screen, at most 26 open, 0 times too many
+  closes sent: 4403 x 37757, 4400 x 25045, 4401 x 7267, 4408 x 667, 1002 x 11208, 1000 x 4431
+  sale: 22876 payments announced, 4780 alerts, 2093 repeats, 409473 screens; steps in IDLE 1049753, REQUESTING 12296, SHOWING 127205, CHECKING 12429, PAID 51826, CLOSED 122083, ERROR 127500
+[fuzz (JSON reader, link, sale)] 2 tests, 51 checks, 0 failed checks in 0 tests: PASS
+[json (strict reader and writer)] 17 tests, 200753 checks, 0 failed checks in 0 tests: PASS
+  ghost: 5482 presses of real keys, 0 of the phantom
+  soak: 3160 presses, 6562 events (fast reader), 6423 events and 36 overflow markers (slow reader), 74 dropped
+[keypad] 29 tests, 1507134 checks, 0 failed checks in 0 tests: PASS
+[link (device side of protocol.md)] 64 tests, 15172 checks, 0 failed checks in 0 tests: PASS
+[lockdown (protection of a release device)] 2 tests, 37 checks, 0 failed checks in 0 tests: PASS
+[menu] 5 tests, 70 checks, 0 failed checks in 0 tests: PASS
+  soak: 1855 upgrades, 1848 downgrades, 299972 + 8059 liveness checks
+[power] 32 tests, 10891 checks, 0 failed checks in 0 tests: PASS
+[qr (encode, layout, strip renderer)] 16 tests, 1673 checks, 0 failed checks in 0 tests: PASS
+[sale (state machine of architecture 6.3)] 54 tests, 4813 checks, 0 failed checks in 0 tests: PASS
+[setup] 8 tests, 250 checks, 0 failed checks in 0 tests: PASS
+[sound] 7 tests, 545 checks, 0 failed checks in 0 tests: PASS
+[ui] 12 tests, 67381 checks, 0 failed checks in 0 tests: PASS
+[update] 9 tests, 213 checks, 0 failed checks in 0 tests: PASS
+[voice] 31 tests, 10723 checks, 0 failed checks in 0 tests: PASS
+  random damage: 200000 packs, 8421 still valid and walked safely
+[voicepack] 27 tests, 1475430 checks, 0 failed checks in 0 tests: PASS
+[wsmsg] 5 tests, 62778 checks, 0 failed checks in 0 tests: PASS
+== all C tests passed (asan build) ==
+== ALL TESTS PASSED ==

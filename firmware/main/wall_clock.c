@@ -10,6 +10,7 @@
 #include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_netif_sntp.h"
+#include "sb_clock.h"
 #include "sb_store.h"
 
 #define DAY_S 86400u
@@ -19,6 +20,7 @@ static atomic_bool set;
 static bool from_backend;
 static bool asked;
 static uint64_t stored_floor;
+static uint64_t floor_now; /* a time that has certainly passed */
 
 /* The build day from "Dec 25 2026", less one day for time zones. */
 static uint64_t build_time(void)
@@ -47,7 +49,12 @@ static void set_to(uint64_t unix_time)
 
 static void ntp_answer(struct timeval *tv)
 {
-    (void)tv;
+    /* It is in the system clock already. */
+    if (!sb_clock_believes_ntp((uint64_t)tv->tv_sec, floor_now)) {
+        ESP_LOGW(TAG, "NTP gave a time that has passed: not used");
+        set_to(floor_now);
+        return;
+    }
     atomic_store(&set, true);
 }
 
@@ -57,8 +64,9 @@ void wall_clock_init(void)
     uint64_t now = (uint64_t)time(NULL);
 
     stored_floor = sb_store_time_floor();
-    if (now < built || now < stored_floor) {
-        set_to(built > stored_floor ? built : stored_floor);
+    floor_now = built > stored_floor ? built : stored_floor;
+    if (now < floor_now) {
+        set_to(floor_now);
     }
 }
 
@@ -76,6 +84,15 @@ void wall_clock_ask_network(void)
 bool wall_clock_is_set(void)
 {
     return atomic_load(&set);
+}
+
+void wall_clock_from_certificate(uint64_t first_day)
+{
+    if (sb_clock_may_raise((uint64_t)time(NULL), wall_clock_is_set(), first_day)) {
+        ESP_LOGW(TAG, "moved up to the first day of the server's certificate");
+        floor_now = first_day; /* true until the restart; not stored */
+        set_to(first_day);
+    }
 }
 
 void wall_clock_from_backend(uint64_t unix_time)

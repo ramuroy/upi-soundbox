@@ -32,30 +32,64 @@ static void result(sb_update_t *u, const char *version, bool ok, const char *det
     (void)copy(u->result_version, sizeof u->result_version, version);
 }
 
-bool sb_update_init(sb_update_t *u, const char *running, const char *trying, const char *refused,
-                    bool on_trial, uint32_t slot_size, sb_ms_t now)
+/* A string from the flash: always ended, whatever was read. */
+static void adopt(char dst[SB_UPDATE_VERSION_SIZE], const char src[SB_UPDATE_VERSION_SIZE])
 {
-    if (u == NULL) {
+    memcpy(dst, src, SB_UPDATE_VERSION_SIZE);
+    dst[SB_UPDATE_VERSION_SIZE - 1u] = '\0';
+}
+
+static void trial_failed(sb_update_t *u)
+{
+    uint8_t *count = u->st.network_seen != 0u ? &u->st.failed : &u->st.failed_offline;
+
+    if (!same(u->st.suspect, u->st.trying)) {
+        (void)copy(u->st.suspect, sizeof u->st.suspect, u->st.trying);
+        u->st.failed = 0;
+        u->st.failed_offline = 0;
+    }
+    if (*count < UINT8_MAX) {
+        ++*count;
+    }
+    if (u->st.failed >= SB_UPDATE_TRIALS ||
+        (unsigned)u->st.failed + u->st.failed_offline >= SB_UPDATE_TRIALS_MAX) {
+        (void)copy(u->st.refused, sizeof u->st.refused, u->st.trying);
+        result(u, u->st.trying, false, "rolled back, refused from now on");
+    } else {
+        result(u, u->st.trying, false, "rolled back, will be tried again");
+    }
+}
+
+bool sb_update_init(sb_update_t *u, const char *running, const sb_update_state_t *stored,
+                    bool on_trial, bool rolled_back, uint32_t slot_size, sb_ms_t now)
+{
+    if (u == NULL || stored == NULL) {
         return false;
     }
     memset(u, 0, sizeof *u);
     (void)copy(u->running, sizeof u->running, running);
-    (void)copy(u->trying, sizeof u->trying, trying);
-    (void)copy(u->refused, sizeof u->refused, refused);
+    u->st = *stored;
+    adopt(u->st.trying, stored->trying);
+    adopt(u->st.refused, stored->refused);
+    adopt(u->st.suspect, stored->suspect);
     u->slot_size = slot_size;
     u->on_trial = on_trial;
     u->trial_end = now + SB_UPDATE_TRIAL_MS;
-    if (u->trying[0] == '\0') {
+    if (u->st.trying[0] == '\0') {
         return false;
     }
-    if (same(u->trying, u->running)) {
+    if (same(u->st.trying, u->running)) {
         if (!on_trial) {
-            result(u, u->trying, true, "installed");
+            result(u, u->st.trying, true, "installed");
         }
         return false; /* kept until the server has the result */
     }
-    result(u, u->trying, false, "rolled back");
-    (void)copy(u->refused, sizeof u->refused, u->trying);
+    if (rolled_back) {
+        trial_failed(u);
+    }
+    /* Not started, or counted: either way it is not being tried any more. */
+    u->st.trying[0] = '\0';
+    u->st.network_seen = 0;
     return true;
 }
 
@@ -77,7 +111,7 @@ bool sb_update_on_offer(sb_update_t *u, const char *version, const char *url,
             return false;
         }
     }
-    if (same(version, u->running) || same(version, u->refused)) {
+    if (same(version, u->running) || same(version, u->st.refused)) {
         return false;
     }
     if (!u->have_offer || !same(version, u->offer.version) ||
@@ -132,18 +166,36 @@ bool sb_update_start_now(sb_update_t *u, bool idle, sb_ms_t idle_since, uint64_t
 
 void sb_update_on_installed(sb_update_t *u)
 {
-    u->busy = false;
-    (void)copy(u->trying, sizeof u->trying, u->offer.version);
+    (void)copy(u->st.trying, sizeof u->st.trying, u->offer.version);
+    u->st.network_seen = 0;
 }
 
 void sb_update_on_failed(sb_update_t *u, const char *detail, sb_ms_t now)
 {
     u->busy = false;
+    u->st.trying[0] = '\0';
     u->next_try = now + SB_UPDATE_RETRY_MS;
     if (u->tries >= SB_UPDATE_TRIES) {
         result(u, u->offer.version, false, detail);
         u->confirmed = false;
     }
+}
+
+void sb_update_on_cancelled(sb_update_t *u, sb_ms_t now)
+{
+    u->busy = false;
+    u->confirmed = false;
+    u->tries--; /* it was counted when it started */
+    u->next_try = now + SB_UPDATE_RETRY_MS;
+}
+
+bool sb_update_on_network(sb_update_t *u)
+{
+    if (!u->on_trial || u->st.trying[0] == '\0' || u->st.network_seen != 0u) {
+        return false;
+    }
+    u->st.network_seen = 1;
+    return true;
 }
 
 bool sb_update_on_ready(sb_update_t *u)
@@ -153,8 +205,8 @@ bool sb_update_on_ready(sb_update_t *u)
     }
     u->on_trial = false;
     /* Also for an image that was flashed by hand and marked as new. */
-    if (same(u->trying, u->running)) {
-        result(u, u->trying, true, "installed");
+    if (same(u->st.trying, u->running)) {
+        result(u, u->st.trying, true, "installed");
     }
     return true;
 }
@@ -167,9 +219,9 @@ bool sb_update_trial_over(const sb_update_t *u, sb_ms_t now)
 bool sb_update_result_sent(sb_update_t *u)
 {
     u->have_result = false;
-    if (u->trying[0] == '\0') {
+    if (u->st.trying[0] == '\0') {
         return false;
     }
-    u->trying[0] = '\0';
+    u->st.trying[0] = '\0';
     return true;
 }

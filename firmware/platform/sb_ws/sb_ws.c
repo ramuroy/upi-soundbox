@@ -65,6 +65,9 @@ static bool tell(sb_ws_event_type_t type, uint16_t code)
         ev.data = rx.buf;
         ev.len = (uint16_t)rx.len;
     }
+    if (type == SB_WS_CLOSED) {
+        ev.certificate_time = sb_trust_certificate_time();
+    }
     return on_event(&ev);
 }
 
@@ -168,10 +171,8 @@ static void client_event(void *arg, esp_event_base_t base, int32_t id, void *dat
         break;
     case WEBSOCKET_EVENT_ERROR:
         if (d->error_handle.error_type != WEBSOCKET_ERROR_TYPE_NONE) {
-            ESP_LOGW(TAG, "connection %u: error %d, tls 0x%x, certificate flags 0x%x, http %d",
-                     (unsigned)client_conn, d->error_handle.error_type,
-                     (unsigned)-d->error_handle.esp_tls_stack_err,
-                     (unsigned)d->error_handle.esp_tls_cert_verify_flags,
+            ESP_LOGW(TAG, "connection %u: error %d, tls 0x%x, http %d", (unsigned)client_conn,
+                     d->error_handle.error_type, (unsigned)-d->error_handle.esp_tls_stack_err,
                      d->error_handle.esp_ws_handshake_status_code);
         }
         break;
@@ -206,7 +207,7 @@ static void do_connect(uint32_t conn)
     const esp_websocket_client_config_t cfg = {
         .uri = uri,
         .subprotocol = SUBPROTOCOL,
-        .cert_pem = sb_trust_roots_pem(),
+        .crt_bundle_attach = sb_trust_attach,
         /* sb_link owns reconnecting and pinging. */
         .disable_auto_reconnect = true,
         .disable_pingpong_discon = true,

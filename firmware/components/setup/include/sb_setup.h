@@ -19,6 +19,10 @@
  *   - The network's name and password are stored when the device has an
  *     address on it, which proves them right, even if the backend does not
  *     answer (the shop's internet may be down that day).
+ *   - From then on that network is tried for ever, whatever the screen shows:
+ *     a router that restarts during the set-up must not strand the device. If
+ *     another network is tried and fails, the device goes back to it. As soon
+ *     as the backend answers, the set-up is over.
  *   - The form must carry the token of this set-up, which is only in the
  *     page. So a web page from elsewhere, open on the same phone, cannot
  *     send a form behind the shopkeeper's back.
@@ -76,6 +80,7 @@ typedef struct {
     sb_setup_step_t step;
     sb_setup_why_t why;
     bool from_menu;
+    bool stored;      /* a network was stored during this set-up */
     sb_ms_t deadline; /* 0: none */
     char ap_ssid[SB_SETUP_AP_SSID_SIZE];
     char ap_pass[SB_SETUP_AP_PASS_CHARS + 1u];
@@ -86,7 +91,8 @@ typedef struct {
 typedef enum {
     SB_SETUP_DO_NOTHING = 0,
     SB_SETUP_DO_STORE, /* the credentials work: store them, start the link */
-    SB_SETUP_DO_STOP,  /* give up on the network being tried */
+    SB_SETUP_DO_STOP,  /* give up on the network being tried; if stored is set,
+                        * join the stored one again */
     SB_SETUP_DO_CLOSE  /* access point off; set-up is over */
 } sb_setup_do_t;
 

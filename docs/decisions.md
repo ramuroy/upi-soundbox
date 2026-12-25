@@ -11,7 +11,7 @@ table below is the only part that is updated in place; it shows which decisions 
 | ID | Decision | Status |
 |---|---|---|
 | UP-001 | Real payments through a licensed gateway | **Partly replaced by UP-012.** Confirmation through the gateway's signed notification still holds. A live account in the owner's name is on hold. |
-| UP-002 | Custom circuit board and 3D-printed case | Holds |
+| UP-002 | Custom circuit board and 3D-printed case | Holds; board and case designed (UP-038, UP-040) |
 | UP-003 | Wi-Fi only | Holds |
 | UP-004 | Public repository from day one | Holds |
 | UP-005 | Device draws the QR; gateway keys stay on the backend | Holds. Whether the raw string is available depends on the gateway chosen under UP-012. |
@@ -28,13 +28,13 @@ table below is the only part that is updated in place; it shows which decisions 
 | UP-016 | Keypad: 16 sealed discrete switches | Confirmed by the schematic reviews of 25 December 2026; owner may change it. Also: pull-ups amended by UP-032 (recommended) |
 | UP-017 | Power chain and protection | Confirmed by the schematic reviews of 25 December 2026; owner may change it. Also: eFuse, buck and CC sensing replaced by UP-027 to UP-029 (recommended) |
 | UP-018 | Repository layout: `backend/`, `firmware/`, `hardware/main-board/`, `case/` | Going ahead as recommended (see note); owner may change it |
-| UP-019 | Backend: Python, FastAPI, SQLite, one instance | Going ahead as recommended (see note); owner may change it |
-| UP-020 | Device link: WebSocket over TLS, per-device key, every frame authenticated | Going ahead as recommended (see note); owner may change it |
-| UP-021 | Late and mismatched payments are flagged, never refunded automatically | Going ahead as recommended (see note); owner may change it |
-| UP-022 | Wi-Fi set-up through the device's own access point and on-screen QR codes | Going ahead as recommended (see note); owner may change it |
-| UP-023 | Updates: two slots, signed images, automatic rollback | Going ahead as recommended (see note); owner may change it |
-| UP-024 | Firmware: ESP-IDF in C; device key in eFuse; logic tested on a PC | Going ahead as recommended (see note); owner may change it |
-| UP-025 | Gateway adapters behind one interface, with a built-in mock gateway | Going ahead as recommended (see note); owner may change it |
+| UP-019 | Backend: Python, FastAPI, SQLite, one instance | Going ahead as recommended (see note); owner may change it; amended by UP-037 |
+| UP-020 | Device link: WebSocket over TLS, per-device key, every frame authenticated | Going ahead as recommended (see note); owner may change it; amended by UP-036 and UP-037 |
+| UP-021 | Late and mismatched payments are flagged, never refunded automatically | Going ahead as recommended (see note); owner may change it; amended by UP-037 |
+| UP-022 | Wi-Fi set-up through the device's own access point and on-screen QR codes | Going ahead as recommended (see note); owner may change it; amended by UP-036 |
+| UP-023 | Updates: two slots, signed images, automatic rollback | Going ahead as recommended (see note); owner may change it; amended by UP-036 |
+| UP-024 | Firmware: ESP-IDF in C; device key in eFuse; logic tested on a PC | Going ahead as recommended (see note); owner may change it; amended by UP-036 |
+| UP-025 | Gateway adapters behind one interface, with a built-in mock gateway | Going ahead as recommended (see note); owner may change it; amended by UP-037 |
 | UP-026 | Cashfree's sandbox is the first real gateway adapter | Recommended; owner may change it. Not a choice of live gateway. |
 | UP-027 | Power input: cut off a wrong charger instead of clamping it | Recommended; owner may change it |
 | UP-028 | 3.2 V rail from a TPS629210 | Recommended; owner may change it |
@@ -43,8 +43,14 @@ table below is the only part that is updated in place; it shows which decisions 
 | UP-031 | Display interface fixed pin by pin, Rev1B panels only | Recommended; owner may change it |
 | UP-032 | Keypad: resistors in every line, 2.2 kΩ pull-ups | Recommended; owner may change it |
 | UP-033 | Reset, boot and test access | Recommended; owner may change it |
-| UP-034 | Firmware behaviour settled while the application was written | Recommended; owner may change it |
+| UP-034 | Firmware behaviour settled while the application was written | Row 1 replaced by UP-036; the rest: recommended; owner may change it |
 | UP-035 | Changes after the independent schematic reviews | Recommended; owner may change it |
+| UP-036 | Firmware and protocol changes after the reviews | Recommended; owner may change it. The QR screen and the bench aids in it are not built yet |
+| UP-037 | Backend changes after the reviews | Recommended; owner may change it |
+| UP-038 | Board layout: 90 × 178 mm, four layers, hand-drawn copper | Recommended; owner may change it. A second person must review the board before an order |
+| UP-039 | Indian approvals: build the prototype, sell or lend nothing yet | Recommended; owner may change it |
+| UP-040 | Case: a wedge of two printed parts, speaker firing down | Recommended; owner may change it. One design fault open |
+| UP-041 | Makers' datasheets are listed, not published | **Owner's decision pending** |
 
 **Note on "going ahead as recommended".** On 25 December 2026 another of the owner's working
 sessions passed on his instruction to go ahead with recommendations. He has not read these entries
@@ -706,3 +712,164 @@ Amends UP-027, UP-031 and UP-032. One part more, one part less.
 millisecond can still pass the amplifier's 6 V limit for about 50 microseconds.
 
 **Paper cannot prove** that the input survives a live 20 V plug-in with every cable. The first board gets that test.
+
+## UP-036 · Firmware and protocol changes after the two independent reviews
+
+*25 December 2026 · recommended after the robustness and security reviews · owner may change it*
+
+Replaces row 1 of UP-034 and adds to UP-020 and UP-022 to UP-024. Finding by finding:
+[robustness](../firmware/reviews/2026-12-25-review-robustness/resolution.md),
+[security](reviews/2026-12-25-security-review/resolution-firmware.md). The messages are in [`protocol.md`](protocol.md).
+
+**Payments and sound**
+
+| Choice | Why |
+|---|---|
+| A payment counts as handled only when its announcement was heard to the end. Then it is stored, then acknowledged | Before, a power cut during the sound could lose a payment without a word |
+| If the speaker fails three times, the payment stays on the screen with "No sound" until a key is pressed | A dead speaker must neither hide a payment nor block the shop |
+| Repeat does nothing while a sale is open. It has its own tone and the words "Last payment", and is forgotten after 2 minutes | It had played "payment received" for a sale nobody had paid. A customer could have used that |
+| At most one repeat waits, and a payment goes first | Pressing Repeat many times had held up a real payment |
+| A note in flash before every sound. If the terminal restarts during a sound, the next one is quieter and darker; after three times it stays silent and shows the payment | On a weak charger the announcement itself can cause the restart, again and again |
+| Payments older than 10 minutes, and alerts, stay on the screen until a key is pressed | Nobody may be looking when they arrive |
+
+**What the screen may claim**
+
+| Choice | Why |
+|---|---|
+| "Not paid" needs the server's word. Otherwise: "Not confirmed. Check before you ask again" | A sale that is only missing after a reconnect may have been paid |
+| "TEST" on every screen of a sale and in the announcement when the gateway is a test one. Nothing is announced before the server has said which it is | A simulated payment must not sound like money |
+| The first digit after a finished sale starts the next amount | It had been lost: 57 rupees typed, 7 asked for |
+
+**Link and device**
+
+| Choice | Why |
+|---|---|
+| Message numbers only have to grow. The device reports its highest one, and refuses numbers above 2^53 − 1 | A restored server is noticed, and one bad number cannot block a device for good |
+| A stored Wi-Fi network is never given up | The shop's router may be off for a night |
+| An update is refused after 3 failed trials with a network, or 6 in all, not after the first | A short outage had blocked a good update |
+| A release device checks at every start that its protection is on, and does not sell otherwise | A board with a readable key looks like any other |
+| If the server's certificate is only "not valid yet", the clock moves to its first day. That connection is still refused | A terminal that lay in a drawer for months could otherwise never connect |
+
+The version of the protocol stays 1, because no device exists yet.
+
+**Given up:** a payment may be heard twice, once cut short, if the power fails during the announcement.
+
+**Left open on purpose:** the menu has no PIN (`owner-decisions.md`, point 13).
+
+**Decided, not built:** the QR screen after NPCI's guideline, a test certificate authority and a small test menu for the bench. The
+design is in the robustness resolution.
+
+**Not proven:** whether the quieter steps are low enough for a weak charger. Only a board can show it.
+
+## UP-037 · Backend changes after the two independent reviews
+
+*25 December 2026 · recommended after the security and correctness reviews · owner may change it*
+
+Amends UP-019 to UP-021 and UP-025. Finding by finding:
+[security](reviews/2026-12-25-security-review/resolution-backend.md),
+[correctness](../backend/reviews/2026-12-25-correctness/resolution.md).
+
+| Choice | Why |
+|---|---|
+| Message numbers come from the clock, in milliseconds, and always grow. A device reports its highest number when it connects | After a restored backup the numbers would start again too low, and the device would ignore real payments without a word |
+| "Not paid" only when the gateway has said so. If it answers "pending", it is asked again after 30 seconds. If it cannot say, the sale closes as "Not confirmed" | A shopkeeper who reads "not paid" asks for the money a second time |
+| Only an answered status check counts, at most three per sale. A call without an answer is repeated for about 3 days, then an error is logged | NPCI limits status checks. A network fault must not use them up |
+| The age of a payment counts from the payment, by the gateway's time | A payment from hours ago must not be spoken as one of now |
+| A correct proof from a device is never refused because of other people's failures. In production the server does not trust every proxy | An attacker could otherwise lock out honest shops |
+| Nothing waits for a slow device, gateway or request. Each has a time limit | One stuck device had stopped the checks for every shop |
+| The mock gateway needs a second setting in production, and devices show "TEST" | A simulated payment must never pass for a real one at a counter |
+| Payer names and handled messages are deleted after 400 days. Sales and amounts stay | Personal data is kept no longer than needed; the books stay complete |
+| Backup, restore, a new master key and a repeated status check are commands with written steps. One server per database | Copying the database by hand can give a damaged copy |
+
+**Given up:** a sale can stay in "Checking payment" for about 90 seconds. A new server version cannot start before the old one
+has stopped.
+
+**Remains:** if the database and the master key leak together, every device needs a new board, because its key is burnt into the
+chip. Keep the two in different places.
+
+## UP-038 · Board layout: 90 × 178 mm, four layers, copper drawn by hand as text
+
+*25 December 2026 · recommended while the board was laid out · owner may change it*
+
+Adds to UP-002. Details: [`floorplan.md`](../hardware/main-board/layout/floorplan.md),
+[`routing.md`](../hardware/main-board/layout/routing.md), [`fabrication.md`](../hardware/main-board/layout/fabrication.md).
+
+| Choice | Why |
+|---|---|
+| Four layers, with layer 2 as unbroken ground | The USB pair and the converter need a solid return path. Two layers cannot give one |
+| 90 × 178 mm, about a third of it empty | Reliability comes before size. Nothing is squeezed |
+| Antenna in a cut-out of 35 × 6 mm at the top right corner, no metal within 15 mm | Espressif's advice for the module. Radio range cannot be repaired later |
+| Display turned by 180°, its tail straight into the connector. The firmware turns the picture back | No fold in the tail, and no part under it |
+| Speaker behind the display, firing away from the front | Firing to the front needs about 70 mm more board or case |
+| All 40 test pads and the speaker connector on the back | One fixture reaches every pad from one side. The connector is too tall for the front |
+| The filter capacitors of the two charger-sensing lines stand up to 27 mm from the module, not at its pins | The antenna rule leaves no room there. The signal is slow; the firmware reads it before the radio starts |
+| Vias of 0.30 mm in 0.70 mm pads, tracks of 0.20 mm or more except the USB pair (0.16 mm) | Well above the board maker's minimum |
+| Laminate of flammability class V-0 | The copper before the input protection sees whatever a charger gives. A test lab will ask for the certificate |
+| Copper written as text and laid by script; every rule checked, the checks tested with 51 planted faults | Every change can be read, repeated and checked |
+
+**The owner's autorouter was tried and none of its copper is used.** It left 2 to 4 of 39 connections open and took longer ways: 123 mm and
+8 vias against 51 mm and 2 vias for the audio clock. It named the narrow place correctly, which helped the hand routing.
+
+**Given up:** a smaller and cheaper board.
+
+**Before an order:** a second person reviews the board, and the board maker answers five questions
+([`order-notes.md`](../hardware/main-board/layout/output/fab/order-notes.md)). Neither has happened. Heating, impedance and radio range are
+calculated, not measured.
+
+## UP-039 · Indian approvals: build the prototype now, sell or lend nothing before the answers are in
+
+*25 December 2026 · recommended after the approvals research · owner may change it*
+
+Research, not legal advice: [`research/india-compliance.md`](research/india-compliance.md).
+
+- **Prototype and sandbox demo:** go ahead. Nothing has to be filed, as far as we found.
+- **Pilot in a shop:** first three answers: the radio module's Indian type approval (ETA), NPCI's approval of the QR screen through the
+  shop's gateway, and whether MeitY counts a pilot as testing.
+- **Sale:** very likely needs BIS registration first.
+- **The QR screen will follow NPCI's guideline** as far as the panel allows: a QR of at least 60 % of the design's height, with the shop's name
+  and UPI ID under it. Decided, not built yet.
+- **Logos and the line "Scan & Pay with any UPI app" go on printed labels,** in blank fields of the case. No logo is in this repository.
+- **Real payment data is hosted in India,** backups included. A server elsewhere is for the sandbox only.
+- **The README says "Prototype. Not certified, not for sale".**
+
+**Why:** none of these rules changes a part of the circuit, so waiting would gain nothing. Labels can be replaced when a rule or a gateway
+changes; lettering in the plastic cannot.
+
+**Given up:** a pilot cannot start on the day the first board works.
+
+## UP-040 · Case: a wedge of two printed parts, speaker firing down
+
+*25 December 2026 · recommended while the case was designed · owner may change it*
+
+Adds to UP-002 and UP-010. The full table of choices is in [`case/README.md`](../case/README.md).
+
+| Choice | Why |
+|---|---|
+| Face tilted by 20 degrees | Shopkeeper and customer share one screen. Spilt tea runs off, and the deep speaker fits below |
+| Every key on its own island with drip channels around it | The switches are sealed except at their pins |
+| Speaker fires down through slots, case on 7.6 mm feet | Neither a wall nor the counter closes it, and nothing can fall in |
+| PETG, not PLA | The air inside reaches about 63 °C in a shop at 45 °C (computed). PLA softens at about 60 °C |
+| Two printed parts, a window cut from sheet, screws into metal inserts | Few parts, and the base can be opened many times |
+| No silicone anywhere inside | Its vapour stops switch contacts (UP-032) |
+| Key legends engraved by laser and filled with paint | Fingers do not wear them off |
+
+**Not finished:** 2 of 103 checks fail, for one reason: a USB plug with an angled body does not go in fully. A straight plug fits, but has no
+good strain relief yet. The proposed change is in the case's README.
+
+**Given up:** the terminal is large, about 98 × 198 × 93 mm, and needs nearly the whole bed of a common printer.
+
+**Not proven:** nothing has been printed. Radio range, sound, heat and the fit of the keys need a printed case.
+
+## UP-041 · Makers' datasheets are listed, not published, until the owner decides
+
+*25 December 2026 · set while the library was built · owner decision pending*
+
+The datasheet library has 47 documents. This repository is public, and the files belong to their makers. So git holds the list
+with source, revision and checksum ([`manifest.md`](../hardware/main-board/datasheets/manifest.md)), and git ignores the files themselves.
+
+- `hardware/main-board/datasheets/fetch.py` downloads them again and compares each checksum.
+- It gets 38 of the 47. The other 9 (Analog Devices, Aratas, Molex) refuse scripts and must be opened in a browser. The manifest has the links.
+
+**Given up for now:** the rule that every datasheet lies in the repository. If a maker removes a file, only copies on the owner's own computers remain.
+
+**To decide:** publish them here, keep them in a private repository, or leave it like this.

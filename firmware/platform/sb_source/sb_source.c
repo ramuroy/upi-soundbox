@@ -3,6 +3,8 @@
 
 #include "sb_source.h"
 
+#include <stdatomic.h>
+
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
 #include "esp_adc/adc_oneshot.h"
@@ -21,14 +23,15 @@
 
 static const char *TAG = "source";
 static sb_source_fn on_change;
-static bool careful;
+static atomic_bool careful; /* wanted */
+static bool lower;          /* applied. Set at the start, then the task's */
 
 static void apply(const sb_power_policy_t *p)
 {
     uint8_t light = p->backlight_max_pct;
     uint8_t loud = p->volume_max_pct;
 
-    if (careful) {
+    if (lower) {
         light = light < SB_BROWNOUT_BACKLIGHT_PCT ? light : SB_BROWNOUT_BACKLIGHT_PCT;
         loud = loud < SB_BROWNOUT_VOLUME_PCT ? loud : SB_BROWNOUT_VOLUME_PCT;
     }
@@ -36,7 +39,7 @@ static void apply(const sb_power_policy_t *p)
      * through the Wi-Fi task. */
     sb_speaker_cap(loud);
     sb_screen_cap(light);
-    sb_net_limit_power(p->limited || careful);
+    sb_net_limit_power(p->limited || lower);
 }
 
 #ifndef CONFIG_SB_BUILD_QEMU
@@ -115,6 +118,7 @@ static void task(void *arg)
     TickType_t last;
     sb_ms_t begin;
     bool told = false;
+    bool changed = false; /* and not told yet */
 
     (void)arg;
     sb_health_watch();
@@ -130,38 +134,56 @@ static void task(void *arg)
     for (;;) {
         uint32_t cc1;
         uint32_t cc2;
+        bool want = atomic_load(&careful);
 
         sb_health_alive();
+        if (want != lower) {
+            sb_power_policy_t policy;
+
+            lower = want;
+            sb_power_get_policy(&p, &policy);
+            apply(&policy);
+            ESP_LOGI(TAG, "careful limits %s", lower ? "on" : "off");
+        }
         if (read_cc(0, &cc1) && read_cc(1, &cc2)) {
             sb_ms_t now = (sb_ms_t)(esp_timer_get_time() / 1000);
-            bool changed = sb_power_sample(&p, cc1, cc2, now);
+            bool fresh = sb_power_sample(&p, cc1, cc2, now);
 
             /* "Nothing advertised" is where it starts, so it never is a
              * change: say it once when the first decision is due. */
-            if (changed || (!told && now - begin > FIRST_REPORT_MS)) {
+            fresh = fresh || (!told && now - begin > FIRST_REPORT_MS);
+            if (fresh || changed) {
                 sb_power_class_t cls = sb_power_class(&p);
                 sb_power_policy_t policy;
 
                 sb_power_get_policy(&p, &policy);
-                apply(&policy);
-                ESP_LOGI(TAG, "USB source class %d (CC1 %u mV, CC2 %u mV)%s", (int)cls,
-                         (unsigned)cc1, (unsigned)cc2, policy.limited ? ", limited" : "");
-                on_change(cls, policy.warning);
-                told = true;
+                if (fresh) {
+                    apply(&policy);
+                    ESP_LOGI(TAG, "USB source class %d (CC1 %u mV, CC2 %u mV)%s", (int)cls,
+                             (unsigned)cc1, (unsigned)cc2, policy.limited ? ", limited" : "");
+                    told = true;
+                }
+                changed = !on_change(cls, policy.warning);
             }
         } /* else: no sample. sb_power decides nothing across a gap. */
         (void)xTaskDelayUntil(&last, pdMS_TO_TICKS(cfg.sample_period_ms));
     }
 }
 
-bool sb_source_init(bool after_brownout, sb_source_fn fn)
+void sb_source_careful(bool on)
+{
+    atomic_store(&careful, on);
+}
+
+bool sb_source_init(bool start_careful, sb_source_fn fn)
 {
     const sb_power_policy_t start = { .limited = true,
                                       .backlight_max_pct = SB_WEAK_BACKLIGHT_PCT,
                                       .volume_max_pct = SB_WEAK_VOLUME_PCT };
 
     on_change = fn;
-    careful = after_brownout;
+    atomic_store(&careful, start_careful);
+    lower = start_careful;
     apply(&start); /* also stays, if the ADC fails */
     if (!adc_init()) {
         ESP_LOGE(TAG, "the ADC did not start: limited");

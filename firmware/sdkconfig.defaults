@@ -36,12 +36,20 @@ CONFIG_ESP_COREDUMP_ENABLE_TO_NONE=y
 CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 
 # TLS. Certificate dates are checked; the clock is set before the first
-# connection. The trust roots are the ones in certs/, not ESP-IDF's bundle.
+# connection. The trust roots are the ones in certs/, not ESP-IDF's list. The
+# bundle option is on because its hook (crt_bundle_attach) is the only place
+# where sb_trust.c can see the dates of a refused certificate.
 CONFIG_MBEDTLS_HAVE_TIME_DATE=y
-CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=n
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_NONE=y
+CONFIG_MBEDTLS_CUSTOM_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CUSTOM_CERTIFICATE_BUNDLE_PATH="certs/roots.pem"
 CONFIG_MBEDTLS_SSL_PROTO_TLS1_3=y
 CONFIG_ESP_TLS_INSECURE=n
 CONFIG_ESP_HTTP_CLIENT_ENABLE_HTTPS=y
+
+# A sound goes on while a flash sector is erased (platform/sb_speaker).
+CONFIG_I2S_ISR_IRAM_SAFE=y
 
 # Wi-Fi credentials are kept in this project's own NVS entries only.
 CONFIG_ESP_WIFI_NVS_ENABLED=n

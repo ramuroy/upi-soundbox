@@ -1,0 +1,8 @@
+date: 2026-12-25T09:29:59+05:30
+command: qemu/run.py test clock
+emulator: QEMU emulator version 9.2.2 (esp_develop_9.2.2_20260417)
+firmware: qemu 0.1.0 sha256 c01321f5f6ece37357d4c41ad864630e8ad5eb5dfdedf013ef183ce615c20fce, qemu-next 0.1.0-next sha256 60bfacd3841acd649fb4129abddfb3074194a847046fdd5ef76f616c51f4f3d6, qemu-nvs 0.1.0 sha256 6d46fc348afca6a91e4c18db95ba4d43cc2dc8cde59e1689f9ab63db8339e0b5
+
+[clock]
+ok: not valid yet and from an unknown authority: refused, the clock stays
+FAILED: clock: no line with /moved up to the first day of the server's certificate/ in 90 s

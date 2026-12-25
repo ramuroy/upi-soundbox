@@ -2,13 +2,19 @@
 
 *Last updated: 25 December 2026*
 
-**Where things stand.** The backend and the firmware are written. The firmware runs in an emulator
-against the real backend with a mock gateway: a sale from keypad to announcement, power cuts,
-false servers, Wi-Fi set-up and updates. The circuit was corrected after two paper reviews. Its
-schematic is drawn, checked by script and reviewed twice by independent readers; the board layout
-comes next. Cashfree's sandbox is
-the only one where a UPI QR, a simulated payment and a signed notification all worked first-hand.
-No board exists, nothing has run on a real ESP32, and no real payment has been taken.
+**Where things stand.** Everything that can be done on paper and on a PC has a first complete version: the server, the
+firmware, the circuit board and the case. Nothing has been built, ordered or printed, and no real payment has been taken.
+
+| Part | State |
+|---|---|
+| Backend | Written and tested (885 tests). The findings of two independent reviews are fixed, apart from a short list. It has never talked to a live gateway |
+| Firmware | Written. It runs in an emulator against the real backend. The findings of two reviews are fixed. No real ESP32 has run it |
+| Circuit board | Schematic reviewed twice. Board fully routed, files for the board maker written. **No second person has reviewed the board layout** |
+| Case | Designed. One fault is open: a USB plug with an angled body does not go in fully. Nothing printed |
+| Payment gateway | Mock gateway only. Cashfree's sandbox adapter is written but has not called Cashfree yet |
+| Voice | Machine voice as a placeholder. Nobody has listened to the candidates |
+
+**The work is on the branch `build-out`.** `main` is older. To go on from another computer, see [How to resume](#how-to-resume).
 
 Read alongside this:
 - [`decisions.md`](decisions.md): every decision with its reasons, and a status table.
@@ -26,6 +32,13 @@ Read alongside this:
 - The two reviews of the drawn schematic:
   [signals](../hardware/main-board/reviews/2026-12-25-schematic-review-signals/README.md) and
   [power](../hardware/main-board/reviews/2026-12-25-schematic-review-power/README.md).
+
+- The reviews of 25 December: [security](reviews/2026-12-25-security-review/README.md),
+  [backend correctness](../backend/reviews/2026-12-25-correctness/README.md) and
+  [firmware robustness](../firmware/reviews/2026-12-25-review-robustness/README.md). Each folder has a resolution file: what
+  was fixed, how it is proved, and what is open.
+- The board: [`floorplan.md`](../hardware/main-board/layout/floorplan.md) and
+  [`routing.md`](../hardware/main-board/layout/routing.md). The case: [`case/README.md`](../case/README.md).
 
 ---
 
@@ -113,11 +126,18 @@ Read alongside this:
   major findings, all fixed the same day (UP-035): the amplifier was switched on while the chip
   resets, and a live 20 V charger could push two protection pins or the amplifier past their limits.
   Seven points that paper cannot prove are now tests for the first board.
-- **Parts placed on the board** ([floor plan](../hardware/main-board/layout/floorplan.md)): 90 × 178 mm,
-  four layers. Routing is under way.
+- **Board laid out and routed** (UP-038): 90 × 178 mm, four layers, every net connected. 260 checks and KiCad's own rules
+  pass, all 51 planted faults are found, and the maker's files were read back against the board. The owner's autorouter was
+  tried on the last 39 connections; none of its copper is used.
 - **Bring-up guide written** ([`bring-up/`](../hardware/main-board/bring-up/README.md)). Nobody has tried it.
-- **Firmware, backend and security reviewed** by three independent readers. All three say: not ready
-  for real money yet. The fixes are being made, each with a test that fails on the old code.
+- **Firmware, backend and security reviewed** by three independent readers. All three said: not ready for real money. The
+  worst finding: the Repeat key played "payment received" for a sale nobody had paid.
+- **The findings fixed** (UP-036, UP-037), except for the points under "What's left". Nobody has reviewed the fixes yet.
+- **Case designed** (UP-040): two printed parts, 101 of 103 checks pass.
+- **Parts can be bought** ([check of 25 December](../hardware/main-board/sourcing/2026-12-25/README.md)): everything is in stock
+  for 5 and for 50 boards. Parts for one unit come to about ₹11,700 at 5 boards and ₹9,500 at 50, estimated.
+- **Fuzz tests for the firmware** ([results](../firmware/host_tests/fuzz/results/README.md)): random input for the parsers and
+  state machines. They found four faults in the firmware and three in the backend.
 - **Indian approvals researched** ([`india-compliance.md`](research/india-compliance.md)). A prototype
   and a sandbox demo need nothing filed, as far as we found. A pilot needs three answers first. A sale very
   likely needs BIS registration. Research, not legal advice.
@@ -126,19 +146,49 @@ Read alongside this:
 
 ## What's left, in order
 
-1. **Owner's look at the board choices** in
-   [`owner-decisions.md`](../hardware/main-board/design/owner-decisions.md). Work goes on with the
-   recommended option in each.
-2. **One real sale in Cashfree's sandbox** with the owner's own sandbox keys
-   (`backend/README.md` gives the command).
-3. **PCB layout,** then fabrication and assembly at PCB Power.
-4. **Voice recordings** chosen by ear, then the real voice pack.
-5. **Case:** the keypad drip island, at least 15 mm clearance around the antenna, the speaker
-   mount, the display cable's path, and blank areas for the labels NPCI requires.
-6. **First board on the bench:** everything under "What only a board can prove" in
+### 1. Software, can start at once on any PC
+
+1. **A new independent look at the changed code.** Both reviews were made before the fixes.
+2. **Five small faults that random testing found** ([list with proposed fixes](../firmware/host_tests/fuzz/results/README.md)). None can
+   announce a false payment:
+   - firmware: a number limit in `sb_json.c`, and a slow step up to a stronger charger in `sb_power.c`
+   - backend: broken text from a device closes the link with the wrong code; an update address over 512 bytes makes every device
+     reconnect without end; a very large wrong amount in an alert blocks a device (only the mock gateway can send one)
+3. **Fuzz tests:** move the targets `link`, `sale` and `update` to the changed interfaces, then do the long runs.
+4. **The QR screen after NPCI's guideline** (UP-039): larger QR, shop name and UPI ID under it.
+5. **For the bench, in development builds only:** a test certificate authority, and a small menu with steady tone, fixed backlight,
+   key numbers and charger readings. Points 4 and 5 are designed in the
+   [firmware resolution](../firmware/reviews/2026-12-25-review-robustness/resolution.md), "Decided, not begun".
+6. **Tests still missing:** an emulator run for "Not confirmed", and tests for the parts of the firmware close to the hardware.
+7. **Backend:** container images named by digest and built once, the weekly check for known weaknesses, 11 of 58 planted faults that no
+   longer fit the code, and a load test. Details: [security](reviews/2026-12-25-security-review/resolution-backend.md) and
+   [correctness](../backend/reviews/2026-12-25-correctness/resolution.md) resolutions, section 3.
+8. **Switch on the automatic tests on GitHub** ([`ci/`](ci/README.md)). Needs a right from the owner first.
+
+### 2. Before the board is ordered
+
+1. **A second person reviews the routed board:** power path, USB, converter, footprints against the datasheets.
+2. **The owner's look at the open choices** in [`owner-decisions.md`](../hardware/main-board/design/owner-decisions.md), above all where
+   the speaker fires and whether the keypad moves by 5 mm. Both change the board.
+3. **Five questions to the board maker** ([`order-notes.md`](../hardware/main-board/layout/output/fab/order-notes.md)). Nobody has been asked.
+4. **Order early:** display, key switches, key tops, speaker. They have the longest delivery times.
+
+### 3. The case
+
+1. Make the cable opening taller for angled plugs, then get to zero failed checks and run `check_case.py --prove`.
+2. Print a test piece, then the case. The other steps are in [`case/README.md`](../case/README.md).
+
+### 4. Needs the owner
+
+1. **One sale in Cashfree's sandbox** with the owner's own sandbox keys (`backend/README.md` gives the command).
+2. **Choose a voice by ear,** then record or make the clips and build the real voice pack.
+
+### 5. With the first board
+
+1. The tests in [`bring-up/`](../hardware/main-board/bring-up/README.md) and everything under "What only a board can prove" in
    [`firmware/README.md`](../firmware/README.md).
-7. **Live demo.** Choose one of the UP-012 options: sandbox only, a real shop pilot, or a
-   truthfully described account of the owner's own.
+2. **Live demo.** Choose one of the UP-012 options: sandbox only, a real shop pilot, or a truthfully described account of the
+   owner's own. A pilot needs the answers in UP-039 first.
 
 ## Open questions
 
@@ -147,24 +197,27 @@ Read alongside this:
 | Does Cashfree's production QR hold a `upi://` string, and how long is it? | Only a live account shows it. Not verified. |
 | Does a fresh Cashfree sandbox account allow this flow without extra approval? | The owner creates one and runs one sale |
 | Does Razorpay's test mode return the raw UPI link its documents describe? | Two calls with the owner's test keys (`gateway-sandboxes.md`, section 8) |
-| Is the new speaker (Visaton FRS 7) in stock in India? | Browser check before ordering. A larger stocked one is named in `owner-decisions.md` |
 | Does this device need BIS registration? | Very likely for sale. MeitY or BIS must say in which category, and whether a shop pilot counts as testing |
 | Does the radio module have an Indian type approval (ETA)? | Search "ESP32-S3-WROOM-1" in [DoT's list](https://saralsanchar.gov.in/wpc_eta_report.php) (it asks for a captcha), or ask the seller |
 | Does NPCI accept the QR on a device with a keypad? | Through the shop's gateway, before a pilot. Required for merchant QRs since 1 December 2026 |
 | Maximum backlight current of the NHD-2.8 panel | Owner e-mails Newhaven |
-| Stock at Mouser, element14 and Robu | Browser check |
-| Can PCB Power assemble the leadless packages? | Check with PCB Power |
-| Conformal coat on the keypad zone? | Decide at case design |
+| Can PCB Power assemble the leadless parts on a board this long? Their pages contradict each other | Ask PCB Power (question 3 in the order notes) |
+| Is a conformal coat needed around the keys? | Pour water over the first printed case. The coat must not be silicone |
+| Does the display's 15 mm clearance rule for the antenna hold in the case? | Measure the radio range. The plastic is 2.8 mm from the antenna |
+| How many devices can one server carry? | Not measured yet |
 
 ## Owner action items
 
-- Decide whether the manufacturers' datasheet PDFs may go in this public repository.
-- UP-018 to UP-025 are going ahead as recommended. Read them in
+- Decide whether the manufacturers' datasheet PDFs may go in this public repository (UP-041).
+- Give the GitHub login the right to change workflows, so the tests run by themselves ([`ci/`](ci/README.md)).
+- The work goes on with the recommendations UP-018 to UP-041, none of which the owner has confirmed one by one. Read them in
   [`decisions.md`](decisions.md) and say if any should change.
+- Decide when `build-out` is merged into `main`.
 - Create a Cashfree sandbox account when ready (no KYC needed for the sandbox itself).
 - Listen to the voice samples and pick one.
 - Choose where the backend is hosted ([`research/backend-hosting.md`](research/backend-hosting.md)).
-  Real payments need a server in India.
+  Real payments need a server in India, backups included. Decide who sees the server's error messages, and keep the
+  master key and the backups in two different places.
 - Look up the radio module's ETA (link in the table above). It matters before more than a few
   modules are bought: another module would mean a new board layout.
 - *(When ready)* E-mail Newhaven about the backlight's maximum current.
@@ -172,7 +225,36 @@ Read alongside this:
 
 ## How to resume
 
+**On another computer:**
+
+```sh
+git clone https://github.com/ramuroy/upi-soundbox && cd upi-soundbox
+git checkout build-out                # or, in an existing copy: git pull
+```
+
 1. Read this page, then the status table at the top of [`decisions.md`](decisions.md).
-2. Run the tests: `backend/README.md` and `firmware/README.md` say how.
-3. Continue from step 1 of "What's left".
-4. Never commit secrets. Gateway keys go in a local `.env` file, which git ignores.
+2. Install what the part you work on needs, and run its tests before changing anything:
+
+| Part | Needs | Test |
+|---|---|---|
+| Backend | [uv](https://docs.astral.sh/uv/); it fetches Python | in `backend/`: `uv sync`, then `uv run pytest -q` (4 minutes) |
+| Firmware logic | `make`, `gcc`, `python3`, uv; on Fedora also `sudo dnf install libasan libubsan` | in `firmware/host_tests/`: `make test`. Without the two libraries: `make test-plain py` |
+| Firmware for the chip and emulator | ESP-IDF v6.1.1 and Espressif's QEMU | [`firmware/README.md`](../firmware/README.md), "Build" and "Emulator" |
+| Fuzz tests | gcc with the two libraries above | [`firmware/host_tests/fuzz/`](../firmware/host_tests/fuzz/README.md) |
+| Schematic and board | KiCad 10.0.9 and the Python packages named in `routing.md`; the datasheets, see below | `sh tools/run-all.sh` in `hardware/main-board/schematic/` (3 minutes) and `hardware/main-board/layout/` (9 minutes) |
+| Case | Python 3.12, `case/requirements.txt` | [`case/README.md`](../case/README.md) |
+
+3. Get the datasheets: `python3 hardware/main-board/datasheets/fetch.py`. It downloads 38 of 47 and prints the addresses of the
+   other nine, which must be opened in a browser.
+4. Continue from step 1 of "What's left".
+5. Never commit secrets. Gateway keys go in a local `.env` file, which git ignores.
+
+**Not in git, on purpose:**
+
+| What | Get it back |
+|---|---|
+| The makers' datasheet PDFs | `fetch.py`, step 3 |
+| Test certificates and builds of the firmware | `python3 qemu/run.py certs`, then `./build.sh` |
+| The placeholder voice pack | `tools/voicepack.py placeholder` in `firmware/` |
+| The voice samples to listen to | [`voice-sources.md`](research/voice-sources.md), section 10, makes them again; the ones made so far are on the first computer |
+| `local/`: raw logs and sandbox recordings with details that must not be public | Only on the first computer. The cleaned versions are in git. Nothing needs them |

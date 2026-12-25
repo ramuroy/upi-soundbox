@@ -4,12 +4,16 @@ An open-source payment terminal for shop counters in India. The shopkeeper types
 device shows a fresh UPI QR code for exactly that amount, and a speaker announces the payment as
 soon as it is confirmed.
 
-> **Status (25 December 2026): software running on a PC, no hardware yet.** The server and the
+> **Status (25 December 2026): designed and running on a PC, nothing built yet.** The server and the
 > device's firmware are written, and the firmware runs in an emulator against the real server with a
-> mock payment gateway. Three independent reviews on that day say it is not ready for real money yet;
-> the fixes are being made. The circuit is drawn and reviewed, and its parts are placed. No board has
-> been built and no real payment has been taken. The current state and the remaining work are in
-> [`docs/status.md`](docs/status.md).
+> mock payment gateway. The circuit board is drawn and routed, and the case is designed. No board or
+> case has been made and no real payment has been taken. Independent reviews found faults in the
+> software; most are fixed, and nobody has reviewed the fixes or the routed board yet. The current state and the
+> remaining work are in [`docs/status.md`](docs/status.md).
+
+![The terminal, a computer drawing](case/pictures/hero.png)
+
+*Computer drawing of the designed case. Nothing has been printed yet.*
 
 > **Prototype. Not certified, not for sale.** Nobody has tested this design for electrical safety. If you
 > build one, you do it at your own risk. In India, selling or lending such a device very likely needs
@@ -67,11 +71,11 @@ with the real firmware in an emulator.
 - Secure Boot and flash encryption on the ESP32, so the firmware and stored credentials can't be
   swapped or read out.
 
-## Hardware (drawn, not yet reviewed or built)
+## Hardware (designed, not built)
 
 A custom KiCad board in a 3D-printed case, on Wi-Fi, powered from USB-C. Ratings come from guaranteed
 datasheet limits; where a maker gives only typical figures, the design record says so. Two paper
-reviews of the first design found faults, and this is the corrected one.
+reviews of the first design and two of the drawn schematic found faults, and this is the corrected one.
 
 | Function | Part |
 |---|---|
@@ -85,7 +89,9 @@ reviews of the first design found faults, and this is the corrected one.
 - [Design record](hardware/main-board/design/architecture.md): every net and why it is there
 - [Parts list](hardware/main-board/design/parts.md) with margins and stock
 - [Power budget](hardware/main-board/design/budget/budget-output.txt): 73 scripted checks
-- [Board layout](hardware/main-board/layout/README.md): floor plan and part placement; not routed yet
+- [Board layout](hardware/main-board/layout/README.md): 90 × 178 mm, four layers, fully routed, with the files for the board maker. Not reviewed by a second person yet
+- [Where to buy the parts in India](hardware/main-board/sourcing/2026-12-25/README.md), with prices and fallbacks
+- [Case](case/README.md): two printed parts and a window, with STEP and STL files. One fault is open
 - [Bring-up guide](hardware/main-board/bring-up/README.md): soldering, first power, tests. Not tried yet
 
 ## Roadmap
@@ -94,9 +100,9 @@ reviews of the first design found faults, and this is the corrected one.
 |---|---|
 | 1. Research and architecture | **Done** |
 | 2. Backend | **Works with the mock gateway.** A Cashfree sandbox adapter is written and tested against recorded traffic, not yet against Cashfree itself. |
-| 3. Circuit board: schematic checked on paper, then layout and fabrication | **Schematic drawn**, checked by script and reviewed twice. Parts placed; routing is under way. |
+| 3. Circuit board: schematic checked on paper, then layout and fabrication | **Designed.** The schematic is reviewed twice, the board is routed. Next: a review of the layout, then the order. |
 | 4. Firmware for the ESP32 | **Written, and running in an emulator** against the real backend. Wi-Fi, display, sound and keypad drivers are unproven until there is a board. |
-| 5. Case | Design under way |
+| 5. Case | **First version designed**, not printed. The opening for USB plugs with an angled body has to grow. |
 | 6. Live demo | Approach to be chosen (UP-012) |
 
 ## Documents

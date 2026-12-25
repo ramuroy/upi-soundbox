@@ -18,6 +18,7 @@
 #include "hal/wdt_hal.h"
 
 static const char *TAG = "health";
+static bool low_voltage;
 
 void sb_health_watch(void)
 {
@@ -40,6 +41,9 @@ void sb_health_feed(void)
 
 sb_link_reset_t sb_health_reset_reason(void)
 {
+    if (low_voltage) {
+        return SB_LINK_RESET_BROWNOUT;
+    }
     switch (esp_reset_reason()) {
     case ESP_RST_POWERON: return SB_LINK_RESET_POWERON;
     case ESP_RST_SW: return SB_LINK_RESET_SOFTWARE;
@@ -50,6 +54,11 @@ sb_link_reset_t sb_health_reset_reason(void)
     case ESP_RST_PANIC: return SB_LINK_RESET_PANIC;
     default: return SB_LINK_RESET_OTHER;
     }
+}
+
+void sb_health_low_voltage(void)
+{
+    low_voltage = true;
 }
 
 const char *sb_health_reset_text(void)

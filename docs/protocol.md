@@ -2,7 +2,9 @@
 
 *Written 25 December 2026. Status: specification, implemented by `backend/` and `firmware/`. The
 reasons for each choice are in [`architecture.md`](architecture.md); this page is the exact wire
-format, so that the two sides can be written and tested separately.*
+format, so that the two sides can be written and tested separately. Changed on the same day after
+two reviews: message numbers, `hello.last`, `cfg.test`, `ready.closed`, the reason `unknown`, and
+when a payment counts as handled. No device exists yet, so the version stays 1.*
 
 The device link is the only channel between a soundbox and the backend. It carries the sale
 requests going up and the QR strings and payment confirmations coming down.
@@ -44,7 +46,7 @@ server closes the connection with code 4408.
 
 ```
 server → device   {"t":"challenge","ns":"<32 hex>"}
-device → server   {"t":"hello","v":1,"id":"<16 hex>","nd":"<32 hex>","proof":"<64 hex>","fw":"<version>"}
+device → server   {"t":"hello","v":1,"id":"<16 hex>","nd":"<32 hex>","proof":"<64 hex>","fw":"<version>","last":<number>}
 server → device   {"t":"welcome","proof":"<64 hex>"}
 ```
 
@@ -67,8 +69,9 @@ never be replayed as the other's.
 3. If the device is unknown, disabled, or the proof is wrong: wait until 500 ms have passed since
    the `hello` arrived, then close with code 4401. The close reason is the same in all three cases.
 4. Otherwise send `welcome` and switch to authenticated frames (section 4).
-5. Failed handshakes are rate-limited per source address and per device ID. Over the limit, close
-   with code 4429 before reading `hello`.
+5. Failed handshakes are rate-limited per source address and per device ID. The limits only choose the
+   answer to a failure, 4429 instead of 4401. The server always reads `hello` first and never refuses a
+   correct proof.
 
 **Device rules**
 
@@ -78,8 +81,13 @@ never be replayed as the other's.
    leads to any other action.
 3. Then switch to authenticated frames.
 
-`fw` is the firmware version string, at most 32 characters. It is informational. It is covered by
+`fw` is the firmware version string, at most 32 printable ASCII characters; anything else is malformed
+(4400). It is informational. It is covered by
 the TLS channel but not by the proof, so the server must not make a security decision from it.
+
+`last` is optional: the highest reliable message number (section 6) that the device has handled, an
+integer from 0 (none yet) to 2^53 − 1. The proof does not cover it either. The server uses it for
+one thing only: to notice that its database is older than the device, and to number above it.
 
 ## 4. Authenticated frames
 
@@ -130,16 +138,22 @@ Every payload has `"t"`, the message type. Amounts are whole **paise** as JSON i
 
 | `t` | Fields | Meaning |
 |---|---|---|
-| `ready` | `time`: Unix time. `cfg`: object (below). `sale`: `null`, or the device's open sale as `{ "sale", "ref", "amount", "upi", "ttl" }`. | Sent once after `welcome` and after any pending reliable messages. The device may start work. |
+| `ready` | `time`: Unix time. `cfg`: object (below). `sale`: `null`, or the device's open sale as `{ "sale", "ref", "amount", "upi", "ttl" }`. Optional `closed`: `{ "sale", "reason" }`, the device's sale that closed last without a payment, with the reason as in `sale.closed`. | Sent once after `welcome` and after any pending reliable messages. The device may start work. |
 | `sale.qr` | `ref`, `sale` (string, at most 40 characters), `amount`, `upi` (the gateway's `upi://` string, at most 512 bytes), `ttl` (seconds left before the sale expires) | Answer to `sale.create`. The device draws `upi` byte for byte. |
 | `sale.rejected` | `ref`. `code`: `"amount"`, `"busy"`, `"gateway"`, `"disabled"` or `"rate"`. | The sale was not created. |
-| `sale.closed` | `sale`. `reason`: `"expired"`, `"cancelled"` or `"failed"`. | The sale ended without payment. |
-| `sale.paid` | `msg`, `sale`, `ref`, `amount`, `late` (boolean), `age` (seconds since the backend confirmed the payment), and optionally `payer` (a masked payer name or address, at most 32 characters). | **Reliable.** A payment is confirmed. `late` is true when it arrived after the sale had already closed. |
+| `sale.closed` | `sale`. `reason`: `"expired"`, `"cancelled"`, `"failed"` or `"unknown"`. | The server has stopped waiting for this sale. `expired`: its time ran out and the gateway has answered that it was not paid. `unknown`: its time ran out and the gateway could not say whether it was paid. |
+| `sale.paid` | `msg`, `sale`, `ref`, `amount`, `late` (boolean), `age` (seconds since the payment, by the gateway's own time), and optionally `payer` (a masked payer name or address, at most 32 characters). | **Reliable.** A payment is confirmed. `late` is true when it arrived after the sale had already closed. |
 | `alert` | `msg`. `code`: `"mismatch"` (a payment arrived whose amount differs from the sale's) or `"orphan"` (a payment arrived that matches no sale of this device). `amount`. | **Reliable.** Something the shopkeeper must look at. Never announced as a successful sale. |
 | `ota.offer` | `version`, `url` (https), `sha256` (64 hex), `size` (bytes) | A firmware update is available. |
 
 `cfg` fields: `payee` (the shop name to show, at most 32 characters), `min` and `max` (amount
-limits in paise), `ttl` (seconds a sale stays open), `lang` (`"en"`, `"hi"` or `"en+hi"`).
+limits in paise), `ttl` (seconds a sale stays open), `lang` (`"en"`, `"hi"` or `"en+hi"`), and
+optionally `test` (boolean; missing means false): the gateway is a test one, and nothing paid
+through it is money. The device then shows "TEST" on every screen of a sale and marks the
+announcement.
+
+`msg` is an integer from 1 to 2^53 − 1. A message with any other number is malformed (4400), and the
+device does not store it.
 
 ### 5.3 Rules for sales
 
@@ -150,35 +164,58 @@ limits in paise), `ttl` (seconds a sale stays open), `lang` (`"en"`, `"hi"` or `
   treats it as an error, shows "Amount mismatch", and announces nothing.
 - **The device announces a payment only from `sale.paid`** in an authenticated frame. Nothing
   else, including a lost connection or an expired timer, ever produces a "paid" announcement.
+- **Repeats and floods.** The same `sale.create` repeated within one second gets one answer. Above 10 frames per
+  second, after a burst of 100, the server reads more slowly and drops nothing.
 - **Expiry belongs to the server.** The device counts `ttl` down for display only. When its own
   count reaches zero it shows "Checking payment…" until the server says `sale.closed` or
-  `sale.paid`. While the link is down it never tells the shopkeeper that a sale was unpaid.
+  `sale.paid`. That can take about 90 seconds while the gateway says that a payment is pending. The
+  device has no time limit of its own here, and Cancel works as before. While the link is down it
+  never tells the shopkeeper that a sale was unpaid.
+- **"Not paid" needs a reason from the server.** If the device shows a sale that `ready.sale` does
+  not name, it looks at `ready.closed`. The same sale there: it shows that reason. Otherwise, and
+  for `unknown`: "Not confirmed. Check before you ask again", which stays until a key is pressed. A
+  sale that is only missing is never called "not paid".
 
 ## 6. Reliable messages
 
 `sale.paid` and `alert` must not be lost when the connection drops at the wrong moment.
 
-- The server gives each one a number `msg`. Numbers go up by 1 per device and are never reused.
+- The server gives each one a number `msg`. **Numbers only have to grow**, per device. The server
+  takes the larger of (last number + 1) and (the present time in milliseconds), so a database that
+  was restored from a backup, or made new, never falls behind a device. Gaps are normal.
 - The server stores the message before sending it, and keeps it until the device sends
   `{"t":"ack","msg":N}`.
 - After each `welcome`, the server first re-sends every unacknowledged message in `msg` order, then
-  sends `ready`.
-- The device announces the payment, then stores its `msg` in NVS, and only then sends the `ack`. A
-  message with a `msg` at or below the stored number is acknowledged again and otherwise ignored.
-  So a lost connection or a lost `ack` never causes a second announcement.
-- One case is left. If the power fails in the few milliseconds between the announcement starting
-  and the number being stored, the device announces that payment again after the restart. Storing
-  first would have the opposite fault: a payment could go unannounced without anyone knowing.
-- `age` tells the device how old the confirmation is. Up to 600 seconds, the device announces it
-  by voice. Older than that, it shows the payment on screen with a short tone and no amount
-  announcement, because a late voice announcement would be mistaken for the customer at the
-  counter now.
+  sends `ready`. It does not send one again on a timer: an `ack` normally takes several seconds.
+- After a start, the device announces nothing before the first `ready`, because only that says which
+  language to use and whether the gateway is a test one. So the server must send `ready` right after
+  the re-sent messages, without waiting for their `ack`.
+- **The device acknowledges a message when it has been handled, and that means heard to its end.**
+  When the speaker has played the whole announcement, the device stores `msg` in NVS and only then
+  sends the `ack`. A message that needs no announcement is handled at once.
+- The device waits for the end of several messages at a time (at most 64). It stores and
+  acknowledges a number only when every lower one it has received is handled too. If a 65th
+  arrives, it closes the connection with 1000 and gets the rest after the next `welcome`.
+- A message whose number is at or below the stored one is acknowledged again and otherwise ignored.
+  One that is still waiting for its end is neither announced twice nor acknowledged early.
+- **If the power fails before the end of the announcement**, the device announces the payment again
+  after the restart. It may therefore be heard twice, once cut short, and never lost without a word.
+- **If the speaker does not work**, the device tries three times. Then the payment stays on the
+  screen with "No sound" until a key is pressed. The key makes it handled. So a device with a dead
+  speaker can still be used, and no payment is acknowledged in silence.
+- `last` in `hello` lets the server see a clash: if it is at or above the server's next number, the
+  server logs a warning for the operator and continues above it.
+- `age` tells the device how old the payment is. Up to 600 seconds, the device announces it by
+  voice. Older than that, it plays a short tone without the amount, because a late voice
+  announcement would be mistaken for the customer at the counter now. The payment then stays on the
+  screen until a key is pressed.
 
 ## 7. Keepalive and reconnecting
 
 - The device sends a WebSocket ping every 20 seconds. If no pong arrives within 10 seconds it
   closes the connection and reconnects.
 - The server closes a connection that has been silent for 60 seconds.
+- A device that does not take a message within 10 seconds is cut off, possibly without a close code.
 - Reconnect delays: 1, 2, 4, 8, 15, 30 seconds, then every 30 seconds. Each delay is varied at
   random by ±20%. The delay resets after a connection has stayed up for 60 seconds.
 

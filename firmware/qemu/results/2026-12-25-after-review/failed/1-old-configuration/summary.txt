@@ -1,0 +1,7 @@
+date: 2026-12-25T09:00:13+05:30
+command: qemu/run.py test sale
+emulator: QEMU emulator version 9.2.2 (esp_develop_9.2.2_20260417)
+firmware: qemu 0.1.0 sha256 67676b9aba0acc983d123087c4bfe5a0adb40f2654f2806143648b16ea1f5233, qemu-next 0.1.0-next sha256 df6ca29a74a82986c57e1703a6f59773360386bafd60e50e144c70cd4cf5a0e1, qemu-nvs 0.1.0 sha256 24c5db9b2bd0b40d06a480cbc947a450338269e9c29fbcd9066c2beebde9c93e
+
+[sale]
+FAILED: sale: no line with /READY: the server is verified/ in 40 s

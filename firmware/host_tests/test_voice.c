@@ -872,7 +872,8 @@ SB_TEST(other_kinds_never_carry_an_amount)
     size_t i, a;
     char both[128];
 
-    SB_CHECK_EQ_U(sizeof k / sizeof k[0] + 2u, SB_VOICE_KIND_COUNT);
+    /* and the two alerts and "last payment" */
+    SB_CHECK_EQ_U(sizeof k / sizeof k[0] + 3u, SB_VOICE_KIND_COUNT);
     for (i = 0; i < sizeof k / sizeof k[0]; i++) {
         snprintf(both, sizeof both, "%s %s", k[i].en, k[i].hi);
         for (a = 0; a < sizeof amounts / sizeof amounts[0]; a++) {
@@ -1136,13 +1137,16 @@ SB_TEST(small_buffers_get_nothing_never_a_partial_list)
     }
 }
 
-/* Run after everything else: no clip in the table is dead weight. */
+/* Run after everything else: no clip in the table is dead weight. The two "Test"
+ * clips stand before a sentence, and sb_sale_announce_clips puts them there
+ * (test_sale.c, test_announce.c). */
 SB_TEST(every_clip_in_the_table_is_used_by_something)
 {
     size_t i;
 
     for (i = 0; i < SB_VOICE_CLIP_COUNT; i++) {
-        if (!used[i]) {
+        if (!used[i] && sb_voice_clips[i].id != SB_CLIP_EN_TEST &&
+            sb_voice_clips[i].id != SB_CLIP_HI_TEST) {
             printf("clip %u (%s) is never produced\n", (unsigned)sb_voice_clips[i].id,
                    sb_voice_clips[i].stem);
             SB_FAIL("a clip in the table is never used");

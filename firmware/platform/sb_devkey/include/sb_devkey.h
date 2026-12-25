@@ -14,6 +14,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "sb_lockdown.h"
+
 typedef enum {
     SB_DEVKEY_NONE = 0, /* no usable key: the device cannot connect */
     SB_DEVKEY_EFUSE,
@@ -22,6 +24,10 @@ typedef enum {
 
 /* Find the key. Call once, after sb_store_init(). */
 sb_devkey_source_t sb_devkey_init(void);
+
+/* What the eFuses say about this chip's protection. Reads only; call it before
+ * sb_store_init(), which would burn a storage key that is missing. */
+void sb_devkey_lockdown(sb_lockdown_t *out);
 
 /* HMAC-SHA256(K_dev, msg). */
 bool sb_devkey_hmac(const uint8_t *msg, size_t len, uint8_t out[32]);

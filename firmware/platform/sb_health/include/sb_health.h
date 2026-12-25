@@ -26,13 +26,17 @@ void sb_health_alive(void);
 void sb_health_feed(void);
 
 sb_link_reset_t sb_health_reset_reason(void);
+/* The supply failed during a sound (sb_announce.h). The chip itself cannot tell
+ * that from switching on: the supervisor resets it first. From here on the
+ * reason is "low voltage". */
+void sb_health_low_voltage(void);
 const char *sb_health_reset_text(void);
 
-/* Restart on purpose. */
 /* Development builds: log the free heap and the least stack that each task has
  * ever had left. Release builds: nothing. */
 void sb_health_log(void);
 
+/* Restart on purpose. */
 void sb_health_restart(const char *why) __attribute__((noreturn));
 
 #endif /* SB_HEALTH_H */

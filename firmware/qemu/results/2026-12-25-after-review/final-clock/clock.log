@@ -1,0 +1,136 @@
+### power on
+Adding SPI flash device
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x13cc
+load:0x403c8700,len:0xd8c
+load:0x403cb700,len:0x2f40
+entry 0x403c88f8
+I (18) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (18) boot: compile time Dec 25 2026 06:52:39
+I (21) boot: chip revision: v0.0
+I (22) boot.esp32s3: Boot SPI Speed : 80MHz
+I (22) boot.esp32s3: SPI Mode       : SLOW READ
+I (22) boot.esp32s3: SPI Flash Size : 16MB
+I (25) boot: Partition Table:
+I (26) boot: ## Label            Usage          Type ST Offset   Length
+I (26) boot:  0 nvs              WiFi data        01 02 00011000 00010000
+I (26) boot:  1 otadata          OTA data         01 00 00021000 00002000
+I (26) boot:  2 phy_init         RF data          01 01 00023000 00001000
+I (26) boot:  3 ota_0            OTA app          00 10 00030000 00300000
+I (27) boot:  4 ota_1            OTA app          00 11 00330000 00300000
+I (27) boot:  5 audio_a          Unknown data     01 40 00630000 00400000
+I (27) boot:  6 audio_b          Unknown data     01 41 00a30000 00400000
+I (28) boot: No factory image, trying OTA 0
+I (29) esp_image: segment 0: paddr=00030020 vaddr=3c080020 size=276e4h (161508) map
+I (47) esp_image: segment 1: paddr=0005770c vaddr=3fc90800 size=033b8h ( 13240) load
+I (49) esp_image: segment 2: paddr=0005aacc vaddr=40374000 size=0554ch ( 21836) load
+I (52) esp_image: segment 3: paddr=00060020 vaddr=42000020 size=76048h (483400) map
+I (94) esp_image: segment 4: paddr=000d6070 vaddr=4037954c size=07208h ( 29192) load
+I (97) esp_image: segment 5: paddr=000dd280 vaddr=50000000 size=00024h (    36) load
+I (98) boot: Loaded app from partition at offset 0x30000
+I (99) boot: Set actual ota_seq=1 in otadata[0]
+W (220) rtcinit: o_code calibration fail
+
+I (113) cpu_start: Multicore app
+I (122) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (124) cpu_start: Pro cpu start user code
+I (124) cpu_start: cpu freq: 160000000 Hz
+I (124) app_init: Application information:
+I (124) app_init: Project name:     upi-soundbox
+I (124) app_init: App version:      0.1.0
+I (124) app_init: Compile time:     Dec 25 2026 09:01:56
+I (124) app_init: ELF file SHA256:  cbfd8b166...
+I (124) app_init: ESP-IDF:          v6.1.1
+I (124) efuse_init: Min chip rev:     v0.0
+I (124) efuse_init: Max chip rev:     v0.99
+I (124) efuse_init: Chip rev:         v0.0
+I (124) heap_init: Initializing. RAM available for dynamic allocation:
+I (125) heap_init: At 3FC9DCB0 len 0004BA60 (302 KiB): RAM
+I (125) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (125) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (125) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (127) spi_flash: detected chip: issi
+I (127) spi_flash: flash io: dio
+I (128) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (129) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (132) main_task: Started on CPU0
+I (137) main_task: Calling app_main()
+I (138) main: soundbox 0.1.0, last start: power on
+W (138) main: DEVELOPMENT BUILD: not for use in a shop
+W (180) devkey: DEVELOPMENT: the device key is in NVS, not protected
+I (182) net: QEMU: transmit power limited
+I (182) main_task: Returned from app_main()
+I (362) net: QEMU: transmit power full
+I (363) source: USB source class 2 (CC1 930 mV, CC2 0 mV)
+I (447) speaker: audio_a: good (0), version 0
+I (458) speaker: audio_b: empty (3), version 0
+I (470) app: device 8ad22853b15c61b8, last message 0
+I (1020) esp_eth.netif.netif_glue: 52:54:00:12:34:56
+I (1021) esp_eth.netif.netif_glue: ethernet attached to netif
+E (1123) esp_eth: esp_eth_ioctl(545): add mac address to filter not supported
+E (1123) esp_eth.netif.netif_glue: eth_set_mac_filter(56): failed to add mac filter
+E (1123) esp_netif_lwip: Failed to add multicast filter for IPv4
+E (1124) esp_eth: esp_eth_ioctl(545): add mac address to filter not supported
+E (1124) esp_eth.netif.netif_glue: eth_set_mac_filter(56): failed to add mac filter
+E (1125) esp_netif_lwip: Failed to add multicast filter for IPv6
+I (1126) net: QEMU: joining "qemu"
+I (1130) health: heap: 290244 bytes free, 290244 at the lowest, largest block 249856
+I (1131) health: stack: tcpip, 2044 bytes never used
+I (1131) health: stack: app, 6060 bytes never used
+I (1131) health: stack: screen, 3296 bytes never used
+I (1131) health: stack: IDLE1, 768 bytes never used
+I (1131) health: stack: IDLE0, 884 bytes never used
+I (1131) health: stack: speaker, 2972 bytes never used
+I (1131) health: stack: keypad, 2140 bytes never used
+I (1131) health: stack: source, 1852 bytes never used
+I (1131) health: stack: Tmr Svc, 1308 bytes never used
+I (1131) health: stack: ipc0, 536 bytes never used
+I (1131) health: stack: ws, 3156 bytes never used
+I (1131) health: stack: emac_rx, 3344 bytes never used
+I (1131) health: stack: ipc1, 532 bytes never used
+I (1131) health: stack: sys_evt, 1528 bytes never used
+I (1131) health: stack: esp_timer, 3360 bytes never used
+I (1131) screen: QEMU: UPI Soundbox | No Wi-Fi | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (1136) screen: QEMU: backlight 100 %
+I (2140) esp_netif_handlers: eth ip: 10.0.2.15, mask: 255.255.255.0, gw: 10.0.2.2
+I (2140) app: network is up
+I (2142) screen: QEMU: UPI Soundbox | Connecting... | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (7144) app: connection 1: connecting
+I (7149) websocket_client: Started
+E (7451) esp-tls-mbedtls: mbedtls_ssl_handshake returned -0x2700
+E (7452) esp-tls: Failed to open new connection
+E (7452) transport_base: Failed to open a new connection
+E (7456) transport_ws: Error connecting to host 10.0.2.2:43227
+E (7456) websocket_client: esp_transport_connect() failed with -1, transport_error=ESP_ERR_MBEDTLS_SSL_HANDSHAKE_FAILED, tls_error_code=9984, tls_flags=0, esp_ws_handshake_status_code=0, errno=119
+I (7458) app: connection 1: closed, code 1006
+W (7459) app: link down (reason 1), next try in 808 ms
+I (7461) screen: QEMU: UPI Soundbox | Clock not set. Reconnecting... | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (8311) app: connection 2: connecting
+I (8317) websocket_client: Started
+E (8575) esp-tls-mbedtls: mbedtls_ssl_handshake returned -0x2700
+E (8576) esp-tls: Failed to open new connection
+E (8576) transport_base: Failed to open a new connection
+E (8580) transport_ws: Error connecting to host 10.0.2.2:43227
+E (8580) websocket_client: esp_transport_connect() failed with -1, transport_error=ESP_ERR_MBEDTLS_SSL_HANDSHAKE_FAILED, tls_error_code=9984, tls_flags=0, esp_ws_handshake_status_code=0, errno=119
+I (8582) app: connection 2: closed, code 1006
+W (8583) app: link down (reason 1), next try in 2232 ms
+I (8583) screen: QEMU: UPI Soundbox | Clock not set. Reconnecting... | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (10833) app: connection 3: connecting
+I (10835) websocket_client: Started
+E (11446) esp-tls-mbedtls: mbedtls_ssl_handshake returned -0x2700
+E (11446) esp-tls: Failed to open new connection
+E (11447) transport_base: Failed to open a new connection
+E (11448) transport_ws: Error connecting to host 10.0.2.2:43227
+E (11448) websocket_client: esp_transport_connect() failed with -1, transport_error=ESP_ERR_MBEDTLS_SSL_HANDSHAKE_FAILED, tls_error_code=9984, tls_flags=0, esp_ws_handshake_status_code=0, errno=119
+I (11449) app: connection 3: closed, code 1006
+W (11449) clock: moved up to the first day of the server's certificate
+W (11450) app: link down (reason 1), next try in 4648 ms
+I (11450) screen: QEMU: UPI Soundbox | Clock not set. Reconnecting... | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (16100) app: connection 4: connecting
+I (16101) websocket_client: Started
+I (17065) app: READY: the server is verified, no open sale
+### power off

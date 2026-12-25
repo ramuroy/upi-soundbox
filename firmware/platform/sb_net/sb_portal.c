@@ -7,6 +7,7 @@
 
 #include "sb_portal.h"
 
+#include <stdatomic.h>
 #include <string.h>
 
 #include "esp_http_server.h"
@@ -26,6 +27,7 @@ static sb_setup_net_t nets[SB_PORTAL_MAX_NETS];
 static size_t net_count;
 static sb_setup_form_t form;
 static bool have_form;
+static atomic_bool stopping; /* the handlers give up at the next piece */
 
 /* The page goes out in pieces of this size, not in dozens of tiny ones. */
 typedef struct {
@@ -36,7 +38,9 @@ typedef struct {
 
 static bool flush(out_t *o)
 {
-    bool ok = o->len == 0u || httpd_resp_send_chunk(o->req, o->text, (ssize_t)o->len) == ESP_OK;
+    bool ok = o->len == 0u ||
+              (!atomic_load(&stopping) &&
+               httpd_resp_send_chunk(o->req, o->text, (ssize_t)o->len) == ESP_OK);
 
     o->len = 0;
     return ok;
@@ -103,7 +107,7 @@ static esp_err_t post_form(httpd_req_t *req)
     while (ok && have < req->content_len) {
         int n = httpd_req_recv(req, body + have, req->content_len - have);
 
-        if (n <= 0) {
+        if (n <= 0 || atomic_load(&stopping)) {
             mbedtls_platform_zeroize(body, sizeof body);
             return ESP_FAIL; /* gone: close the connection */
         }
@@ -197,9 +201,15 @@ bool sb_portal_start(sb_net_event_fn on_event)
         return true;
     }
     notify = on_event;
+    atomic_store(&stopping, false);
     cfg.max_open_sockets = 4;
     cfg.lru_purge_enable = true;
     cfg.stack_size = 6144;
+    /* Closing the page waits for the piece that is under way: twice this at
+     * most. A phone that has walked off must not hold it longer than the
+     * watchdogs allow. */
+    cfg.recv_wait_timeout = 2;
+    cfg.send_wait_timeout = 2;
 #ifndef CONFIG_SB_BUILD_QEMU
     cfg.open_fn = only_own_network;
 #endif
@@ -215,6 +225,7 @@ bool sb_portal_start(sb_net_event_fn on_event)
 void sb_portal_stop(void)
 {
     if (server != NULL) {
+        atomic_store(&stopping, true);
         (void)httpd_stop(server);
         server = NULL;
     }

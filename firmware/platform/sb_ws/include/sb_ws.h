@@ -22,7 +22,8 @@ typedef enum {
     SB_WS_TEXT,     /* data, len */
     SB_WS_BINARY,   /* data, len */
     SB_WS_PONG,
-    SB_WS_CLOSED    /* code: the peer's close code, or 1006. Once per connection. */
+    SB_WS_CLOSED    /* code: the peer's close code, or 1006; certificate_time.
+                     * Once per connection. */
 } sb_ws_event_type_t;
 
 typedef struct {
@@ -32,6 +33,7 @@ typedef struct {
     uint16_t code;
     uint16_t len;
     const uint8_t *data;
+    uint64_t certificate_time; /* sb_trust_certificate_time() */
 } sb_ws_event_t;
 
 /*

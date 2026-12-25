@@ -9,6 +9,8 @@ It writes files. It never talks to a board and never burns an eFuse.
            key as a binary file, for burning by hand (README.md, "Release
            builds"). Each device gets its own.
 
+Both refuse to write inside the repository, except in firmware/local/, which
+git ignores: the files are secrets.
 The image goes to the address of the "nvs" partition in partitions.csv.
 Needs the ESP-IDF Python environment (. $IDF_PATH/export.sh).
 """
@@ -93,28 +95,48 @@ def identity_rows(args):
             ("host", "data", "string", args.host)]
 
 
+def wifi_blob(ssid, password):
+    """As sb_store.c reads it: two fields of fixed length, zeros behind the text."""
+    fields = []
+    for text, most in ((ssid, 32), (password, 64)):
+        data = text.encode("utf-8")
+        if len(data) > most or b"\0" in data:
+            fail(f"the network's name or password is longer than {most} bytes")
+        fields.append(data.ljust(most + 1, b"\0"))
+    return b"".join(fields)
+
+
+def outside_repository(path):
+    """The real path. These files hold secrets and the repository is public: they
+    are written outside it, or in firmware/local/, which git ignores."""
+    where = os.path.realpath(path)
+    repo = os.path.dirname(os.path.realpath(FIRMWARE))
+    local = os.path.join(os.path.realpath(FIRMWARE), "local")
+    if os.path.commonpath((where, repo)) == repo and os.path.commonpath((where, local)) != local:
+        fail("not inside the repository: these files are secrets. Use local/, for example "
+             "local/nvs.bin")
+    return where
+
+
 def cmd_dev(args):
     check_identity(args)
+    out = outside_repository(args.out)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     rows = identity_rows(args)
     if args.key_file:
         rows.append(("kdev", "data", "hex2bin", read_key(args.key_file)))
     if args.ssid:
         rows += [("shop", "namespace", "", ""),
-                 ("ssid", "data", "string", args.ssid),
-                 ("pass", "data", "string", args.password)]
-    generate(rows, args.out)
+                 ("wifi", "data", "hex2bin", wifi_blob(args.ssid, args.password).hex())]
+    generate(rows, out)
     print(f"{args.out}: flash it to {nvs_partition()[0]:#x}")
 
 
 def cmd_release(args):
     check_identity(args)
     key = bytes.fromhex(read_key(args.key_file))
-    os.makedirs(args.out_dir, mode=0o700, exist_ok=True)
-    where = os.path.realpath(args.out_dir)
-    local = os.path.join(os.path.realpath(FIRMWARE), "local")
-    repo = os.path.dirname(os.path.realpath(FIRMWARE))
-    if os.path.commonpath((where, repo)) == repo and os.path.commonpath((where, local)) != local:
-        fail("not inside the repository: these files are secrets")
+    where = outside_repository(args.out_dir)
+    os.makedirs(where, mode=0o700, exist_ok=True)
     nvs_key = os.path.join(where, "nvs-hmac.bin")
     private(nvs_key, os.urandom(32))
     private(os.path.join(where, "device-hmac.bin"), key)

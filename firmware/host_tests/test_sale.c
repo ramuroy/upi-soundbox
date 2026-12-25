@@ -10,7 +10,8 @@
 
 #include <stdlib.h>
 
-#define REF_A "a1a2a3a4a5a6a7a8"
+#define REF_A "a1a2a3a4a5a6a7a8" /* what fx_random gives first */
+#define REF_X "0123456789abcdef" /* a sale this device does not know */
 #define UPI "upi://pay?pa=mock@upisb.invalid&pn=Test%20Shop&am=125.50&cu=INR"
 #define AMT 12550u
 #define TTL 300u
@@ -37,6 +38,8 @@ typedef struct {
     unsigned cancels;
     char cancel_sale[SB_LINK_SALE_ID_SIZE];
     unsigned menus;
+    uint64_t handled[MAX_SAID];
+    unsigned handled_n;
 
     bool link_ok;     /* what send_create / send_cancel return */
     bool fail_random;
@@ -119,11 +122,22 @@ static void fx_menu(void *ctx)
     ((fx_t *)ctx)->menus++;
 }
 
+static void fx_handled(void *ctx, uint64_t msg)
+{
+    fx_t *f = (fx_t *)ctx;
+
+    if (f->handled_n < MAX_SAID) {
+        f->handled[f->handled_n] = msg;
+    }
+    f->handled_n++;
+}
+
 static bool fx_init(fx_t *f)
 {
     sb_sale_io_t io;
 
     memset(f, 0, sizeof *f);
+    memset(&io, 0, sizeof io);
     f->now = 5000;
     f->link_ok = true;
     io.ctx = f;
@@ -133,6 +147,7 @@ static bool fx_init(fx_t *f)
     io.show = fx_show;
     io.announce = fx_announce;
     io.menu = fx_menu;
+    io.handled = fx_handled;
     return sb_sale_init(&f->sale, &io, 0);
 }
 
@@ -648,7 +663,7 @@ SB_TEST(row_checking)
     SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_CHECKING);
     ev_ready(f, NULL, NULL, 0, 0);
     SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_CLOSED);
-    SB_CHECK_EQ_I(f->view.end, SB_SALE_END_NOT_OPEN);
+    SB_CHECK_EQ_I(f->view.end, SB_SALE_END_UNKNOWN);
     SB_CHECK_EQ_U(f->said_n, 0);
 
     /* The pending sale.paid comes before "ready": PAID, and "ready" leaves it. */
@@ -690,7 +705,9 @@ SB_TEST(row_paid_5_s_or_any_key)
         to_paid(f);
         keys(f, k);
         SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_IDLE);
-        SB_CHECK_STR(f->view.entry, ""); /* the key only dismissed the screen */
+        /* Finding 5: a digit or the dot is the first key of the next amount.
+         * Any other key only leaves the screen. */
+        SB_CHECK_STR(f->view.entry, any[i] == '.' ? "0." : i < 10u ? k : "");
         SB_CHECK_EQ_U(f->menus, 0);
         SB_CHECK_EQ_U(f->creates, 1);
     }
@@ -722,25 +739,30 @@ SB_TEST(row_closed_3_s_or_any_key)
         to_closed(f);
         keys(f, k);
         SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_IDLE);
+        SB_CHECK_STR(f->view.entry, any[i] == '.' ? "0." : i < 10u ? k : "");
     }
 }
 
-SB_TEST(row_error_any_key_and_no_timeout)
+SB_TEST(row_error_30_s_or_any_key)
 {
     static const char any[] = "0123456789.<EXM";
     fx_t *f = &F;
     size_t i;
 
     to_error(f);
-    advance(f, 3600000); /* an hour: still there */
+    advance(f, SB_SALE_ERROR_SHOW_MS - 100u);
     SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_ERROR);
+    advance(f, 100);
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_IDLE);
+    SB_CHECK_STR(f->view.entry, "125.50");
     for (i = 0; i < sizeof any - 1; i++) {
         char k[2] = { any[i], '\0' };
         to_error(f);
         keys(f, k);
         SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_IDLE);
-        /* The amount that failed is still on the line, to try again. */
-        SB_CHECK_STR(f->view.entry, "125.50");
+        /* The amount that failed is still on the line, to try again, unless
+         * the key began another one. */
+        SB_CHECK_STR(f->view.entry, any[i] == '.' ? "0." : i < 10u ? k : "125.50");
     }
     keys(f, "E");
     SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_REQUESTING);
@@ -780,7 +802,7 @@ static const sb_sale_state_t NEXT[E_COUNT][7] = {
     [E_MENU]                  = { I, Q, S, C, I, I, I },
     [E_TICK_1S]               = { I, Q, S, C, P, D, X },
     [E_TICK_10S]              = { I, X, S, C, I, I, X },
-    [E_TICK_400S]             = { I, X, C, C, I, I, X },
+    [E_TICK_400S]             = { I, I, C, C, I, I, I }, /* ERROR for 30 s */
     [E_LINK_DOWN]             = { I, Q, S, C, P, D, X }, /* never leaves a state */
     [E_READY_NONE]            = { I, Q, D, D, P, D, X },
     [E_READY_OURS]            = { S, S, S, S, P, D, X }, /* IDLE: a restart during a sale */
@@ -981,7 +1003,6 @@ SB_TEST(r1_applies_to_remembered_past_sales)
      * another amount: a notice, no announcement, and the QR stays. */
     to_closed(f);
     put(old_ref, sizeof old_ref, ref_of(f));
-    keys(f, "1");
     keys(f, "200E");
     SB_REQUIRE(sb_sale_state(&f->sale) == SB_SALE_REQUESTING);
     ev_qr(f, ref_of(f), "s_2", 20000, TTL);
@@ -1142,10 +1163,11 @@ SB_TEST(r2_alerts_are_never_a_success_announcement)
         SB_CHECK_EQ_I(last_said(f)->kind, SB_SALE_SAY_ALERT_ORPHAN);
         SB_CHECK_EQ_I(sb_sale_state(&f->sale), st);
         SB_CHECK_EQ_U(payments_said(f), 0);
-        /* Repeat replays the alert, not a payment. */
+        /* Repeat replays the alert, not a payment, and only when no sale is open. */
         keys(f, "R");
         SB_CHECK_EQ_I(last_said(f)->kind, SB_SALE_SAY_ALERT_ORPHAN);
-        SB_CHECK(last_said(f)->repeat);
+        SB_CHECK_EQ_I(last_said(f)->repeat, st == SB_SALE_IDLE || st == SB_SALE_PAID ||
+                                                st == SB_SALE_CLOSED);
     }
 }
 
@@ -1279,7 +1301,7 @@ SB_TEST(r4_ready_without_the_sale_while_showing)
     SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_SHOWING);
     ev_ready(f, NULL, NULL, 0, 0);
     SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_CLOSED);
-    SB_CHECK_EQ_I(f->view.end, SB_SALE_END_NOT_OPEN);
+    SB_CHECK_EQ_I(f->view.end, SB_SALE_END_UNKNOWN);
     SB_CHECK_EQ_U(f->said_n, 0);
 
     /* The server lists some other sale: ours is over; the stray one is cancelled. */
@@ -1446,7 +1468,8 @@ SB_TEST(repeat_key)
     SB_CHECK(f->said[1].repeat);
     SB_CHECK(!f->said[0].repeat);
 
-    /* It still works later, in every state, and never changes the state. */
+    /* Later: only while no sale is open. A customer who has not paid could
+     * otherwise make the box speak of a payment (S-B1). */
     for (st = SB_SALE_IDLE; st <= SB_SALE_ERROR; st++) {
         to_paid(f);
         advance(f, SB_SALE_PAID_SHOW_MS);
@@ -1469,10 +1492,35 @@ SB_TEST(repeat_key)
         f->said_n = 0;
         keys(f, "R");
         SB_CHECK_EQ_I(sb_sale_state(&f->sale), st);
-        SB_REQUIRE(f->said_n == 1);
-        SB_CHECK_EQ_U(f->said[0].amount, AMT); /* the first sale's amount, not 80.00 */
-        SB_CHECK(f->said[0].repeat);
+        if (st == SB_SALE_IDLE || st == SB_SALE_CLOSED) {
+            SB_REQUIRE(f->said_n == 1);
+            SB_CHECK_EQ_U(f->said[0].amount, AMT); /* the first sale's amount, not 80.00 */
+            SB_CHECK(f->said[0].repeat);
+            SB_CHECK_EQ_U(f->said[0].msg, 0); /* nothing is acknowledged by it */
+            SB_CHECK_EQ_I(f->view.notice, SB_SALE_SAY_LAST);
+            SB_CHECK_EQ_U(f->view.notice_amount, AMT);
+            SB_CHECK_STR(sb_sale_notice_text(f->view.notice), "Last payment");
+        } else {
+            SB_CHECK_EQ_U(f->said_n, 0);
+            SB_CHECK_EQ_I(f->view.notice, SB_SALE_SAY_NONE);
+        }
     }
+
+    /* Forgotten after two minutes; the screen says so. */
+    to_paid(f);
+    advance(f, SB_SALE_REPEAT_MS - 100u);
+    keys(f, "R");
+    SB_CHECK_EQ_U(f->said_n, 2);
+    SB_CHECK_STR(f->view.notice_ago, "2 minutes ago");
+    advance(f, 100);
+    keys(f, "R");
+    SB_CHECK_EQ_U(f->said_n, 2);
+    SB_CHECK_EQ_I(f->view.hint, SB_SALE_HINT_NO_RECENT);
+    to_idle(f);
+    ev_paid(f, REF_A, "s_7", 7700, true, 500); /* the age is the payment's */
+    advance(f, 40000);
+    keys(f, "R");
+    SB_CHECK_STR(f->view.notice_ago, "9 minutes ago");
 
     /* A tone-only announcement is repeated as it was. */
     to_showing(f);
@@ -1480,6 +1528,359 @@ SB_TEST(repeat_key)
     keys(f, "R");
     SB_REQUIRE(f->said_n == 2);
     SB_CHECK(!f->said[1].voice);
+}
+
+/* ---- a message is handled when it was heard (finding 1) --------------- */
+
+static uint64_t paid_msg_of(const fx_t *f)
+{
+    return last_said(f)->msg;
+}
+
+SB_TEST(handled_is_not_said_before_the_sound_ends)
+{
+    fx_t *f = &F;
+    int st;
+
+    /* Everything that makes a sound: the sale says nothing about "handled". */
+    for (st = SB_SALE_IDLE; st <= SB_SALE_ERROR; st++) {
+        to_state(f, (sb_sale_state_t)st);
+        f->said_n = 0;
+        f->handled_n = 0;
+        ev_paid(f, REF_X, "s_9", 100, false, 1);
+        ev_paid(f, REF_X, "s_9", 100, true, 4000);
+        ev_alert(f, SB_LINK_ALERT_ORPHAN, 100);
+        advance(f, 60000);
+        SB_CHECK_EQ_U(f->said_n, 3);
+        SB_CHECK_EQ_U(f->handled_n, 0);
+        SB_CHECK(f->said[0].msg != 0u && f->said[1].msg == f->said[0].msg + 1u);
+        SB_CHECK_EQ_U(f->said[2].msg, 900);
+    }
+    /* What makes no sound is handled at once: R1, and the wrong sale. */
+    to_showing(f);
+    ev_paid(f, ref_of(f), "s_1", AMT + 1u, false, 1);
+    SB_CHECK_EQ_U(f->said_n, 0);
+    SB_CHECK_EQ_U(f->handled_n, 1);
+    advance(f, 3600000);
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_ERROR); /* somebody paid: until a key */
+    to_showing(f);
+    ev_paid(f, ref_of(f), "s_other", AMT, false, 1);
+    SB_CHECK_EQ_U(f->handled_n, 1);
+}
+
+SB_TEST(unheard_on_the_paid_screen_waits_for_a_key)
+{
+    fx_t *f = &F;
+    sb_sale_announce_t what;
+
+    to_paid(f);
+    what = *last_said(f);
+    advance(f, 3000);
+    sb_sale_unheard(&f->sale, &what, f->now);
+    SB_CHECK(f->view.paid_silent);
+    SB_CHECK(f->view.paid_waits);
+    advance(f, 3600000);
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_PAID);
+    SB_CHECK_EQ_U(f->handled_n, 0);
+    keys(f, "E");
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_IDLE);
+    SB_REQUIRE(f->handled_n == 1);
+    SB_CHECK_EQ_U(f->handled[0], what.msg);
+    SB_CHECK_EQ_I(f->view.notice, SB_SALE_SAY_NONE);
+
+    /* A key in the first second was not for this: the payment stays, as a
+     * notice, and the digit is not lost. */
+    to_paid(f);
+    what = *last_said(f);
+    sb_sale_unheard(&f->sale, &what, f->now);
+    advance(f, 500);
+    keys(f, "7");
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_IDLE);
+    SB_CHECK_STR(f->view.entry, "7");
+    SB_CHECK_EQ_U(f->handled_n, 0);
+    SB_CHECK_EQ_I(f->view.notice, SB_SALE_SAY_PAYMENT);
+    SB_CHECK(f->view.notice_waits);
+    SB_CHECK(f->view.notice_silent);
+    advance(f, SB_SALE_SEEN_MS);
+    keys(f, "E");
+    SB_CHECK_EQ_U(f->handled_n, 1);
+    SB_CHECK_STR(f->view.entry, "7"); /* Enter was for the notice */
+}
+
+SB_TEST(unheard_over_another_screen_waits_for_enter)
+{
+    fx_t *f = &F;
+    sb_sale_announce_t one, two;
+
+    to_showing(f);
+    ev_paid(f, REF_X, "s_8", 100, true, 5);
+    one = *last_said(f);
+    ev_paid(f, REF_X, "s_9", 200, true, 5);
+    two = *last_said(f);
+    sb_sale_unheard(&f->sale, &one, f->now);
+    sb_sale_unheard(&f->sale, &two, f->now);
+    sb_sale_unheard(&f->sale, &two, f->now); /* twice is once */
+    advance(f, 60000);
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_SHOWING);
+    SB_CHECK_EQ_I(f->view.notice, SB_SALE_SAY_LATE_PAYMENT);
+    SB_CHECK_EQ_U(f->view.notice_amount, 100);
+    SB_CHECK_EQ_U(f->view.notice_more, 1);
+    keys(f, "1X"); /* not Enter: for the sale below */
+    SB_CHECK_EQ_U(f->cancels, 1);
+    SB_CHECK_EQ_U(f->handled_n, 0);
+    keys(f, "E");
+    SB_REQUIRE(f->handled_n == 1);
+    SB_CHECK_EQ_U(f->handled[0], one.msg);
+    SB_CHECK_EQ_U(f->view.notice_amount, 200);
+    keys(f, "E"); /* the next one has not been read yet */
+    SB_CHECK_EQ_U(f->handled_n, 1);
+    advance(f, SB_SALE_SEEN_MS);
+    keys(f, "E");
+    SB_REQUIRE(f->handled_n == 2);
+    SB_CHECK_EQ_U(f->handled[1], two.msg);
+    SB_CHECK_EQ_I(f->view.notice, SB_SALE_SAY_NONE);
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_SHOWING);
+}
+
+/* The notice of 8 seconds about the same payment must not cover the one that
+ * asks for the key, or the first Enter is lost. */
+SB_TEST(unheard_shows_at_once_what_to_press)
+{
+    fx_t *f = &F;
+    sb_sale_announce_t one;
+
+    to_showing(f);
+    ev_paid(f, REF_X, "s_8", 100, true, 5);
+    one = *last_said(f);
+    SB_CHECK(!f->view.notice_waits);
+    sb_sale_unheard(&f->sale, &one, f->now);
+    SB_CHECK(f->view.notice_waits && f->view.notice_silent);
+    SB_CHECK_EQ_U(f->view.notice_amount, 100);
+    advance(f, SB_SALE_SEEN_MS);
+    keys(f, "E");
+    SB_REQUIRE(f->handled_n == 1);
+    SB_CHECK_EQ_U(f->handled[0], one.msg);
+    /* A newer payment's notice is not taken away. */
+    ev_paid(f, REF_X, "s_9", 200, true, 5);
+    one = *last_said(f);
+    ev_paid(f, REF_X, "s_10", 200, true, 5);
+    sb_sale_unheard(&f->sale, &one, f->now);
+    SB_CHECK(!f->view.notice_waits);
+}
+
+/* Finding 10: what gets a tone only must not leave the screen by itself. */
+SB_TEST(old_payments_and_alerts_stay_until_a_key)
+{
+    fx_t *f = &F;
+    uint64_t msg;
+
+    to_showing(f);
+    ev_paid(f, ref_of(f), "s_1", AMT, false, 601);
+    SB_CHECK(f->view.paid_waits);
+    advance(f, 3600000);
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_PAID);
+    keys(f, "E");
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_IDLE);
+
+    to_idle(f);
+    ev_paid(f, REF_X, "s_7", 7700, true, 601);
+    msg = paid_msg_of(f);
+    ev_alert(f, SB_LINK_ALERT_MISMATCH, 5000);
+    ev_paid(f, REF_X, "s_7", 8800, true, 599); /* spoken: a notice for some seconds */
+    advance(f, 3600000);
+    SB_CHECK_EQ_I(f->view.notice, SB_SALE_SAY_LATE_PAYMENT);
+    SB_CHECK_EQ_U(f->view.notice_amount, 7700);
+    SB_CHECK_EQ_U(f->view.notice_more, 1);
+    SB_CHECK(f->view.notice_waits);
+    SB_CHECK(!f->view.notice_silent);
+    /* Its tone was heard: the server is told, the notice stays all the same. */
+    sb_sale_heard(&f->sale, msg);
+    advance(f, 100);
+    SB_CHECK_EQ_U(f->view.notice_amount, 7700);
+    keys(f, "E");
+    SB_CHECK_EQ_U(f->handled_n, 0); /* reported by the speaker already */
+    SB_CHECK_EQ_I(f->view.notice, SB_SALE_SAY_ALERT_MISMATCH);
+    advance(f, SB_SALE_SEEN_MS);
+    keys(f, "E");
+    SB_CHECK_EQ_I(f->view.notice, SB_SALE_SAY_NONE);
+}
+
+SB_TEST(notices_never_overflow)
+{
+    fx_t *f = &F;
+    sb_sale_announce_t what;
+    unsigned i;
+
+    to_idle(f);
+    memset(&what, 0, sizeof what);
+    what.kind = SB_SALE_SAY_PAYMENT;
+    for (i = 1; i <= SB_SALE_KEEP_MAX + 10u; i++) {
+        what.msg = 1000u + i;
+        what.amount = i;
+        sb_sale_unheard(&f->sale, &what, f->now);
+    }
+    SB_CHECK_EQ_U(f->view.notice_more, SB_SALE_KEEP_MAX - 1u);
+    SB_CHECK_EQ_U(f->view.notice_amount, 11);
+    /* One that the server does not wait for goes first. */
+    sb_sale_heard(&f->sale, 1030);
+    what.msg = 5000;
+    sb_sale_unheard(&f->sale, &what, f->now);
+    SB_CHECK_EQ_U(f->view.notice_amount, 11);
+    for (i = 0; i < SB_SALE_KEEP_MAX; i++) {
+        advance(f, SB_SALE_SEEN_MS);
+        keys(f, "E");
+    }
+    SB_CHECK_EQ_U(f->handled_n, SB_SALE_KEEP_MAX);
+    SB_CHECK_EQ_U(f->handled[0], 1011);
+    SB_CHECK_EQ_I(f->view.notice, SB_SALE_SAY_NONE);
+}
+
+/* ---- "unknown" and "closed" ------------------------------------------- */
+
+SB_TEST(not_confirmed_stays_until_a_key)
+{
+    fx_t *f = &F;
+
+    to_checking(f);
+    ev_closed(f, "s_1", SB_LINK_CLOSED_UNKNOWN);
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_CLOSED);
+    SB_CHECK_EQ_I(f->view.end, SB_SALE_END_UNKNOWN);
+    SB_CHECK_STR(sb_sale_end_text(f->view.end), "Not confirmed");
+    SB_CHECK_EQ_U(f->said_n, 0);
+    advance(f, 3600000);
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_CLOSED);
+    keys(f, "4");
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_IDLE);
+    SB_CHECK_STR(f->view.entry, "4");
+
+    /* A Cancel meant for "Checking payment..." does not wipe it away. */
+    to_checking(f);
+    ev_closed(f, "s_1", SB_LINK_CLOSED_UNKNOWN);
+    advance(f, 500);
+    keys(f, "X");
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_CLOSED);
+    advance(f, 500);
+    keys(f, "X");
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_IDLE);
+
+    /* If the payment turns up after all, it is announced. */
+    to_checking(f);
+    ev_closed(f, "s_1", SB_LINK_CLOSED_UNKNOWN);
+    ev_paid(f, ref_of(f), "s_1", AMT, true, 80);
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_PAID);
+    SB_CHECK_EQ_U(payments_said(f), 1);
+}
+
+static void ev_ready_closed(fx_t *f, const char *sale, sb_link_closed_t reason)
+{
+    memset(&M, 0, sizeof M);
+    M.type = SB_LINK_MSG_READY;
+    M.u.ready.time = 1798156800u;
+    M.u.ready.cfg.min = 100;
+    M.u.ready.cfg.max = 10000000;
+    M.u.ready.has_closed = true;
+    put(M.u.ready.closed_sale, sizeof M.u.ready.closed_sale, sale);
+    M.u.ready.closed_reason = reason;
+    sb_sale_on_message(&f->sale, &M, f->now);
+}
+
+SB_TEST(ready_tells_how_the_sale_ended)
+{
+    static const struct { sb_link_closed_t reason; sb_sale_end_t end; } c[] = {
+        { SB_LINK_CLOSED_EXPIRED, SB_SALE_END_EXPIRED },
+        { SB_LINK_CLOSED_CANCELLED, SB_SALE_END_CANCELLED },
+        { SB_LINK_CLOSED_FAILED, SB_SALE_END_FAILED },
+        { SB_LINK_CLOSED_UNKNOWN, SB_SALE_END_UNKNOWN },
+    };
+    fx_t *f = &F;
+    unsigned i;
+
+    for (i = 0; i < 2u * sizeof c / sizeof c[0]; i++) {
+        if (i % 2u == 0u) {
+            to_showing(f);
+        } else {
+            to_checking(f);
+        }
+        sb_sale_on_link_down(&f->sale, f->now);
+        ev_ready_closed(f, "s_1", c[i / 2u].reason);
+        SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_CLOSED);
+        SB_CHECK_EQ_I(f->view.end, c[i / 2u].end);
+        /* Another sale's reason says nothing about this one. */
+        to_showing(f);
+        ev_ready_closed(f, "s_0", c[i / 2u].reason);
+        SB_CHECK_EQ_I(f->view.end, SB_SALE_END_UNKNOWN);
+    }
+    /* With no sale here, it is not news. */
+    to_idle(f);
+    ev_ready_closed(f, "s_1", SB_LINK_CLOSED_EXPIRED);
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_IDLE);
+}
+
+/* The server may ask the gateway for about 90 s. */
+SB_TEST(checking_has_no_time_limit_and_can_be_cancelled)
+{
+    fx_t *f = &F;
+
+    to_checking(f);
+    advance(f, 95000);
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_CHECKING);
+    keys(f, "XX");
+    SB_CHECK_EQ_U(f->cancels, 1);
+    SB_CHECK_STR(f->cancel_sale, "s_1");
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_CHECKING); /* the server decides */
+    SB_CHECK(f->view.cancelling);
+    ev_paid(f, ref_of(f), "s_1", AMT, false, 0); /* it was paid after all */
+    SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_PAID);
+}
+
+/* ---- a test gateway (S-m7) -------------------------------------------- */
+
+SB_TEST(test_gateway_is_marked_everywhere)
+{
+    fx_t *f = &F;
+    sb_clip_id_t clips[SB_SALE_ANNOUNCE_MAX_CLIPS];
+    size_t n = 0;
+
+    to_idle(f);
+    SB_CHECK(!f->view.test);
+    memset(&M, 0, sizeof M);
+    M.type = SB_LINK_MSG_READY;
+    M.u.ready.cfg.min = 100;
+    M.u.ready.cfg.max = 10000000;
+    M.u.ready.cfg.test = true;
+    sb_sale_on_message(&f->sale, &M, f->now);
+    SB_CHECK(f->view.test);
+    keys(f, "125.50E");
+    SB_CHECK(f->view.test);
+    ev_qr(f, ref_of(f), "s_1", AMT, TTL);
+    SB_CHECK(f->view.test);
+    ev_paid(f, ref_of(f), "s_1", AMT, false, 1);
+    SB_CHECK(f->view.test);
+    SB_REQUIRE(f->said_n == 1);
+    SB_CHECK(f->said[0].test);
+    SB_CHECK(sb_sale_announce_clips(&f->said[0], clips, SB_SALE_ANNOUNCE_MAX_CLIPS, &n));
+    SB_CHECK(n > 1u && clips[0] == SB_CLIP_EN_TEST);
+    keys(f, "R");
+    SB_REQUIRE(f->said_n == 2);
+    SB_CHECK(f->said[1].test);
+
+    /* A payment that waited comes before the first "ready": its Repeat, after
+     * it, has the shop's language and the mark all the same. */
+    SB_REQUIRE(fx_init(f));
+    ev_paid(f, REF_X, "s_1", AMT, false, 1);
+    SB_REQUIRE(f->said_n == 1);
+    SB_CHECK(!f->said[0].test); /* not known yet: sb_announce waits for it */
+    memset(&M, 0, sizeof M);
+    M.type = SB_LINK_MSG_READY;
+    M.u.ready.cfg.min = 100;
+    M.u.ready.cfg.max = 10000000;
+    M.u.ready.cfg.lang = SB_LANG_MODE_HI;
+    M.u.ready.cfg.test = true;
+    sb_sale_on_message(&f->sale, &M, f->now);
+    keys(f, "R");
+    SB_REQUIRE(f->said_n == 2);
+    SB_CHECK(f->said[1].test);
+    SB_CHECK_EQ_I(f->said[1].lang, SB_LANG_MODE_HI);
 }
 
 /* ---- reconnects, restarts, cancels ---------------------------------- */
@@ -1669,13 +2070,14 @@ SB_TEST(cancel_while_offline)
     ev_closed(f, "s_1", SB_LINK_CLOSED_CANCELLED);
     SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_CLOSED);
 
-    /* The link returns and the sale is gone: shown as cancelled. */
+    /* The link returns and the sale is gone. The cancel never went out, so
+     * nobody has said "cancelled": somebody may have paid. */
     to_showing(f);
     sb_sale_on_link_down(&f->sale, f->now);
     keys(f, "X");
     ev_ready(f, NULL, NULL, 0, 0);
     SB_CHECK_EQ_I(sb_sale_state(&f->sale), SB_SALE_CLOSED);
-    SB_CHECK_EQ_I(f->view.end, SB_SALE_END_CANCELLED);
+    SB_CHECK_EQ_I(f->view.end, SB_SALE_END_UNKNOWN);
 
     /* A cancel that was sent on a connection that then dropped is sent again. */
     to_showing(f);
@@ -1820,7 +2222,7 @@ SB_TEST(every_sale_gets_a_new_reference)
         }
         ev_qr(f, refs[i], "s_n", 1000, TTL);
         ev_closed(f, "s_n", SB_LINK_CLOSED_EXPIRED);
-        keys(f, "1");
+        keys(f, "X");
         SB_REQUIRE(sb_sale_state(&f->sale) == SB_SALE_IDLE);
     }
     /* R1 still holds for the last 16 of them ... */
@@ -1973,7 +2375,7 @@ SB_TEST(words_exist_for_everything)
     for (i = SB_SALE_ERR_UNREACHABLE; i <= SB_SALE_ERR_DEVICE; i++) {
         SB_CHECK(strlen(sb_sale_error_text((sb_sale_error_t)i)) > 0);
     }
-    for (i = SB_SALE_END_EXPIRED; i <= SB_SALE_END_NOT_OPEN; i++) {
+    for (i = SB_SALE_END_EXPIRED; i <= SB_SALE_END_UNKNOWN; i++) {
         SB_CHECK(strlen(sb_sale_end_text((sb_sale_end_t)i)) > 0);
     }
     for (i = SB_SALE_HINT_ENTER_AMOUNT; i <= SB_SALE_HINT_TWO_DECIMALS; i++) {
@@ -2010,7 +2412,7 @@ int main(void)
     SB_RUN(row_checking);
     SB_RUN(row_paid_5_s_or_any_key);
     SB_RUN(row_closed_3_s_or_any_key);
-    SB_RUN(row_error_any_key_and_no_timeout);
+    SB_RUN(row_error_30_s_or_any_key);
     SB_RUN(matrix_every_state_every_event);
     SB_RUN(r1_sale_qr_with_another_amount);
     SB_RUN(r1_sale_paid_with_another_amount);
@@ -2028,6 +2430,16 @@ int main(void)
     SB_RUN(payment_for_a_sale_the_device_does_not_remember);
     SB_RUN(age_rule_600_seconds);
     SB_RUN(repeat_key);
+    SB_RUN(handled_is_not_said_before_the_sound_ends);
+    SB_RUN(unheard_on_the_paid_screen_waits_for_a_key);
+    SB_RUN(unheard_over_another_screen_waits_for_enter);
+    SB_RUN(unheard_shows_at_once_what_to_press);
+    SB_RUN(old_payments_and_alerts_stay_until_a_key);
+    SB_RUN(notices_never_overflow);
+    SB_RUN(not_confirmed_stays_until_a_key);
+    SB_RUN(ready_tells_how_the_sale_ended);
+    SB_RUN(checking_has_no_time_limit_and_can_be_cancelled);
+    SB_RUN(test_gateway_is_marked_everywhere);
     SB_RUN(enter_while_the_link_is_down);
     SB_RUN(reconnect_while_requesting_resends_the_same_request);
     SB_RUN(restart_during_a_sale);

@@ -169,6 +169,7 @@ static const sb_clip_id_t PHRASE[SB_VOICE_KIND_COUNT][SB_LANG_COUNT] = {
     [SB_VOICE_WIFI_CONNECTED] = { SB_CLIP_EN_WIFI_CONNECTED, SB_CLIP_HI_WIFI_CONNECTED },
     [SB_VOICE_WIFI_NOT_CONNECTED] = { SB_CLIP_EN_WIFI_NOT_CONNECTED,
                                       SB_CLIP_HI_WIFI_NOT_CONNECTED },
+    [SB_VOICE_LAST_PAYMENT] = { SB_CLIP_EN_LAST_PAYMENT, SB_CLIP_HI_LAST_PAYMENT },
 };
 
 static bool kind_ok(sb_voice_kind_t kind)
@@ -178,7 +179,8 @@ static bool kind_ok(sb_voice_kind_t kind)
 
 static bool kind_has_amount(sb_voice_kind_t kind)
 {
-    return kind == SB_VOICE_PAYMENT_RECEIVED || kind == SB_VOICE_LATE_PAYMENT_RECEIVED;
+    return kind == SB_VOICE_PAYMENT_RECEIVED || kind == SB_VOICE_LATE_PAYMENT_RECEIVED ||
+           kind == SB_VOICE_LAST_PAYMENT;
 }
 
 /* Arguments are already checked. */
@@ -192,6 +194,9 @@ static void say_announcement(seq_t *s, sb_voice_kind_t kind, sb_lang_t lang, sb_
         /* "Payment received." then the amount. */
         put(s, PHRASE[kind][SB_LANG_EN]);
         say_amount(s, SB_LANG_EN, paise);
+    } else if (kind == SB_VOICE_LAST_PAYMENT) {
+        put(s, PHRASE[kind][SB_LANG_HI]);
+        say_amount(s, SB_LANG_HI, paise);
     } else {
         /* The amount, then "received". The verb is singular only when the
          * amount is exactly one rupee or exactly one paisa. */

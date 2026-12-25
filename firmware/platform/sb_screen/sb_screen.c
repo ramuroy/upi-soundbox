@@ -10,6 +10,7 @@
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "sb_health.h"
 #include "sb_panel.h"
@@ -26,20 +27,35 @@ static QueueHandle_t box; /* one place: the newest screen */
 static atomic_uint_fast8_t wanted = 100;
 static atomic_uint_fast8_t cap;
 static atomic_bool lit;
+static atomic_bool dark;
+static SemaphoreHandle_t light; /* around apply() */
 static bool found = true;
 
+/* Three tasks get here. The values are read under the lock, so the last one in
+ * writes the newest: a task that was held up cannot bring an old limit back. */
 static void apply(void)
 {
-    uint8_t w = (uint8_t)atomic_load(&wanted);
-    uint8_t c = (uint8_t)atomic_load(&cap);
+    uint8_t w;
+    uint8_t c;
 
-#ifndef CONFIG_SB_BUILD_QEMU
-    if (atomic_load(&lit)) {
-        sb_panel_backlight(w < c ? w : c);
+    if (light == NULL || !atomic_load(&lit)) {
+        return; /* nothing is lit before the first picture */
     }
+    (void)xSemaphoreTake(light, portMAX_DELAY);
+    w = (uint8_t)atomic_load(&wanted);
+    c = atomic_load(&dark) ? 0u : (uint8_t)atomic_load(&cap);
+#ifndef CONFIG_SB_BUILD_QEMU
+    sb_panel_backlight(w < c ? w : c);
 #else
     ESP_LOGI(TAG, "QEMU: backlight %u %%", w < c ? w : c);
 #endif
+    (void)xSemaphoreGive(light);
+}
+
+void sb_screen_dark(void)
+{
+    atomic_store(&dark, true);
+    apply();
 }
 
 void sb_screen_brightness(uint8_t pct)
@@ -168,6 +184,10 @@ bool sb_screen_init(void)
 {
     void *strip = NULL;
 
+    light = xSemaphoreCreateMutex();
+    if (light == NULL) {
+        return false;
+    }
 #ifndef CONFIG_SB_BUILD_QEMU
     strip = heap_caps_malloc(STRIP_BYTES, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
     if (strip == NULL || !sb_panel_init(STRIP_BYTES, &found)) {

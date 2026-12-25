@@ -30,6 +30,15 @@ if [ "$kind" = release ]; then
     done
 fi
 [ $# -gt 0 ] || set -- build
+# ESP-IDF reads the defaults only when it makes the sdkconfig. A build folder from
+# before a change of the defaults would quietly keep the old options.
+made="build/$kind/sdkconfig"
+for file in sdkconfig.defaults ${config//;/ }; do
+    if [ -f "$made" ] && [ "$file" -nt "$made" ]; then
+        echo "$file has changed: a new configuration is made for build/$kind" >&2
+        mv -f "$made" "$made.before"
+    fi
+done
 exec idf.py -B "build/$kind" \
     -D SDKCONFIG="build/$kind/sdkconfig" \
     -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;$config" \

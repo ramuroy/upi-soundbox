@@ -61,8 +61,9 @@
  * well as the average.
  */
 #define SB_AUDIO_CEILING_PCT 58
-/* On a weak source a sound starts this much later, so that the radio has sent
- * the acknowledgement of the same payment first (F2). */
+/* On a weak source a sound starts this much later: the frame that brought the
+ * payment has been answered on the air by then, and the note about the sound
+ * and the new picture are written (F2). */
 #define SB_WEAK_AUDIO_DELAY_MS 100
 
 /* ---- keypad: 4 x 4, no diodes ---------------------------------------- */

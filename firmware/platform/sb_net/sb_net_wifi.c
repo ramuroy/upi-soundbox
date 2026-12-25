@@ -55,6 +55,8 @@ static void apply_power(void)
 
 #define SETTLE_US 100000u
 
+static void retry_later(void);
+
 /* The only place that connects. Timer task. */
 static void retry(void *arg)
 {
@@ -81,7 +83,14 @@ static void retry(void *arg)
         (void)esp_timer_start_once(retry_timer, SETTLE_US);
     } else if (!atomic_load(&linked)) {
         /* Harmless while an attempt is under way: the driver says so. */
-        (void)esp_wifi_connect();
+        esp_err_t err = esp_wifi_connect();
+
+        if (err != ESP_OK) {
+            /* No attempt, so no event will follow that starts the next one.
+             * It happens while a scan runs. */
+            ESP_LOGW(TAG, "not connecting: %s", esp_err_to_name(err));
+            retry_later();
+        }
     }
 }
 

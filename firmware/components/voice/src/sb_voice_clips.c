@@ -184,6 +184,14 @@ const sb_voice_clip_t sb_voice_clips[SB_VOICE_CLIP_COUNT] = {
     { SB_CLIP_EN_WIFI_NOT_CONNECTED, SB_LANG_EN, "en_wifi_not_connected",
       "Wi-Fi not connected.",
       "Wi-Fi not connected." },
+    /* Last payment. */
+    { SB_CLIP_EN_LAST_PAYMENT, SB_LANG_EN, "en_last_payment",
+      "Last payment.",
+      "Last payment." },
+    /* Test. */
+    { SB_CLIP_EN_TEST, SB_LANG_EN, "en_test",
+      "Test.",
+      "Test." },
     /* एक */
     { SB_CLIP_HI_1, SB_LANG_HI, "hi_1",
       "\340\244\217\340\244\225",
@@ -656,4 +664,12 @@ const sb_voice_clip_t sb_voice_clips[SB_VOICE_CLIP_COUNT] = {
     { SB_CLIP_HI_PRAAPT_HUA, SB_LANG_HI, "hi_praapt_hua",
       "\340\244\252\340\245\215\340\244\260\340\244\276\340\244\252\340\245\215\340\244\244 \340\244\271\340\245\201\340\244\206",
       "praapt hua" },
+    /* पिछला भुगतान */
+    { SB_CLIP_HI_LAST_PAYMENT, SB_LANG_HI, "hi_last_payment",
+      "\340\244\252\340\244\277\340\244\233\340\244\262\340\244\276 \340\244\255\340\245\201\340\244\227\340\244\244\340\244\276\340\244\250",
+      "pichhla bhugtaan" },
+    /* टेस्ट */
+    { SB_CLIP_HI_TEST, SB_LANG_HI, "hi_test",
+      "\340\244\237\340\245\207\340\244\270\340\245\215\340\244\237",
+      "test" },
 };
