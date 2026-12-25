@@ -14,3 +14,6 @@ sdkconfig.old
 *.key
 *.pem.local
 /local/
+
+# Flash and NVS images: an NVS image can hold a device key and a Wi-Fi password
+*.bin
