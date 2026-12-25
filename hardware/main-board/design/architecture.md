@@ -17,7 +17,7 @@ Page numbers are PDF pages of files in `../datasheets/`. **TYP** = not guarantee
 
 ```
 USB-C J1 ─VBUS─┬─ C11 0.1 µF ───────────┐
-               ├─ R10a‖R10b 1.1 Ω ─ C1   │
+               ├─ R101‖R102 1.1 Ω ─ C1   │
                └──────────── U2 eFuse ───┴─ 5V0 ─┬─ U3 buck ── 3V3 ─┬─ U1 ESP32-S3 module
                  1.55–1.905 A limit              │  3.135–3.239 V   ├─ display logic (DS1)
                  off above 5.59–5.88 V           ├─ U5 amplifier ─ J3 ─ LS1 speaker
@@ -37,11 +37,12 @@ U1 ─ I2S + SD_MODE ─ U5                            U1 ─ 49.9 Ω ×8 ─ U7
 |---|---|---|
 | VBUS | J1 A4, A9, B4, B9 → U2 IN | 5 A for the four pins together (`gct-USB4105-spec-revA3.pdf` p.2) |
 | VBUS | C11 0.1 µF at U2 IN and GND | TI asks ≥ 0.1 µF there (`ti-TPS2597-SLVSGG5D.pdf` p.42) |
-| VBUS_DAMP | VBUS → R10a ‖ R10b (2 × 2.2 Ω) → C1 4.7 µF → GND | Stops the cable from ringing with C1. Two resistors share the pulse: 183 W each at worst (budget 2) |
+| VBUS_DAMP | VBUS → R101 ‖ R102 (2 × 2.2 Ω) → C1 4.7 µF → GND | Stops the cable from ringing with C1. Two resistors share the pulse: 183 W each at worst (budget 2) |
 | CC1, CC2 | J1 A5 / B5 → R1 / R2 5.1 kΩ → GND; ESD in U6 | Tells the source a sink is present |
 | CC1_SENSE, CC2_SENSE | CC → 100 kΩ (R15 / R16) → GPIO1 / GPIO2; 100 kΩ (R17 / R18) and 0.1 µF (C15 / C16) to GND | Pin ≤ 1.04 V with any source, under Espressif's 1.4 V start-up rule (budget 7) |
 | USB_DP, USB_DN | J1 A6 + B6, A7 + B7 → U6 → R19 / R20 22 Ω → GPIO20 / GPIO19 | Both rows joined so either plug side works. Series resistor per Espressif (HDG p.22) |
 | Shell, GND | J1 shell and A1, A12, B1, B12 → ground plane | |
+| SBU | J1 A8, B8 open | USB 2.0 does not use them |
 
 No TVS on VBUS. The 28 V eFuse and the damping hold a live 21 V plug-in to 26.1 V (budget 2). Mains-surge immunity
 (IEC 61000-4-5) is not claimed.
@@ -53,7 +54,7 @@ No TVS on VBUS. The 28 V eFuse and the damping hold a live 21 V plug-in to 26.1 
 | 1 | EN/UVLO | EFUSE_EN | R4 499 kΩ from VBUS, R5 200 kΩ to GND. On by 4.57 V, off between 3.52 V and 4.17 V at end of life. 6.32 V at a 21 V fault, limit 6.5 V |
 | 2 | OVLO | EFUSE_OVLO | R11 43.2 kΩ, R12 11.5 kΩ, both 0.1 %; C13 10 nF. Off above 5.592–5.878 V |
 | 3 | PG | GND | Open drain, not used |
-| 4 | PGTH | GND | Not used; must not float |
+| 4 | PGTH | GND | Not used. An analog input, so it is tied: 0 V is inside its −0.3 to 6.5 V rating (p.5) |
 | 5 | IN | VBUS | |
 | 6 | OUT | 5V0 | |
 | 7 | DVDT | EFUSE_DVDT | C12 10 nF: 5 V in 8–40 ms, 15 mA charging current |
@@ -104,8 +105,9 @@ No TVS on VBUS. The 28 V eFuse and the damping hold a live 21 V plug-in to 26.1 
 - R35, R36 5.1 kΩ pull CSX and /RES to 3V3, so the panel ignores the bus and keeps its picture while the MCU resets.
 - IM1 and IM2 together go to 3V3 through R37 1.02 kΩ. High level 0.83 × VDDI against 0.7. If an old Rev1A panel is fitted,
   R37 limits the short to 3.3 mA.
-- LED-A = 5V0. Each cathode → 130 Ω (R6a–d) → Q1 drain. Q1 source = GND. GPIO38 → R38 1.02 kΩ → gate; R7 100 kΩ gate to
+- LED-A = 5V0. Each cathode → 130 Ω (R61–R64) → Q1 drain. Q1 source = GND. GPIO38 → R38 1.02 kΩ → gate; R7 100 kΩ gate to
   GND, so the backlight is off in reset.
+- Q1 pads: 1 gate, 2 source, 3 drain. J2's fitting nails → GND.
 - Current 58 mA nominal, 124 mA at worst (budget 5). **Never 68 Ω**: it passes 160 mA at the top of the rail.
 
 ### 2.6 Audio
@@ -113,6 +115,7 @@ No TVS on VBUS. The 28 V eFuse and the damping hold a live 21 V plug-in to 26.1 
 - U5 VDD = 5V0 with C5 10 µF and C9 0.1 µF. GAIN_SLOT = GND (12 dB). Exposed pad = GND.
 - GPIO4 BCLK, GPIO5 LRCLK, GPIO6 DIN. GPIO39 → R8 5.1 kΩ → SD_MODE. The chip's own 100 kΩ pull-down keeps the amplifier
   off in reset.
+- U5 pins 5, 6, 12, 13 (N.C.) open. J3 pin 1 = OUTP, pin 2 = OUTN.
 - OUTP, OUTN → J3 → LS1. No resistor, no filter. LS1 has 0.6 mH and 7.2 Ω (Visaton product page), over the 10 µH the
   amplifier needs (`adi-MAX98357A-MAX98357B-rev16.pdf` p.33).
 - Worst fault (full DC or a square wave at 5.88 V, coil 20 % low): 6.0 W in an 8 W speaker. A shorted lead is limited by
@@ -121,6 +124,8 @@ No TVS on VBUS. The 28 V eFuse and the damping hold a live 21 V plug-in to 26.1 
 ### 2.7 Keypad
 
 - 4 rows (GPIO7, 8, 9, 15) and 4 columns (GPIO16, 17, 21, 40). Each line: GPIO → 49.9 Ω → U7 or U8 ESD → switches.
+- Rows run through U7, columns through U8. The four lines of one array may be swapped for layout.
+- Switch terminals 1 and 2 = row, 3 and 4 = column (joined in pairs inside the switch, `aratas-omron-B3W-A075-E1-08.pdf` p.5).
 - R30–R33 2.2 kΩ pull each column to 3V3 on the switch side. Contact current 1.21–1.53 mA; the switch needs 1–50 mA at
   3–24 V. The earlier 2.7 kΩ would give 0.99 mA on the lower rail.
 - Pressed level ≤ 0.40 V, input low limit 0.78 V. Terminal 5 of every switch (frame) → GND.
@@ -171,6 +176,14 @@ Reset state from HDG Tables 9, 10 and 12 (p.19–22). "Glitch" = a low pulse of 
 
 Spare: GPIO18, 47, 48 (and 35–37 with the note above).
 
+**Two sides of a series part.** The name in the table is the module side. The far side has its own name: `LCD_SCLK_J2` (R21),
+`USB_DP_J1` and `USB_DN_J1` (R19, R20), `AMP_SD_MODE` (R8), `SUPERVISOR_RESET` (R39, U4 side), `SW_ROW0`–`3` and `SW_COL0`–`3`
+(R22–R29). Other nets with a name only in the schematic: `BL_GATE`, `BL_DRAIN`, `LED_K1`–`4`, `LCD_IM1_IM2`, `PWR_LED_A`,
+`SPK_P`, `SPK_N`.
+
+**ESD arrays U6–U8.** Channels are pads 1, 2, 4, 5. The opposite pads 10, 9, 7, 6 have no connection in the chip and carry the
+same net, so the trace runs straight through. Pads 3 and 8 → GND. U6: 1 = CC1, 2 = D−, 4 = D+, 5 = CC2.
+
 ## 4. Display connector J2
 
 Panel face up, tail straight into J2: **J2 circuit = 41 − panel pin**. Any fold changes this. Before the symbol is drawn,
@@ -185,14 +198,14 @@ draw the panel, tail and connector to scale. Name symbol pins by J2 circuit numb
 | 8 | 33 | VDDI | 3V3, C8 0.1 µF |
 | 9 | 32 | SDA | LCD_MOSI |
 | 10 | 31 | CSX | LCD_CS |
-| 11 | 30 | DCX | **LCD_SCLK** (the clock in SPI mode) |
+| 11 | 30 | DCX | **LCD_SCLK_J2** (the clock in SPI mode) |
 | 12 | 29 | WRX | **LCD_DC** (data/command in SPI mode) |
 | 13 | 28 | RDX | GND |
 | 14–29 | 27–12 | DB0–DB15 | GND, all 16 |
 | 30 | 11 | /RES | LCD_RES |
 | 31 | 10 | IM0 | GND |
 | 32, 33 | 9, 8 | IM1, IM2 | Joined, R37 to **3V3**. Never to LED-A |
-| 34, 35, 36, 37 | 7, 6, 5, 4 | LED-K1–K4 | R6a–R6d |
+| 34, 35, 36, 37 | 7, 6, 5, 4 | LED-K1–K4 | R61–R64 |
 | 38 | 3 | LED-A | 5V0 |
 | 39 | 2 | GND | GND |
 | 40 | 1 | TE | LCD_TE |
@@ -214,7 +227,7 @@ Labelled round pads on one side. 40 in total.
 | EFUSE_EN, EFUSE_OVLO | same | Measure only: 143 kΩ and 9 kΩ nodes |
 | LCD_SCLK, _MOSI, _CS, _DC, _RES, _SDO, _TE | same | SPI bus |
 | BL_GATE, BL_DRAIN | Q1 gate, drain | |
-| I2S_BCLK, _LRCLK, _DIN, AMP_SD | same | |
+| I2S_BCLK, _LRCLK, _DOUT, AMP_SD | same | |
 | KEY_ROW0–3, KEY_COL0–3 | GPIO side of the 49.9 Ω | |
 
 - **Fixture group:** 3V3, GND, CHIP_PU, BOOT, U0TXD, U0RXD in one row on a 2.54 mm grid. It replaces a Tag-Connect
@@ -225,7 +238,7 @@ Labelled round pads on one side. 40 in total.
 
 1. C11 between U2 IN and GND with the smallest loop. R3, C12, C13, C14 and both dividers next to U2, returned to its GND pin, away from BUCK_SW (`ti-TPS2597-SLVSGG5D.pdf` p.42).
 2. ILM trace as short as possible, under 50 pF. Thermal vias under IN and OUT (p.42).
-3. R10a, R10b and C1 beside J1.
+3. R101, R102 and C1 beside J1.
 4. C2 against U3 VIN and GND. EN and MODE tied at C2. C3 ground at U3 ground (`ti-TPS629210-SLVSGE0B.pdf` p.40).
 5. R13, R14 at the FB pin. VOS from C3's pad. Both away from BUCK_SW and L1 (p.40).
 6. No copper and no vias under L1 except its pads (`murata-DFE252012F-spec-JETE243A-0017D-01.pdf` p.7).
@@ -240,6 +253,7 @@ Labelled round pads on one side. 40 in total.
 15. Key switches: 1.6 mm board, five 1.2 ±0.05 mm holes, two unplated 1.8 ±0.05 mm boss holes, thermal relief on every pad (`aratas-omron-B3W-A075-E1-08.pdf` p.5).
 16. Three global fiducials; local ones at J2, U1, U2 and U5.
 17. Solid ground plane under everything except the antenna area.
+18. Use the footprints of `../schematic/kicad/`. KiCad's own footprints for the ESD array, the amplifier, SOT-23 and the 1210 capacitor differ from the makers' drawings (`../schematic/output/footprint-check.md`).
 
 ## 7. Assembly notes
 

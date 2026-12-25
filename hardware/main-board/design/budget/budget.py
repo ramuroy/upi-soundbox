@@ -106,7 +106,7 @@ check("fault source inside the eFuse operating range", FAULT_V, EF_VIN_REC, "<",
 
 # ---------------------------------------------------------------- 2
 head("2. Hot-plug into a live source (ideal step, cable 0.3-2 uH, 30-250 mohm)")
-RD_DAMP, C_INS = 2.2 / 2, (0.1e-6 * 0.85, 0.1e-6 * 1.1)      # R10a and R10b in parallel; C11
+RD_DAMP, C_INS = 2.2 / 2, (0.1e-6 * 0.85, 0.1e-6 * 1.1)      # R101 and R102 in parallel; C11
 PULSE_1206 = 260.0   # W, one pulse up to 10 us, read from the chart in koa-SG73P.pdf p.2 (reference data, not a limit)
 # C1 effective: 3.45-5.25 uF at 5 V (passives-selection.md); 2.6 uF allows for the bias loss at 20 V (typ data)
 
@@ -138,7 +138,7 @@ for v in (USB_MAX, 12.0, FAULT_V):
     check(f"IN pin peak, {v:g} V source", pk, EF_VIN_ABS, "<", "V", nd=1)
     check(f"IN pin rising slew, {v:g} V source", sl, EF_SLEW_UP, "<", "V/us", nd=0)
     check(f"IN pin falling slew, {v:g} V source", fall, EF_SLEW_DOWN, "<", "V/us", nd=1)
-    check(f"pulse in each of R10a/R10b, {v:g} V source, 2-4 us", pr / 2, PULSE_1206, "<", "W", nd=0)
+    check(f"pulse in each of R101/R102, {v:g} V source, 2-4 us", pr / 2, PULSE_1206, "<", "W", nd=0)
 
 
 def settle(v, l, rc, c1, c_ov):

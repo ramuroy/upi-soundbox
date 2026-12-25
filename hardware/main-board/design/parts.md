@@ -61,11 +61,14 @@ KOA RK73H1J…: 0603, 0.1 W at 70 °C, ±1 %, anti-sulfur, AEC-Q200 (`koa-RK73-R
 | R19, R20, R21 | 22 Ω 1 % | **RK73H1JRTTD22R0F** | USB D+, D−; display clock | 10 463; 12.16 / 5.80 / 3.13 |
 | R22–R29 | 49.9 Ω 1 % | **RK73H1JRTTD49R9F** | Keypad line series, 8 | 25 399; 12.16 / 5.80 / 3.13 |
 | R30–R33 | 2.2 kΩ 1 % | **RK73H1JRTTD2201F** | Keypad column pull-ups | 22 123; 12.16 / 5.80 / 3.13 |
-| R6a–R6d | 130 Ω 1 % 1206, 0.25 W | **RK73H2BTTD1300F** (`koa-RK73H.pdf`) | Backlight ballast. 0.129 W worst: 1.9 × | 40 285; 9.36 / 3.84 / 1.96 |
-| R10a, R10b | 2.2 Ω 5 % 1206, 1 W, pulse type | **SG73P2BTTD2R2J** (`koa-SG73P.pdf` p.2) | Input damping, two in parallel. 183 W each for 2–4 µs against about 260 W (reference chart) | 9 841; 12.16 / 5.99 / 3.25 |
+| R61–R64 | 130 Ω 1 % 1206, 0.25 W | **RK73H2BTTD1300F** (`koa-RK73H.pdf`) | Backlight ballast. 0.129 W worst: 1.9 × | 40 285; 9.36 / 3.84 / 1.96 |
+| R101, R102 | 2.2 Ω 5 % 1206, 1 W, pulse type | **SG73P2BTTD2R2J** (`koa-SG73P.pdf` p.2) | Input damping, two in parallel. 183 W each for 2–4 µs against about 260 W (reference chart) | 9 841; 12.16 / 5.99 / 3.25 |
 | R11, R13 | 43.2 kΩ 0.1 % | **RG1608P-4322-B-T5** | Lockout divider top; buck feedback top | 583 953; 10.29 / 8.70 / 7.21 |
 | R12 | 11.5 kΩ 0.1 % | **RG1608P-1152-B-T5** | Lockout divider bottom | 4 924; 12.16 / 10.39 / 8.62 |
 | R14 | 10.0 kΩ 0.1 % | **RG1608P-103-B-T5** | Buck feedback bottom | 377 793; 10.29 / 7.20 / 5.98 |
+
+R61–R64 were R6a–R6d, and R101, R102 were R10a, R10b, until the schematic was drawn: KiCad wants a reference to end
+in a number. Older reviews and research use the old names.
 
 Lifecycle: every D part whose status was shown is Active. Status was not recorded for 1.02 kΩ and 100 kΩ.
 
@@ -78,7 +81,7 @@ Lifecycle: every D part whose status was shown is Active. Status was not recorde
 | R4, R5 | 200 kΩ / 100 kΩ | 499 kΩ / 200 kΩ | P-m4; TI asks ≥ 350 kΩ on top above 5 V |
 | R11, R12, C13 added | – | 43.2 kΩ / 11.5 kΩ, 10 nF | Over-voltage lockout; C13 stops plug-in ringing from locking out a good charger |
 | C12, C14 added | dVdt pin open | 10 nF, 10 nF | P-m3; blanking for the breaker |
-| R10a, R10b, C11 added | C1 alone | 2 × 2.2 Ω with C1, 0.1 µF at IN | P-M2 |
+| R101, R102, C11 added | C1 alone | 2 × 2.2 Ω with C1, 0.1 µF at IN | P-M2 |
 | U3 | TPS62162DSGR | TPS629210DRLR | P-M1, D-M1 |
 | R13, R14 added | fixed-output part | 43.2 kΩ / 10.0 kΩ, 0.1 % | P-M1 |
 | R15–R18, C15, C16 added | CC wired to the GPIO | 100 kΩ / 100 kΩ, 0.1 µF per pin | P-B1, D-B1, S-8.1 |

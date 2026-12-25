@@ -1,0 +1,182 @@
+(footprint "C_Murata_GCJ_1206"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Murata GCJ 1206, land a 2.0, b 1.15, c 1.8 mm from the GCJ sheets, Land Dimensions table")
+	(tags "capacitor GCJ soft termination")
+	(property "Reference" "REF**"
+		(at 0 -2.1 0)
+		(layer "F.SilkS")
+		(uuid "3a26580a-551e-5ebe-b894-7caff87abc54")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "C_Murata_GCJ_1206"
+		(at 0 2.1 0)
+		(layer "F.Fab")
+		(uuid "878a69ca-706f-5074-ae65-e88c49b547ce")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7103b4b5-83d0-5ebf-969a-6f5ec05139a9")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" "Murata GCJ 1206, land a 2.0, b 1.15, c 1.8 mm from the GCJ sheets, Land Dimensions table"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0bb0df72-f6f7-53c8-abc7-37c4fb794df4")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -0.8 -1.05)
+		(end 0.8 -1.05)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "007c94ec-c89e-5966-a434-d97a3036acfd")
+	)
+	(fp_line
+		(start -0.8 1.05)
+		(end 0.8 1.05)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "268495f2-cc93-51ad-a684-955b5689529a")
+	)
+	(fp_line
+		(start -2.4 -1.15)
+		(end 2.4 -1.15)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "fd3242ff-c944-581f-a3e9-3e6c99ff4fc9")
+	)
+	(fp_line
+		(start -2.4 1.15)
+		(end -2.4 -1.15)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "0db1d9e2-65b8-5fef-9157-d93ff2dd663b")
+	)
+	(fp_line
+		(start 2.4 -1.15)
+		(end 2.4 1.15)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "051657f5-930f-5c99-a4a6-4bd7958cca0d")
+	)
+	(fp_line
+		(start 2.4 1.15)
+		(end -2.4 1.15)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "479bee76-790b-57bf-9d9c-f79bedbefa17")
+	)
+	(fp_line
+		(start -1.6 -0.8)
+		(end 1.6 -0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "82b24d78-320d-5c43-9109-0af2c622de84")
+	)
+	(fp_line
+		(start -1.6 0.8)
+		(end -1.6 -0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "b13b37a3-c3fb-5314-86b8-ebcb184b08a5")
+	)
+	(fp_line
+		(start 1.6 -0.8)
+		(end 1.6 0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "995410d2-9af6-5312-89c6-78a69e2c52a6")
+	)
+	(fp_line
+		(start 1.6 0.8)
+		(end -1.6 0.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "84057f6a-e321-5bf0-aafe-2c15ee1ae1e4")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "5a603d8e-4bc6-54ef-89ea-f4a166a04787")
+		(effects
+			(font
+				(size 0.6 0.6)
+				(thickness 0.09)
+			)
+		)
+	)
+	(pad "1" smd roundrect
+		(at -1.575 0)
+		(size 1.15 1.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.0435)
+		(uuid "b611d42c-4732-5e6e-bf9c-8f0b3732621e")
+	)
+	(pad "2" smd roundrect
+		(at 1.575 0)
+		(size 1.15 1.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.0435)
+		(uuid "fefeebb1-42aa-59f9-8783-5513069a3673")
+	)
+	(embedded_fonts no)
+)

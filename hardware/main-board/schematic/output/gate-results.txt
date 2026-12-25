@@ -1,0 +1,17 @@
+pass  erc: 0 errors, 0 warnings, no exclusions, every rule on but the simulation-model one
+pass  record: tables read, 38 quoted sentences still there
+pass  connections: 357 pins (99 from tables, the rest from quoted sentences) on 65 nets, compared both ways
+pass  no-connects: exactly 19 open pins, each one named in the record, each with a flag
+pass  bom: 91 parts: reference, part number, value, size, maker, datasheet file and its manifest row
+pass  symbol pins = pads: 20 symbol and footprint pairs
+pass  footprint drawings: 393 dimensions in 20 footprints against the makers' drawings
+pass  pin names: 99 pins of U1, U2, U3 and J2 carry the printed name; J2 circuit = 41 - panel pin
+pass  panel to connector: 40 tail contacts laid over the pads to scale, against the symbol
+pass  test points: 40 pads on 37 nets, each on the net it is labelled with; 28 nets have none by the record
+pass  firmware: 22 GPIO numbers of sb_board.h and 16 keys of the key map
+pass  generated: 31 files equal a fresh build
+pass  no private paths: 56 files
+
+13 gates, 0 failed
+
+Nets without a test pad: AMP_SD_MODE, BL_PWM, BUCK_FB, BUCK_SW, EFUSE_DVDT, EFUSE_ILM, EFUSE_ITIMER, LCD_IM1_IM2, LCD_SCLK_J2, LED_K1, LED_K2, LED_K3, LED_K4, PWR_LED_A, SPK_N, SPK_P, SUPERVISOR_RESET, SW_COL0, SW_COL1, SW_COL2, SW_COL3, SW_ROW0, SW_ROW1, SW_ROW2, SW_ROW3, USB_DN_J1, USB_DP_J1, VBUS_DAMP

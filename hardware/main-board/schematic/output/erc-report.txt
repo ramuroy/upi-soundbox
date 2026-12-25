@@ -1,0 +1,21 @@
+ERC report
+Report includes: Errors, Warnings, Exclusions
+
+***** Sheet /
+
+***** Sheet /power-input/
+
+***** Sheet /buck-reset/
+
+***** Sheet /module/
+
+***** Sheet /display/
+
+***** Sheet /audio/
+
+***** Sheet /keypad/
+
+ ** ERC messages: 0  Errors 0  Warnings 0
+
+ ** Ignored checks:
+    - SPICE model issue

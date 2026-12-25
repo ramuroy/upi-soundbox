@@ -1,0 +1,9906 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "3e61f98d-2a51-53ad-8315-02d3f2cfd242")
+	(paper "A3")
+	(title_block
+		(title "Keypad")
+		(date "2026-12-25")
+		(rev "A draft")
+		(company "UPI soundbox, main board")
+		(comment 1 "Design record: hardware/main-board/design/architecture.md and parts.md")
+	)
+	(lib_symbols
+		(symbol "soundbox:3V3"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "3V3"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"3V3\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "3V3_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "3V3_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "soundbox:B3W-4150"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "SW"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "B3W-4150"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Tactile switch, 12 x 12 mm, with ground terminal"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "B3W-4150_0_1"
+				(rectangle
+					(start -3.81 3.81)
+					(end 3.81 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -3.81 1.27) (xy -2.54 1.27) (xy -2.54 -1.27) (xy -3.81 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 0) (xy -1.27 0) (xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 -2.54) (xy 1.27 -2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -3.81) (xy 0 -2.54)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 0) (xy 1.27 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.81 1.27) (xy 2.54 1.27) (xy 2.54 -1.27) (xy 3.81 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "B3W-4150_1_1"
+				(pin passive line
+					(at -6.35 1.27 0)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -6.35 -1.27 0)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 6.35 1.27 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 6.35 -1.27 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -6.35 90)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "soundbox:GND"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "GND"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GND_0_1"
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "GND_1_1"
+				(pin power_in line
+					(at 0 0 270)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "soundbox:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "soundbox:TPD4E05U06DQAR"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TPD4E05U06DQAR"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "ESD protection, 4 lines"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TPD4E05U06DQAR_0_1"
+				(rectangle
+					(start -7.62 12.7)
+					(end 7.62 -12.7)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "TPD4E05U06DQAR_1_1"
+				(pin passive line
+					(at -11.43 10.16 0)
+					(length 3.81)
+					(name "D1+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -11.43 5.08 0)
+					(length 3.81)
+					(name "D1-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -11.43 0 0)
+					(length 3.81)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -11.43 -5.08 0)
+					(length 3.81)
+					(name "D2+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -11.43 -10.16 0)
+					(length 3.81)
+					(name "D2-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 -10.16 180)
+					(length 3.81)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 -5.08 180)
+					(length 3.81)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 11.43 0 180)
+					(length 3.81)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 5.08 180)
+					(length 3.81)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 10.16 180)
+					(length 3.81)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "soundbox:TestPoint"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.762)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "TP"
+				(at 0 6.858 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TestPoint"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "test point"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "test point tp"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Pin* Test*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TestPoint_0_1"
+				(circle
+					(center 0 3.302)
+					(radius 0.762)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "TestPoint_1_1"
+				(pin passive line
+					(at 0 0 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(rectangle
+		(start 12.7 15.24)
+		(end 185.42 58.42)
+		(stroke
+			(width 0.15)
+			(type dash)
+			(color 120 120 120 1)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "1ae36cdb-3d73-5d01-ae9c-dabc4e27fea9")
+	)
+	(rectangle
+		(start 12.7 205.74)
+		(end 292.1 261.62)
+		(stroke
+			(width 0.15)
+			(type dash)
+			(color 120 120 120 1)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "460821be-c3be-591d-8385-5036da2b67b3")
+	)
+	(rectangle
+		(start 12.7 63.5)
+		(end 185.42 137.16)
+		(stroke
+			(width 0.15)
+			(type dash)
+			(color 120 120 120 1)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "87e3ebc6-325f-5b58-8d50-15561285bf85")
+	)
+	(rectangle
+		(start 12.7 175.26)
+		(end 406.4 200.66)
+		(stroke
+			(width 0.15)
+			(type dash)
+			(color 120 120 120 1)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "ac22e655-674c-5b09-abdb-2e37f8a50df4")
+	)
+	(rectangle
+		(start 190.5 15.24)
+		(end 406.4 170.18)
+		(stroke
+			(width 0.15)
+			(type dash)
+			(color 120 120 120 1)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "af431d7a-9dc8-5adc-ba32-9c0d5986657a")
+	)
+	(text "2"
+		(exclude_from_sim no)
+		(at 274.32 36.83 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "09f24bc9-31af-5521-b2ae-bd28bdc2e1dc")
+	)
+	(text "Columns: inputs with pull-ups"
+		(exclude_from_sim no)
+		(at 13.97 64.77 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "1a523b6a-684f-57d9-8f75-dd141f21af0e")
+	)
+	(text "9"
+		(exclude_from_sim no)
+		(at 325.12 107.95 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "230aeb51-ed0c-5636-83a5-0864a2943f28")
+	)
+	(text "8"
+		(exclude_from_sim no)
+		(at 274.32 107.95 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "342ae14a-d652-59b8-881d-4b77574753da")
+	)
+	(text "MENU"
+		(exclude_from_sim no)
+		(at 375.92 107.95 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "343316e4-00c9-5e54-8bb5-5a0fe34e6893")
+	)
+	(text "Why it is built this way"
+		(exclude_from_sim no)
+		(at 13.97 207.01 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "45bd5eae-d9ff-5e5f-bdd9-c11ad143cbd7")
+	)
+	(text "0"
+		(exclude_from_sim no)
+		(at 274.32 143.51 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "46599bcc-266b-571b-9dd9-cc27d76ef18f")
+	)
+	(text "Test pads, on the module side of the 49.9 ohm resistors"
+		(exclude_from_sim no)
+		(at 13.97 176.53 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "49e4ac1e-19d1-511c-9daf-a7922a635943")
+	)
+	(text "4"
+		(exclude_from_sim no)
+		(at 223.52 72.39 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "50aa60d7-bdc5-5fc2-875b-06ee1e8ae0ea")
+	)
+	(text "ENTER"
+		(exclude_from_sim no)
+		(at 375.92 143.51 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "58845837-c730-5a57-85de-5713e17a4448")
+	)
+	(text "REPEAT"
+		(exclude_from_sim no)
+		(at 325.12 143.51 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "5d8bc53a-c9bc-5c39-9bd8-7a0d1afe3a9d")
+	)
+	(text "Rows: open drain, one pulled low at a time"
+		(exclude_from_sim no)
+		(at 13.97 16.51 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "6e92827e-55aa-5763-9b68-fefbfe6269a7")
+	)
+	(text "CANCEL"
+		(exclude_from_sim no)
+		(at 375.92 72.39 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "778c0863-bb3f-5ff1-916f-981661ed73b9")
+	)
+	(text "3"
+		(exclude_from_sim no)
+		(at 325.12 36.83 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "7d60f0f7-fecb-59bf-a174-07e1e8ec69c3")
+	)
+	(text "Layout: 1.6 mm board, thermal relief on every switch pad."
+		(exclude_from_sim no)
+		(at 15.24 245.11 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "8063f927-2568-5422-8e09-add149cea6a1")
+	)
+	(text "5"
+		(exclude_from_sim no)
+		(at 274.32 72.39 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "846ffe40-c5d1-568e-95df-4b383a16e098")
+	)
+	(text "Key matrix, seen from the front"
+		(exclude_from_sim no)
+		(at 191.77 16.51 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "968bd316-5244-59a0-8b54-9fd0b9f65be2")
+	)
+	(text "point"
+		(exclude_from_sim no)
+		(at 223.52 143.51 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "96a2d24b-e0b3-5dac-8093-dfec60e6d3ac")
+	)
+	(text "1"
+		(exclude_from_sim no)
+		(at 223.52 36.83 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "9f60d6f2-8faa-5fdf-8016-b0657d323210")
+	)
+	(text "6"
+		(exclude_from_sim no)
+		(at 325.12 72.39 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "bd73f772-54e9-5308-be0f-8f2743759db2")
+	)
+	(text "1. The B3W-4150 needs 1 to 50 mA at 3 to 24 V (aratas-omron-B3W p.2). 2.2 k to 3V3 gives 1.21 to 1.53 mA.\n2. Pressed level at most 0.40 V; the module reads low below 0.78 V.\n3. Contacts 1-2 and 3-4 are joined inside the switch (p.5); both pads of each pair are used. Terminal 5 is the metal frame: to ground.\n4. The arrays stand at the switches, the 49.9 ohm resistors between them and the module.\n5. U7 carries the rows, U8 the columns. The four lines of one array may be swapped for layout.\n6. Key tops: B32-1310 black; CLEAR B32-1330 yellow, CANCEL B32-1380 red, ENTER B32-1350 green."
+		(exclude_from_sim no)
+		(at 15.24 212.09 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "d0fb7ae3-ff92-512e-8115-f836c60162a9")
+	)
+	(text "7"
+		(exclude_from_sim no)
+		(at 223.52 107.95 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "d85e0a4f-cd71-5049-9c70-0f3a174ae2ef")
+	)
+	(text "CLEAR"
+		(exclude_from_sim no)
+		(at 375.92 36.83 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(thickness 0.3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "dc8fef2a-4640-58ff-ad6f-99782a9713a2")
+	)
+	(junction
+		(at 287.02 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "07d271da-8e5e-5bcc-90df-26b24ec054ef")
+	)
+	(junction
+		(at 311.15 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0ab3cccc-fdd5-521a-8118-0c7a4d7c4ed8")
+	)
+	(junction
+		(at 388.62 148.59)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "117a6750-59c4-55e6-8179-ddc397f46620")
+	)
+	(junction
+		(at 165.1 101.6)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "12f6ffbd-609b-5998-aef2-bc5f8f0d854c")
+	)
+	(junction
+		(at 236.22 77.47)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "163e05f7-b690-5cf9-bfcf-c27faea01528")
+	)
+	(junction
+		(at 260.35 140.97)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1837fa42-8748-5c93-b2ff-0040e2c1c83f")
+	)
+	(junction
+		(at 337.82 41.91)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "241e02ab-0cec-5400-bcaa-febef03d7852")
+	)
+	(junction
+		(at 287.02 148.59)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "256b9f0e-6308-5876-a0b0-f3072e991f71")
+	)
+	(junction
+		(at 209.55 140.97)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "2581e915-13fe-527c-b50b-4a70ba8847fb")
+	)
+	(junction
+		(at 361.95 41.91)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "302d87c0-c4a7-501d-9df8-9ce68cc7600d")
+	)
+	(junction
+		(at 337.82 77.47)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "312e6972-ca4d-5966-8e16-72576aa89360")
+	)
+	(junction
+		(at 236.22 148.59)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "3571c6e2-1dc0-5f1c-b780-308137b9c4d4")
+	)
+	(junction
+		(at 311.15 140.97)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "359755b2-7713-5885-9742-d56bd662120e")
+	)
+	(junction
+		(at 388.62 44.45)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "4806faab-2bdc-5640-96f1-6d37ee0571fd")
+	)
+	(junction
+		(at 361.95 77.47)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "48f6f0e7-273e-51b3-bceb-8ddde4ca2edd")
+	)
+	(junction
+		(at 260.35 105.41)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "49806054-1252-5331-bb06-e555680aef17")
+	)
+	(junction
+		(at 311.15 148.59)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "4b3014ad-1e9f-5083-80c2-553f5683d387")
+	)
+	(junction
+		(at 337.82 148.59)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "4f643802-ea1c-554c-870e-a19267228689")
+	)
+	(junction
+		(at 361.95 148.59)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5278eee6-35ce-5a6e-a609-ce92e2664098")
+	)
+	(junction
+		(at 388.62 80.01)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "55261105-32ac-5a4f-a0c6-56c7c3a998ae")
+	)
+	(junction
+		(at 209.55 69.85)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "58ae20d4-22d3-5d35-8b5e-0c7ab421d18b")
+	)
+	(junction
+		(at 132.08 116.84)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5a57890c-8ea7-5821-86d1-52abc8506caa")
+	)
+	(junction
+		(at 115.57 80.01)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5baa615d-d489-555f-b88a-4665b0ed263c")
+	)
+	(junction
+		(at 236.22 115.57)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5d447629-4464-5aac-98c6-0a45f2f4a660")
+	)
+	(junction
+		(at 337.82 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5df1f4dc-fd76-52c7-a846-24b841197069")
+	)
+	(junction
+		(at 287.02 115.57)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "62731432-b649-5658-a2d2-0f09ab768a61")
+	)
+	(junction
+		(at 388.62 115.57)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "658ad429-a2f0-517d-a12e-1a37b6ebcaff")
+	)
+	(junction
+		(at 388.62 77.47)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "67e01a1a-d156-5a79-9482-639e83a79fd0")
+	)
+	(junction
+		(at 209.55 105.41)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "6909bf52-b98c-5fbd-99df-59ebef32b025")
+	)
+	(junction
+		(at 148.59 80.01)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "69e94dd3-f4d3-5226-a6ea-51ca25e8763f")
+	)
+	(junction
+		(at 260.35 148.59)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "6d4a803f-60a2-51a3-ba38-ba382396d653")
+	)
+	(junction
+		(at 209.55 34.29)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "6e20e72e-f799-5131-833c-2ed52c724af0")
+	)
+	(junction
+		(at 236.22 80.01)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "6ff2842d-efce-58f1-b235-bc44f0c9e4ab")
+	)
+	(junction
+		(at 311.15 105.41)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "746f36cf-2aef-5914-b5bf-766f53966b1c")
+	)
+	(junction
+		(at 132.08 80.01)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "78e2fb1a-e477-5f57-bbff-3c35b1d76b17")
+	)
+	(junction
+		(at 236.22 41.91)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7ac4a8dd-813f-5545-9d19-014fc5cd9523")
+	)
+	(junction
+		(at 311.15 69.85)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "86fbfb8d-f849-5e74-b614-94d80cda3aaf")
+	)
+	(junction
+		(at 115.57 121.92)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8aa4d3f8-9d73-525f-8f77-18ea2f86401f")
+	)
+	(junction
+		(at 337.82 115.57)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8b14f47f-3061-5c90-a4e0-b60cc0beffbf")
+	)
+	(junction
+		(at 236.22 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9555d464-778d-509a-84b4-deb4c40ee636")
+	)
+	(junction
+		(at 287.02 41.91)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "993e35c5-693c-583a-824b-284aae500d11")
+	)
+	(junction
+		(at 311.15 77.47)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9ba7032b-730c-5626-a9ff-20d970ff97e0")
+	)
+	(junction
+		(at 287.02 80.01)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a8e67523-4d56-5a5c-a3a0-37e533ff814a")
+	)
+	(junction
+		(at 311.15 41.91)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a8ffd2e9-c9a0-5e5d-b434-3430f37d963a")
+	)
+	(junction
+		(at 209.55 148.59)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "aa6e47b7-0722-5044-92eb-3db58be8727d")
+	)
+	(junction
+		(at 260.35 34.29)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b08318bf-76b7-5c6a-a9ef-a02a99e5e215")
+	)
+	(junction
+		(at 337.82 44.45)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b24c0241-a7a6-583c-9ec8-a80f7bcb2749")
+	)
+	(junction
+		(at 209.55 77.47)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b664c23c-512a-5d4f-aa80-66c2d036f099")
+	)
+	(junction
+		(at 388.62 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "bbedad19-a4c8-5d32-9eff-1dfa7dbe3bb7")
+	)
+	(junction
+		(at 388.62 41.91)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c2f3126f-47a9-59ef-aeb5-9cd897d86d2b")
+	)
+	(junction
+		(at 148.59 106.68)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c97b8c8a-83b3-5533-9f11-9d0555832e97")
+	)
+	(junction
+		(at 260.35 77.47)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "cf2719dc-f407-5d0b-88db-15dbed76ef38")
+	)
+	(junction
+		(at 287.02 44.45)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d133d308-67df-5b73-aed2-9c0744834108")
+	)
+	(junction
+		(at 260.35 69.85)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d5d14101-783e-51ab-b225-0d46cfdfdcdc")
+	)
+	(junction
+		(at 209.55 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d6c2b3b5-dc36-53d9-ac1b-b82dee29339a")
+	)
+	(junction
+		(at 287.02 77.47)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e4bddd7d-8d9c-51e1-b07e-bf926a1f4954")
+	)
+	(junction
+		(at 260.35 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f1d336c0-608d-512b-aa8f-7ed79362fe50")
+	)
+	(junction
+		(at 209.55 41.91)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f23c92c8-f7b0-5e6f-a78a-ba793f7cc80d")
+	)
+	(junction
+		(at 236.22 44.45)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f4281f3d-e8a6-5665-8926-f19936cee3f1")
+	)
+	(junction
+		(at 361.95 113.03)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f7d753fc-477e-52f5-8303-57475394cd49")
+	)
+	(junction
+		(at 337.82 80.01)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f82c6345-df05-5d01-bf9b-df5aa541014c")
+	)
+	(junction
+		(at 311.15 34.29)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f8cd856a-eff6-5ca9-bacb-d8a92ff1e1f4")
+	)
+	(junction
+		(at 260.35 41.91)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f931a783-5266-5010-9f70-c436dcf10de3")
+	)
+	(wire
+		(pts
+			(xy 194.31 69.85) (xy 361.95 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "001ce06d-9cfc-5129-b085-f25a292d5d83")
+	)
+	(wire
+		(pts
+			(xy 361.95 41.91) (xy 367.03 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0120789e-85dc-504c-82d3-61684ea911ed")
+	)
+	(wire
+		(pts
+			(xy 115.57 82.55) (xy 115.57 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "036ae09a-66db-577e-9cf5-feee43dcdf99")
+	)
+	(wire
+		(pts
+			(xy 264.16 186.69) (xy 264.16 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "04294e08-1c37-51c6-a8fe-c37bf8796327")
+	)
+	(wire
+		(pts
+			(xy 278.13 44.45) (xy 287.02 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "04a53593-822e-54a3-9d54-a3669f28d443")
+	)
+	(wire
+		(pts
+			(xy 209.55 41.91) (xy 214.63 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0acec8b7-e31a-5a35-849f-ddc9beba5c79")
+	)
+	(wire
+		(pts
+			(xy 115.57 121.92) (xy 115.57 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1381b169-7ac3-55c3-96fc-3341d86c1a09")
+	)
+	(wire
+		(pts
+			(xy 260.35 140.97) (xy 260.35 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "13ba163f-18ca-52ff-a42a-3e7157947bef")
+	)
+	(wire
+		(pts
+			(xy 110.49 101.6) (xy 165.1 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "14598a32-cb49-59e1-ab0e-1dbc1524079d")
+	)
+	(wire
+		(pts
+			(xy 165.1 101.6) (xy 165.1 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "19fe833e-186b-5e73-ba9c-dddd5589df43")
+	)
+	(wire
+		(pts
+			(xy 148.59 106.68) (xy 148.59 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1a141b28-aa7b-57e6-a91a-5f2ce2722e8d")
+	)
+	(wire
+		(pts
+			(xy 260.35 77.47) (xy 265.43 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1f633c40-0ee1-54fa-9cd1-f8aa166c0c84")
+	)
+	(wire
+		(pts
+			(xy 209.55 115.57) (xy 214.63 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "211fbfb4-fa40-5408-ad83-bc571d682f62")
+	)
+	(wire
+		(pts
+			(xy 236.22 21.59) (xy 236.22 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "21403649-ec3c-5c12-8add-3d77df575159")
+	)
+	(wire
+		(pts
+			(xy 111.76 186.69) (xy 111.76 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "26a41998-9f83-53f3-986e-7a43ad636e8a")
+	)
+	(wire
+		(pts
+			(xy 57.15 116.84) (xy 87.63 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "26e9fbe1-0c26-553a-9af5-bb81418a2557")
+	)
+	(wire
+		(pts
+			(xy 227.33 148.59) (xy 236.22 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2ddb1513-8a99-5395-ba9a-c6d092f8d292")
+	)
+	(wire
+		(pts
+			(xy 311.15 80.01) (xy 316.23 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2de6abd9-7d4b-5233-8fa2-0b0b55848981")
+	)
+	(wire
+		(pts
+			(xy 142.24 186.69) (xy 142.24 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2fd05eb8-55d6-523b-b441-967390e60d78")
+	)
+	(wire
+		(pts
+			(xy 379.73 148.59) (xy 388.62 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3191f669-a768-5313-a463-efa1f50e067d")
+	)
+	(wire
+		(pts
+			(xy 361.95 148.59) (xy 367.03 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "32d93c2f-fd2f-53f4-a0bb-8b2c77470489")
+	)
+	(wire
+		(pts
+			(xy 260.35 115.57) (xy 265.43 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "354d26bc-4abe-5557-aca4-096666a6d9cc")
+	)
+	(wire
+		(pts
+			(xy 311.15 44.45) (xy 316.23 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "38fdc8f8-f8aa-5ac2-a5fd-af73758472a3")
+	)
+	(wire
+		(pts
+			(xy 38.1 121.92) (xy 49.53 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3a1b3ec5-2617-5068-966a-2aa4e31cb6ec")
+	)
+	(wire
+		(pts
+			(xy 328.93 77.47) (xy 337.82 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3af45585-e85d-5158-ae5e-01961a6b639b")
+	)
+	(wire
+		(pts
+			(xy 361.95 69.85) (xy 361.95 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3b878836-a363-589b-8d76-b92979ee1172")
+	)
+	(wire
+		(pts
+			(xy 379.73 115.57) (xy 388.62 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3c8f6c9e-8073-5dfd-8453-b8728a045df3")
+	)
+	(wire
+		(pts
+			(xy 260.35 105.41) (xy 260.35 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3e368df2-95da-526c-8c5a-c128373943a5")
+	)
+	(wire
+		(pts
+			(xy 278.13 77.47) (xy 287.02 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4000a572-c804-5493-b323-47fd5b365aeb")
+	)
+	(wire
+		(pts
+			(xy 311.15 77.47) (xy 316.23 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "412da4e1-4c7e-5d61-9806-682bf0022cd4")
+	)
+	(wire
+		(pts
+			(xy 209.55 148.59) (xy 214.63 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4311c634-8a21-53cc-a96d-8be0e9cb7008")
+	)
+	(wire
+		(pts
+			(xy 209.55 113.03) (xy 214.63 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "46b8052b-3433-503d-98e1-1a0cb12bf7c3")
+	)
+	(wire
+		(pts
+			(xy 233.68 186.69) (xy 233.68 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "497a4cb5-c4d5-59a2-bb00-3edbffaa6d10")
+	)
+	(wire
+		(pts
+			(xy 388.62 21.59) (xy 388.62 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4a9bd396-a57f-5aaf-83b9-21c9c7d14f89")
+	)
+	(wire
+		(pts
+			(xy 110.49 45.72) (xy 162.56 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4c4fa55d-a704-570f-84a0-85bdde0d7249")
+	)
+	(wire
+		(pts
+			(xy 260.35 148.59) (xy 265.43 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4cf2ee8e-3db4-5ba9-9fcf-24d087ca411e")
+	)
+	(wire
+		(pts
+			(xy 38.1 30.48) (xy 49.53 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4d3a12f0-1339-500a-aea3-ba0723dc4fe6")
+	)
+	(wire
+		(pts
+			(xy 311.15 115.57) (xy 316.23 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4d3e0273-7eff-5207-bd35-c5dda356895e")
+	)
+	(wire
+		(pts
+			(xy 311.15 69.85) (xy 311.15 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4ef6e53a-7c1c-5a93-9666-c94098834390")
+	)
+	(wire
+		(pts
+			(xy 379.73 113.03) (xy 388.62 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "53be4cb8-f399-558e-a1ab-a3821ee70468")
+	)
+	(wire
+		(pts
+			(xy 165.1 82.55) (xy 165.1 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5a832fc5-1556-5976-8d1d-fe6a1edebac4")
+	)
+	(wire
+		(pts
+			(xy 57.15 45.72) (xy 87.63 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5b8126db-abd3-5b65-975a-1ae82e21f8ab")
+	)
+	(wire
+		(pts
+			(xy 81.28 186.69) (xy 81.28 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5b947db1-37e6-5854-a6dd-17390cc3e521")
+	)
+	(wire
+		(pts
+			(xy 194.31 34.29) (xy 361.95 34.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5d921fa1-c23f-5fda-9a90-c0bc7d3d7a16")
+	)
+	(wire
+		(pts
+			(xy 132.08 82.55) (xy 132.08 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5ff6e6f6-9329-584a-b28d-bddc801a723a")
+	)
+	(wire
+		(pts
+			(xy 209.55 77.47) (xy 214.63 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "606c1527-14ff-57db-a919-47cdacb0390e")
+	)
+	(wire
+		(pts
+			(xy 260.35 80.01) (xy 265.43 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "630b1f78-b9b1-5819-abe8-5a67ae2e427e")
+	)
+	(wire
+		(pts
+			(xy 260.35 44.45) (xy 265.43 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6335fe45-2a81-5b80-9cf9-1ec1eac6bd07")
+	)
+	(wire
+		(pts
+			(xy 278.13 41.91) (xy 287.02 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6368895e-5606-580c-83d1-1e77b31bc2aa")
+	)
+	(wire
+		(pts
+			(xy 38.1 45.72) (xy 49.53 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6486ff3e-5507-57aa-bf82-b54f97a665a5")
+	)
+	(wire
+		(pts
+			(xy 209.55 69.85) (xy 209.55 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "67dfe062-68e5-55df-bca3-b30cbfb434b7")
+	)
+	(wire
+		(pts
+			(xy 328.93 41.91) (xy 337.82 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6a2e247b-372b-5ed4-ae56-4d3cbc39fdba")
+	)
+	(wire
+		(pts
+			(xy 227.33 77.47) (xy 236.22 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6b50080e-efaf-5ecd-be46-b747111dce05")
+	)
+	(wire
+		(pts
+			(xy 361.95 34.29) (xy 361.95 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6c30b34d-118a-5be3-b967-84a5e77e9061")
+	)
+	(wire
+		(pts
+			(xy 57.15 121.92) (xy 87.63 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6def77a4-ae67-5460-b1c4-286c9ee69a60")
+	)
+	(wire
+		(pts
+			(xy 209.55 34.29) (xy 209.55 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6e32bbf6-9b04-5734-b019-3dd4be3c3324")
+	)
+	(wire
+		(pts
+			(xy 379.73 80.01) (xy 388.62 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6fed0259-460a-52a0-978e-f417794b3ea8")
+	)
+	(wire
+		(pts
+			(xy 209.55 105.41) (xy 209.55 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "71af6e42-7438-5fab-9faf-2899b1d1cc86")
+	)
+	(wire
+		(pts
+			(xy 227.33 151.13) (xy 236.22 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "723af6af-36c6-5c3e-b5a7-2792a0ec3c32")
+	)
+	(wire
+		(pts
+			(xy 260.35 34.29) (xy 260.35 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "761c0636-baad-50e1-ad41-24ad7a3befea")
+	)
+	(wire
+		(pts
+			(xy 110.49 30.48) (xy 162.56 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "76ed2dd1-4128-5330-a684-42216001f276")
+	)
+	(wire
+		(pts
+			(xy 38.1 35.56) (xy 49.53 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7778d258-a5d4-5747-a38a-2c7be3c1a4c9")
+	)
+	(wire
+		(pts
+			(xy 227.33 115.57) (xy 236.22 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "78afd3c2-083f-5b1b-b220-2440496d5877")
+	)
+	(wire
+		(pts
+			(xy 328.93 44.45) (xy 337.82 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7c0ea47c-3bab-5faa-93f7-f8f2e5af91aa")
+	)
+	(wire
+		(pts
+			(xy 172.72 186.69) (xy 172.72 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7dcc0914-7963-5948-9931-2497254aa2a5")
+	)
+	(wire
+		(pts
+			(xy 209.55 140.97) (xy 209.55 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "803faec0-e5a7-5580-bff0-47bd87cb2ba9")
+	)
+	(wire
+		(pts
+			(xy 50.8 186.69) (xy 50.8 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "80401875-21fb-53c6-9d75-0bdb086b8798")
+	)
+	(wire
+		(pts
+			(xy 379.73 44.45) (xy 388.62 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8252775d-5ec2-5e3f-be26-7dd918117f03")
+	)
+	(wire
+		(pts
+			(xy 57.15 30.48) (xy 87.63 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "825af053-e985-58c9-924d-8bc18c132206")
+	)
+	(wire
+		(pts
+			(xy 287.02 21.59) (xy 287.02 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "85c86efb-20f7-520d-8843-f96f90b020ed")
+	)
+	(wire
+		(pts
+			(xy 328.93 113.03) (xy 337.82 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "892fbb18-f9d5-5fab-b882-dd357f9080f7")
+	)
+	(wire
+		(pts
+			(xy 311.15 34.29) (xy 311.15 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8dad8808-e9f7-5393-bb6a-f8df0155b289")
+	)
+	(wire
+		(pts
+			(xy 209.55 151.13) (xy 214.63 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8dd1f10c-439b-5bcc-83ca-f25ae6841670")
+	)
+	(wire
+		(pts
+			(xy 278.13 151.13) (xy 287.02 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9209631b-229b-5f79-88b9-3b289560e3af")
+	)
+	(wire
+		(pts
+			(xy 328.93 148.59) (xy 337.82 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "92a484bf-c72a-526e-bd4a-7f5589ce1e3c")
+	)
+	(wire
+		(pts
+			(xy 38.1 50.8) (xy 49.53 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "94623ee1-c241-513e-b9f4-c83692fcd0b6")
+	)
+	(wire
+		(pts
+			(xy 361.95 113.03) (xy 367.03 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9736d262-245f-54bb-aced-4b88408224da")
+	)
+	(wire
+		(pts
+			(xy 328.93 115.57) (xy 337.82 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "97ddec17-e719-58c5-82e1-f02777b0af29")
+	)
+	(wire
+		(pts
+			(xy 311.15 113.03) (xy 316.23 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "980eb976-3425-5d14-992c-68a12f880538")
+	)
+	(wire
+		(pts
+			(xy 57.15 106.68) (xy 87.63 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "988850b8-760f-5809-8456-c4b9497b2cfa")
+	)
+	(wire
+		(pts
+			(xy 328.93 151.13) (xy 337.82 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "994433bd-4cc3-54ed-bca5-f5b02be45ffd")
+	)
+	(wire
+		(pts
+			(xy 260.35 41.91) (xy 265.43 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "997ff9f9-9d24-5c53-af8b-05e73d1b76ee")
+	)
+	(wire
+		(pts
+			(xy 379.73 41.91) (xy 388.62 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "99df808c-395d-52bc-8229-305cb4c5916e")
+	)
+	(wire
+		(pts
+			(xy 227.33 113.03) (xy 236.22 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9b6eb5c0-8f04-5a4c-85e0-f6be6528d605")
+	)
+	(wire
+		(pts
+			(xy 57.15 50.8) (xy 87.63 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9c8cedf1-48a3-5fc1-9320-ae460ddff38b")
+	)
+	(wire
+		(pts
+			(xy 278.13 80.01) (xy 287.02 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9ce42ec9-ae68-5ca9-a5ec-aa2af9c01b60")
+	)
+	(wire
+		(pts
+			(xy 115.57 80.01) (xy 165.1 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9ce99c54-d018-579d-b13d-7944c601c9c3")
+	)
+	(wire
+		(pts
+			(xy 110.49 50.8) (xy 162.56 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9cf8c8f1-eb78-5601-be85-1e6887317b18")
+	)
+	(wire
+		(pts
+			(xy 132.08 116.84) (xy 132.08 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9e161ac1-5b71-56e9-83e5-000e42565362")
+	)
+	(wire
+		(pts
+			(xy 361.95 115.57) (xy 367.03 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9f5b6d97-0a18-5f50-b9aa-131c01d1f64d")
+	)
+	(wire
+		(pts
+			(xy 227.33 41.91) (xy 236.22 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a005b766-bda3-58a7-ad86-ac55a8e6cd1b")
+	)
+	(wire
+		(pts
+			(xy 148.59 82.55) (xy 148.59 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a50d2562-513d-5f38-bd67-edd3e06a0011")
+	)
+	(wire
+		(pts
+			(xy 379.73 77.47) (xy 388.62 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a87d8dbc-d737-577c-817d-8df0166f93d8")
+	)
+	(wire
+		(pts
+			(xy 57.15 35.56) (xy 87.63 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a8c1f845-7abb-5000-9b10-70e502caf27b")
+	)
+	(wire
+		(pts
+			(xy 311.15 151.13) (xy 316.23 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a9beb7e3-2726-5865-a4f7-515cac9301e8")
+	)
+	(wire
+		(pts
+			(xy 203.2 186.69) (xy 203.2 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aba27898-e268-5454-99de-a31873bbb583")
+	)
+	(wire
+		(pts
+			(xy 278.13 148.59) (xy 287.02 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aca8c061-eb34-55ff-b376-67bc89ba502c")
+	)
+	(wire
+		(pts
+			(xy 361.95 80.01) (xy 367.03 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "af8c4620-9728-5340-a33d-609c1f82993f")
+	)
+	(wire
+		(pts
+			(xy 311.15 148.59) (xy 316.23 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b4ea2c4d-d8d4-5330-85ff-1eb8effebd00")
+	)
+	(wire
+		(pts
+			(xy 57.15 101.6) (xy 87.63 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b7af5d90-5959-542f-88d3-1b98905ac6fe")
+	)
+	(wire
+		(pts
+			(xy 227.33 80.01) (xy 236.22 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bc5643cc-9570-506a-80e6-33f1736fd805")
+	)
+	(wire
+		(pts
+			(xy 194.31 140.97) (xy 361.95 140.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bed9ab66-022b-54b0-b049-6daefdc0da45")
+	)
+	(wire
+		(pts
+			(xy 38.1 106.68) (xy 49.53 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c0000c6c-7d84-5b5a-8887-7d26b2076d49")
+	)
+	(wire
+		(pts
+			(xy 132.08 116.84) (xy 181.61 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c0fd0944-7825-52f9-860f-4ba2619135a6")
+	)
+	(wire
+		(pts
+			(xy 311.15 41.91) (xy 316.23 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c4b3670e-cdfb-50d3-b045-7cba21bab0e5")
+	)
+	(wire
+		(pts
+			(xy 311.15 105.41) (xy 311.15 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c4bd1405-e5c1-5ae2-b100-9aede5e3a0ee")
+	)
+	(wire
+		(pts
+			(xy 361.95 105.41) (xy 361.95 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c4d3832e-c79a-5993-b8e7-fb3087f5e242")
+	)
+	(wire
+		(pts
+			(xy 110.49 35.56) (xy 162.56 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c66137bb-8c27-5b28-a4a6-fc0116e84f95")
+	)
+	(wire
+		(pts
+			(xy 115.57 121.92) (xy 181.61 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c77969f0-8d99-5db9-ab78-b5985313f32f")
+	)
+	(wire
+		(pts
+			(xy 38.1 101.6) (xy 49.53 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "caadfd0b-0745-511c-a429-a2aecf2a8630")
+	)
+	(wire
+		(pts
+			(xy 194.31 105.41) (xy 361.95 105.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cd7b7617-fbba-5016-9a10-b9715f2a26a1")
+	)
+	(wire
+		(pts
+			(xy 148.59 106.68) (xy 181.61 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d0715ed5-658d-5d02-bc84-96e3f005773c")
+	)
+	(wire
+		(pts
+			(xy 278.13 115.57) (xy 287.02 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d1bd0b31-f021-51b3-b41f-bdb423f5e7ea")
+	)
+	(wire
+		(pts
+			(xy 379.73 151.13) (xy 388.62 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d22dd58b-97f5-5c8f-afde-ddd710ec78fb")
+	)
+	(wire
+		(pts
+			(xy 38.1 116.84) (xy 49.53 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d4f643ae-3a26-54a3-aa01-8d846cc70e87")
+	)
+	(wire
+		(pts
+			(xy 361.95 44.45) (xy 367.03 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d527147f-410d-5625-90d5-cefbbf563d81")
+	)
+	(wire
+		(pts
+			(xy 209.55 80.01) (xy 214.63 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "da19f612-3c9f-5761-b05c-ac8a8b21b6e5")
+	)
+	(wire
+		(pts
+			(xy 361.95 151.13) (xy 367.03 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ddfbad2c-bf4d-5f1c-86bb-6df2ad49f9a1")
+	)
+	(wire
+		(pts
+			(xy 110.49 40.64) (xy 113.03 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e1e7eef2-4982-5de6-81b9-5893f8f39c5b")
+	)
+	(wire
+		(pts
+			(xy 227.33 44.45) (xy 236.22 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e81c7640-957e-5941-845d-6442ce4b26fd")
+	)
+	(wire
+		(pts
+			(xy 209.55 44.45) (xy 214.63 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e86d5970-6f57-5042-809e-428cc4aa4c60")
+	)
+	(wire
+		(pts
+			(xy 110.49 116.84) (xy 132.08 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e9b989bb-8b7b-549f-a297-1932feda0b8d")
+	)
+	(wire
+		(pts
+			(xy 361.95 140.97) (xy 361.95 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e9efd4f4-ccb3-50ac-866c-588f955beb99")
+	)
+	(wire
+		(pts
+			(xy 110.49 111.76) (xy 113.03 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eb0c61b1-3a03-58aa-8c6b-1cefec044908")
+	)
+	(wire
+		(pts
+			(xy 361.95 77.47) (xy 367.03 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ee3c2f21-d02e-5ec8-a65b-a7c6a1d45010")
+	)
+	(wire
+		(pts
+			(xy 110.49 106.68) (xy 148.59 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "efa87844-7e24-5bf1-b6eb-aa2fddd41721")
+	)
+	(wire
+		(pts
+			(xy 311.15 140.97) (xy 311.15 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f2b85789-755e-51c0-be74-767ba705d98d")
+	)
+	(wire
+		(pts
+			(xy 328.93 80.01) (xy 337.82 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f4ad6108-fabf-5a7d-ae34-2450304e026c")
+	)
+	(wire
+		(pts
+			(xy 278.13 113.03) (xy 287.02 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f59861b4-231f-5232-a17e-836ecc7b8ca4")
+	)
+	(wire
+		(pts
+			(xy 260.35 151.13) (xy 265.43 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f675b6f7-4920-5091-a7f8-ff8749d74b55")
+	)
+	(wire
+		(pts
+			(xy 260.35 69.85) (xy 260.35 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f69e60a7-4f77-536b-97cd-9da1575fdd21")
+	)
+	(wire
+		(pts
+			(xy 165.1 101.6) (xy 181.61 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f7e38419-cc6b-56c5-9dbd-18f05fc88dcc")
+	)
+	(wire
+		(pts
+			(xy 260.35 113.03) (xy 265.43 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fb5d6ed1-0125-54b7-9054-b196aa24400a")
+	)
+	(wire
+		(pts
+			(xy 110.49 121.92) (xy 115.57 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fc9c8bee-84a2-597a-bfa6-88095e92f4c8")
+	)
+	(wire
+		(pts
+			(xy 337.82 21.59) (xy 337.82 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fd469a28-aa37-5ce5-80db-f452a51573b7")
+	)
+	(label "SW_ROW1"
+		(at 162.56 35.56 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "009971a3-ad06-5d21-98c0-0ad344989c68")
+	)
+	(label "SW_ROW2"
+		(at 194.31 105.41 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "012968da-1a2a-55d5-bee1-7b1ae57414bd")
+	)
+	(label "SW_COL1"
+		(at 181.61 106.68 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "044e007e-edb3-5264-a2ea-ff6a87a7b8a1")
+	)
+	(label "SW_COL0"
+		(at 181.61 101.6 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "22f69459-6d13-5113-bbc7-09bbe63b72f7")
+	)
+	(label "SW_ROW3"
+		(at 73.66 50.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2b04978e-2e06-5121-9d8f-db7d7f15053a")
+	)
+	(label "SW_COL1"
+		(at 287.02 21.59 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "300b42cb-ffdf-5fe9-8479-f23ce68af0ce")
+	)
+	(label "SW_ROW0"
+		(at 162.56 30.48 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "34442f53-e5b4-5a48-b8cf-bacd581d2807")
+	)
+	(label "SW_COL3"
+		(at 388.62 21.59 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "37c8b3e3-8593-5b9b-b3d8-b0c79537dcb0")
+	)
+	(label "SW_COL0"
+		(at 73.66 101.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3916b882-620d-5790-8240-5f5f23bfc75a")
+	)
+	(label "SW_ROW2"
+		(at 162.56 45.72 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3c9446c3-64d3-5181-a535-169d06eefa33")
+	)
+	(label "SW_COL0"
+		(at 236.22 21.59 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "44d75c5e-0240-5cd3-8339-11c53ea5dfb9")
+	)
+	(label "SW_ROW3"
+		(at 194.31 140.97 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4c73c606-9717-542d-9727-b7beb9c58e29")
+	)
+	(label "SW_COL2"
+		(at 181.61 116.84 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5c757119-82a5-5dfe-a345-f22dc8d88c60")
+	)
+	(label "SW_COL3"
+		(at 181.61 121.92 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "608c4fed-4efb-5cb8-bc52-5a5b51f71b3a")
+	)
+	(label "SW_ROW0"
+		(at 194.31 34.29 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "613ad171-680a-53cc-aacc-2d377fed9c53")
+	)
+	(label "SW_ROW0"
+		(at 73.66 30.48 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "694233af-4a16-5cde-a34e-d0f138c14e94")
+	)
+	(label "SW_ROW2"
+		(at 73.66 45.72 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "77af2e22-84d2-59af-8396-6ce9efe2150b")
+	)
+	(label "SW_COL1"
+		(at 73.66 106.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7f58e983-b848-5ad8-bc90-ba0a298ee7c8")
+	)
+	(label "SW_COL2"
+		(at 73.66 116.84 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9271b8ac-4418-54ac-b6dd-cd1e78de180a")
+	)
+	(label "SW_ROW1"
+		(at 194.31 69.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "96e0af7b-fa2d-5d3e-91f1-302f9835fb96")
+	)
+	(label "SW_COL2"
+		(at 337.82 21.59 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b0a66a12-fe10-590e-b11b-58a5492eb98b")
+	)
+	(label "SW_COL3"
+		(at 73.66 121.92 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b4a049f5-e5b4-52c7-b56f-28216ce42a29")
+	)
+	(label "SW_ROW3"
+		(at 162.56 50.8 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ba820839-4ea4-5d9b-804a-616aa17139e0")
+	)
+	(label "SW_ROW1"
+		(at 73.66 35.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "cd8e0fb1-24a6-5e03-806a-a4319158f86e")
+	)
+	(global_label "KEY_COL2"
+		(shape output)
+		(at 38.1 116.84 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "11531aa5-0482-5e7d-97e4-56e54c434520")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 38.1 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_ROW3"
+		(shape input)
+		(at 38.1 50.8 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1599ce9b-db92-5731-86f9-19a727c13a8b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 38.1 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_COL2"
+		(shape passive)
+		(at 233.68 189.23 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1f4dcfdf-9aef-53a0-9208-684e029a103c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 233.68 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_COL0"
+		(shape output)
+		(at 38.1 101.6 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2edf4150-5598-56cc-a4c3-be3209503974")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 38.1 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_ROW3"
+		(shape passive)
+		(at 142.24 189.23 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2f3747bc-7e74-541c-b62b-407d34cf1a82")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 142.24 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_ROW1"
+		(shape input)
+		(at 38.1 35.56 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "39e17b6e-5565-51d2-a735-957d96122266")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 38.1 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_COL1"
+		(shape output)
+		(at 38.1 106.68 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3a910d95-0840-517d-a16c-407738add349")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 38.1 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_ROW2"
+		(shape input)
+		(at 38.1 45.72 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "4f3795ef-46a6-585a-a884-0b32d1899486")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 38.1 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_COL3"
+		(shape output)
+		(at 38.1 121.92 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "4f4e07d1-0c98-5695-a9f9-2734998e68ff")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 38.1 121.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_ROW0"
+		(shape passive)
+		(at 50.8 189.23 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "63db6535-f412-576e-8277-69f539bbd98d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 50.8 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_ROW2"
+		(shape passive)
+		(at 111.76 189.23 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "76e2591d-c094-5690-9562-e1bcc96577d6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 111.76 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_ROW0"
+		(shape input)
+		(at 38.1 30.48 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "8058a90e-1997-5749-b204-3a4ba035d7ce")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 38.1 30.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_COL0"
+		(shape passive)
+		(at 172.72 189.23 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "bc44648c-d295-555b-aa6b-1ad2285741c5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 172.72 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_COL1"
+		(shape passive)
+		(at 203.2 189.23 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c1d33b3f-92a1-5d45-bf97-2add0113d521")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 203.2 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_ROW1"
+		(shape passive)
+		(at 81.28 189.23 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e17e40b4-952b-5dd5-b01f-2eda55c04ea2")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 81.28 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "KEY_COL3"
+		(shape passive)
+		(at 264.16 189.23 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fbf9d228-1234-5d54-bc6d-b78e38c6caf3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 264.16 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:TestPoint")
+		(at 172.72 186.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "023946be-66da-5245-9021-ebf6cfb46bee")
+		(property "Reference" "TP37"
+			(at 172.72 181.229 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "KEY_COL0"
+			(at 172.72 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:TestPoint_Pad_D1.0mm"
+			(at 172.72 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 172.72 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test pad KEY_COL0"
+			(at 172.72 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cfa45918-8305-5fe8-bf8c-ac42e9e414fc")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "TP37")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:TestPoint")
+		(at 81.28 186.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "05496a34-c638-5bd7-bafa-5ec0eb888cbf")
+		(property "Reference" "TP34"
+			(at 81.28 181.229 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "KEY_ROW1"
+			(at 81.28 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:TestPoint_Pad_D1.0mm"
+			(at 81.28 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 81.28 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test pad KEY_ROW1"
+			(at 81.28 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "02f7a6ae-ecc1-552b-82ec-b24518376fa3")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "TP34")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 271.78 149.86 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "14655d58-768a-5153-8d6d-3d7d1ea9ce1c")
+		(property "Reference" "SW14"
+			(at 267.97 144.526 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 271.78 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 271.78 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 271.78 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key 0"
+			(at 271.78 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 271.78 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 271.78 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 271.78 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "0"
+			(at 271.78 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1310 black"
+			(at 271.78 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f45847b5-e564-526d-b66e-10d7637b58b2")
+		)
+		(pin "2"
+			(uuid "24ade02e-52ea-5473-b1dd-68b8bfd127f2")
+		)
+		(pin "3"
+			(uuid "a1036190-d821-5b72-a291-e720a6fd3a12")
+		)
+		(pin "4"
+			(uuid "2b93ed02-26dc-5427-a839-171abac9750c")
+		)
+		(pin "5"
+			(uuid "c7d10384-023a-539d-9680-e6971c757342")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW14")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 271.78 43.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "15388583-5bab-5765-9170-da49eb33c623")
+		(property "Reference" "SW2"
+			(at 267.97 37.846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 271.78 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 271.78 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 271.78 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key 2"
+			(at 271.78 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 271.78 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 271.78 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 271.78 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "2"
+			(at 271.78 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1310 black"
+			(at 271.78 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "03d29067-8a84-5a04-9f3c-4fc6852fc2d8")
+		)
+		(pin "2"
+			(uuid "b9b85ad4-4266-551c-a867-d65d070e0713")
+		)
+		(pin "3"
+			(uuid "f10326aa-631f-5a89-8c64-a1a38a947c96")
+		)
+		(pin "4"
+			(uuid "114b2f52-deab-58f4-bbfd-dc06c4077a2c")
+		)
+		(pin "5"
+			(uuid "f8f09fd5-35c3-5e22-8e69-a5c58a0bafa0")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:R")
+		(at 53.34 45.72 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "15ac0985-ced1-535a-b01c-d04a48ebb37f")
+		(property "Reference" "R24"
+			(at 48.26 43.688 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "49.9 Ω 1 %"
+			(at 53.34 43.688 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "soundbox:R_0603_1608Metric"
+			(at 53.34 45.72 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf"
+			(at 53.34 45.72 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "limits the ESD current into the module"
+			(at 53.34 45.72 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RK73H1JRTTD49R9F"
+			(at 53.34 45.72 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "KOA Speer"
+			(at 53.34 45.72 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "koa-RK73-RT.pdf"
+			(at 53.34 45.72 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "17362c28-c574-595d-b990-3000012e3be5")
+		)
+		(pin "2"
+			(uuid "38a97f3c-c3fc-58e2-910d-e44f33cced2f")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "R24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 220.98 120.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "194aa9a7-69c9-516d-a87c-3687fb363066")
+		(property "Reference" "#PWR714"
+			(at 220.98 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 220.98 124.333 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 220.98 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 220.98 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 220.98 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "055a302e-bc2b-5805-beb8-17b5e0677394")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR714")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 322.58 43.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "20db884b-36eb-5065-a935-6c47d4d38d90")
+		(property "Reference" "SW3"
+			(at 318.77 37.846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 322.58 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 322.58 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 322.58 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key 3"
+			(at 322.58 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 322.58 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 322.58 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 322.58 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "3"
+			(at 322.58 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1310 black"
+			(at 322.58 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d18404d3-574f-5e70-82f1-8298b2c06bd0")
+		)
+		(pin "2"
+			(uuid "2fa7dcc0-ccfb-5920-97e2-7f6730336779")
+		)
+		(pin "3"
+			(uuid "7fae7ab8-3d0d-5ecb-9fb3-89234e8fc9d1")
+		)
+		(pin "4"
+			(uuid "369dafb1-4f1d-5817-aa8c-cffc2969fa04")
+		)
+		(pin "5"
+			(uuid "05ad2677-9b6d-5d5b-b9c3-3a83fabc746b")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 373.38 149.86 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "23f3b0f4-e956-58c3-9da2-8025c112f2f7")
+		(property "Reference" "SW16"
+			(at 369.57 144.526 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 373.38 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 373.38 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 373.38 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key ENTER"
+			(at 373.38 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 373.38 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 373.38 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 373.38 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "ENTER"
+			(at 373.38 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1350 green"
+			(at 373.38 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d9b2985a-9ab3-5ea7-a0a7-c8816c2b318e")
+		)
+		(pin "2"
+			(uuid "c71e795d-cf23-58b6-a2ac-a6dc79e06203")
+		)
+		(pin "3"
+			(uuid "7b00431b-e2ec-5c5c-b6be-50d79b9f4f29")
+		)
+		(pin "4"
+			(uuid "915c3a22-0f41-502d-8cc2-f96472774d98")
+		)
+		(pin "5"
+			(uuid "934a8c16-1ed6-58ca-b398-e79e85570979")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW16")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:R")
+		(at 53.34 106.68 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2b631ecc-579b-5ee3-bbd5-25a94e569e0e")
+		(property "Reference" "R27"
+			(at 48.26 104.648 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "49.9 Ω 1 %"
+			(at 53.34 104.648 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "soundbox:R_0603_1608Metric"
+			(at 53.34 106.68 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf"
+			(at 53.34 106.68 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "limits the ESD current into the module"
+			(at 53.34 106.68 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RK73H1JRTTD49R9F"
+			(at 53.34 106.68 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "KOA Speer"
+			(at 53.34 106.68 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "koa-RK73-RT.pdf"
+			(at 53.34 106.68 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b8700f5a-bba3-51b6-aff2-bca78a078c10")
+		)
+		(pin "2"
+			(uuid "b4e654ce-31f3-5257-ad16-e70e55ea8ef9")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "R27")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:TestPoint")
+		(at 50.8 186.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2b6bf81d-9f4b-5a08-90cc-9029bc49f792")
+		(property "Reference" "TP33"
+			(at 50.8 181.229 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "KEY_ROW0"
+			(at 50.8 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:TestPoint_Pad_D1.0mm"
+			(at 50.8 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 50.8 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test pad KEY_ROW0"
+			(at 50.8 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f9923d82-57b5-5750-8da9-cc9bc7be4741")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "TP33")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:R")
+		(at 132.08 86.36 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2e7b4a69-24e1-507e-ac4f-a3754aaddebf")
+		(property "Reference" "R32"
+			(at 133.858 85.217 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.2 kΩ 1 %"
+			(at 133.858 87.376 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "soundbox:R_0603_1608Metric"
+			(at 132.08 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf"
+			(at 132.08 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "column pull-up; contact current 1.21 to 1.53 mA"
+			(at 132.08 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RK73H1JRTTD2201F"
+			(at 132.08 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "KOA Speer"
+			(at 132.08 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "koa-RK73-RT.pdf"
+			(at 132.08 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6d5116c3-92b0-5174-bc67-fe4e2a3ae424")
+		)
+		(pin "2"
+			(uuid "c229219b-1e4b-5afd-9dff-31c5ce571e1a")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "R32")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:R")
+		(at 148.59 86.36 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "335766aa-91aa-5dc0-ac0e-4babfeb0f35e")
+		(property "Reference" "R31"
+			(at 150.368 85.217 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.2 kΩ 1 %"
+			(at 150.368 87.376 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "soundbox:R_0603_1608Metric"
+			(at 148.59 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf"
+			(at 148.59 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "column pull-up; contact current 1.21 to 1.53 mA"
+			(at 148.59 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RK73H1JRTTD2201F"
+			(at 148.59 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "KOA Speer"
+			(at 148.59 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "koa-RK73-RT.pdf"
+			(at 148.59 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0ed3f9e4-68af-50ef-bf20-3beea74e98ab")
+		)
+		(pin "2"
+			(uuid "ae014e8e-f310-5129-81c5-18fc174d3a06")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "R31")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:R")
+		(at 165.1 86.36 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3f8628f6-036e-5ccc-9c76-86a0d4448dbe")
+		(property "Reference" "R30"
+			(at 166.878 85.217 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.2 kΩ 1 %"
+			(at 166.878 87.376 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "soundbox:R_0603_1608Metric"
+			(at 165.1 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf"
+			(at 165.1 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "column pull-up; contact current 1.21 to 1.53 mA"
+			(at 165.1 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RK73H1JRTTD2201F"
+			(at 165.1 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "KOA Speer"
+			(at 165.1 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "koa-RK73-RT.pdf"
+			(at 165.1 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "de90781c-e4b0-5bb5-b9cb-bb36340c1692")
+		)
+		(pin "2"
+			(uuid "c926c270-a5f3-5d40-894d-f1b5de66916d")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "R30")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 87.63 40.64 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "43c7fa18-6819-59e6-9954-6b2b8262eabb")
+		(property "Reference" "#PWR701"
+			(at 87.63 35.56 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 82.4865 40.64 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 87.63 40.64 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 87.63 40.64 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 87.63 40.64 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6e6f87f6-4296-5f47-8596-2f787b361260")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR701")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 271.78 49.53 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4d0db54d-1854-5551-836c-d403678e9bac")
+		(property "Reference" "#PWR707"
+			(at 271.78 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 271.78 53.213 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 271.78 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 271.78 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 271.78 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d2019381-1d5f-555d-a592-ab91ba50e196")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR707")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 322.58 156.21 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "50c437ff-70d7-5f61-af8b-28d503713a3a")
+		(property "Reference" "#PWR720"
+			(at 322.58 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 322.58 159.893 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 322.58 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 322.58 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 322.58 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d07fae1e-03ee-5351-a329-7cd03b4c6dde")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR720")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 271.78 156.21 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "52f5798d-6ca3-50df-a265-38a49cc50639")
+		(property "Reference" "#PWR719"
+			(at 271.78 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 271.78 159.893 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 271.78 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 271.78 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 271.78 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8c8f71c0-8262-5462-9bb2-028729d6fea7")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR719")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 373.38 120.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "58d1f5d4-f290-54d5-8292-323c7604e29e")
+		(property "Reference" "#PWR717"
+			(at 373.38 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 373.38 124.333 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 373.38 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 373.38 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 373.38 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "87a015e6-d8b7-5dc5-aeac-af776d1b352b")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR717")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 220.98 114.3 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5f7fb26e-5f31-5a0e-a6eb-a3e86235f623")
+		(property "Reference" "SW9"
+			(at 217.17 108.966 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 220.98 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 220.98 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 220.98 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key 7"
+			(at 220.98 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 220.98 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 220.98 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 220.98 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "7"
+			(at 220.98 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1310 black"
+			(at 220.98 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f6bd4520-49c6-59a1-a52c-39ffd1383589")
+		)
+		(pin "2"
+			(uuid "19dc1af4-11a6-514d-8d46-33732652d9f9")
+		)
+		(pin "3"
+			(uuid "d12ec94c-343d-5f56-9521-5af599157cc8")
+		)
+		(pin "4"
+			(uuid "b33cb71a-9bb3-587c-805d-c29f679a3b75")
+		)
+		(pin "5"
+			(uuid "1d2f7f0b-7cf2-5bff-9476-38c9a020cf7e")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 322.58 120.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6480002b-ae3d-5b71-b791-bb9db5be8c71")
+		(property "Reference" "#PWR716"
+			(at 322.58 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 322.58 124.333 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 322.58 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 322.58 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 322.58 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "aa430ba1-0473-597e-a706-3cf8fe0e8688")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR716")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:TPD4E05U06DQAR")
+		(at 99.06 40.64 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "693fe746-f961-5e99-8f8e-42567f8bd8a3")
+		(property "Reference" "U7"
+			(at 91.44 24.638 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "TPD4E05U06DQAR"
+			(at 91.44 26.543 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "soundbox:TI_DQA0010A_USON-10_1x2.5mm"
+			(at 99.06 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/ti-TPDxE05U06-SLVSBO7O.pdf"
+			(at 99.06 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "ESD protection, rows"
+			(at 99.06 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TPD4E05U06DQAR"
+			(at 99.06 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 99.06 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "ti-TPDxE05U06-SLVSBO7O.pdf"
+			(at 99.06 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "95d2d1e8-651d-5ec7-b320-5791c9941168")
+		)
+		(pin "2"
+			(uuid "c5c9df40-0358-5126-9e2a-8bc2ef5a3def")
+		)
+		(pin "3"
+			(uuid "439dbb92-b29f-538a-9ba6-e39027ec6918")
+		)
+		(pin "4"
+			(uuid "4eb62d6b-8952-5f7b-9a66-0144bc773fbb")
+		)
+		(pin "5"
+			(uuid "140cf09b-35ec-5258-b229-098909f2aef9")
+		)
+		(pin "6"
+			(uuid "1ae2696b-4052-5925-be88-6541c3c60c04")
+		)
+		(pin "7"
+			(uuid "d9b26334-3338-59c6-8ef5-2409dbd447f8")
+		)
+		(pin "8"
+			(uuid "c593aac9-1aad-5e68-b844-ce39f812f938")
+		)
+		(pin "9"
+			(uuid "8ab37def-1419-58b9-84f3-f9da765ad284")
+		)
+		(pin "10"
+			(uuid "e9adda34-1c83-5cdb-9372-d11652839d81")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "U7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:TestPoint")
+		(at 142.24 186.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6c9f2041-0333-557e-8daf-c55399c7a636")
+		(property "Reference" "TP36"
+			(at 142.24 181.229 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "KEY_ROW3"
+			(at 142.24 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:TestPoint_Pad_D1.0mm"
+			(at 142.24 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 142.24 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test pad KEY_ROW3"
+			(at 142.24 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8ccdfefe-58fe-5e05-84c4-9b119f5c6134")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "TP36")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:TPD4E05U06DQAR")
+		(at 99.06 111.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6cb78536-9f96-56e0-bf84-9d87cc4ae96e")
+		(property "Reference" "U8"
+			(at 91.44 95.758 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "TPD4E05U06DQAR"
+			(at 91.44 97.663 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "soundbox:TI_DQA0010A_USON-10_1x2.5mm"
+			(at 99.06 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/ti-TPDxE05U06-SLVSBO7O.pdf"
+			(at 99.06 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "ESD protection, columns"
+			(at 99.06 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TPD4E05U06DQAR"
+			(at 99.06 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 99.06 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "ti-TPDxE05U06-SLVSBO7O.pdf"
+			(at 99.06 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cff42225-2d75-572b-a259-7247dd4492e4")
+		)
+		(pin "2"
+			(uuid "54c6bdcf-5c58-5954-a50a-fac34be78418")
+		)
+		(pin "3"
+			(uuid "a8af9147-ac42-5e74-98de-8240b52efbdb")
+		)
+		(pin "4"
+			(uuid "1b66e9df-6e14-5510-ae25-404791b8ccd1")
+		)
+		(pin "5"
+			(uuid "e7c6bd96-32fc-57e5-ba13-904aeb903aab")
+		)
+		(pin "6"
+			(uuid "af7aa109-41f8-5240-85d9-e5cdd0ded026")
+		)
+		(pin "7"
+			(uuid "4952e650-03d9-5161-b857-5bedddc3817b")
+		)
+		(pin "8"
+			(uuid "1c8160ca-ec1f-560e-b458-c0191977cde2")
+		)
+		(pin "9"
+			(uuid "507cb848-31d7-5245-b7de-c6f6cd6515b4")
+		)
+		(pin "10"
+			(uuid "3e5eb619-23ea-52e6-820a-c88a5f5c5a70")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "U8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 322.58 49.53 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6fc133ae-1af5-50e1-9248-8915e55d11b2")
+		(property "Reference" "#PWR708"
+			(at 322.58 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 322.58 53.213 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 322.58 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 322.58 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 322.58 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b709a246-4f80-54e6-8c24-5228a4d163c4")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR708")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 87.63 111.76 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "827435ee-3868-5e5b-a51c-b1ac9dfc64b5")
+		(property "Reference" "#PWR703"
+			(at 87.63 106.68 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 82.4865 111.76 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 87.63 111.76 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 87.63 111.76 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 87.63 111.76 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "92c3990f-8565-5d2c-ac3f-3354bc5d3752")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR703")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 220.98 78.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8720b206-f1a8-5803-bf1d-7c9d02a080fc")
+		(property "Reference" "SW5"
+			(at 217.17 73.406 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 220.98 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 220.98 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 220.98 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key 4"
+			(at 220.98 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 220.98 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 220.98 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 220.98 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "4"
+			(at 220.98 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1310 black"
+			(at 220.98 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e58d0a28-a1d4-5694-8d72-837fc14670d9")
+		)
+		(pin "2"
+			(uuid "43381d00-1597-5007-a701-86e2a8a5c835")
+		)
+		(pin "3"
+			(uuid "fb0be794-ea02-5f0d-8dd3-97400f5d5a82")
+		)
+		(pin "4"
+			(uuid "86e296ec-313d-5dd5-bc7d-b7312dcf75e1")
+		)
+		(pin "5"
+			(uuid "b4331f4c-0b91-5519-aa76-bc27bb57a72a")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 271.78 78.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "87edb3d5-383b-59fd-9c23-81db0bd22055")
+		(property "Reference" "SW6"
+			(at 267.97 73.406 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 271.78 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 271.78 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 271.78 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key 5"
+			(at 271.78 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 271.78 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 271.78 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 271.78 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "5"
+			(at 271.78 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1310 black"
+			(at 271.78 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "75123ad3-9c1e-5ddb-bc93-651469570b03")
+		)
+		(pin "2"
+			(uuid "bbbae4b5-de63-594e-addb-a4c86ee41322")
+		)
+		(pin "3"
+			(uuid "e2bff004-6d03-5ef7-bc4e-8f8745b81910")
+		)
+		(pin "4"
+			(uuid "c435df87-1fd3-5a8a-ad5e-26a971a11a10")
+		)
+		(pin "5"
+			(uuid "406387b8-8a81-5b9a-b462-8ee6430218c3")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 271.78 120.65 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "881c2df0-5704-5e5c-b70a-e012c82c2282")
+		(property "Reference" "#PWR715"
+			(at 271.78 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 271.78 124.333 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 271.78 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 271.78 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 271.78 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "29470e92-3e4a-55fc-aaaa-39f71d01133c")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR715")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 373.38 156.21 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8a173b87-6fad-5033-bf00-69d8e6587625")
+		(property "Reference" "#PWR721"
+			(at 373.38 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 373.38 159.893 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 373.38 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 373.38 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 373.38 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9c4e73b2-2ed4-5835-97ba-d5e26fec7399")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR721")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 373.38 114.3 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8e51629e-0630-58ce-a68c-c7eb25e5043d")
+		(property "Reference" "SW12"
+			(at 369.57 108.966 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 373.38 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 373.38 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 373.38 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key MENU"
+			(at 373.38 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 373.38 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 373.38 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 373.38 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "MENU"
+			(at 373.38 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1310 black"
+			(at 373.38 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7f3f3967-8f51-5996-8b49-9e3006795226")
+		)
+		(pin "2"
+			(uuid "778bd520-8b9f-5971-9811-4c2843113ba5")
+		)
+		(pin "3"
+			(uuid "b4f28d2a-3815-5a8c-bf06-d5320d85d3e7")
+		)
+		(pin "4"
+			(uuid "cc3c89b6-e429-5223-8a97-ec019c7ab7d6")
+		)
+		(pin "5"
+			(uuid "0a1c296a-9d20-5316-ad83-33b08827ab03")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 322.58 149.86 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9a204541-f273-557f-9a68-4f2c8603cc7d")
+		(property "Reference" "SW15"
+			(at 318.77 144.526 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 322.58 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 322.58 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 322.58 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key REPEAT"
+			(at 322.58 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 322.58 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 322.58 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 322.58 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "REPEAT"
+			(at 322.58 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1310 black"
+			(at 322.58 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cbd32029-4c64-5ef9-9770-b426482748d4")
+		)
+		(pin "2"
+			(uuid "f448026d-0e33-5c74-b626-4cb1c165a8ae")
+		)
+		(pin "3"
+			(uuid "b6c71e30-6e75-544e-b5bb-4a8c9680d36e")
+		)
+		(pin "4"
+			(uuid "4a4181d0-5133-5cfd-a721-3b22c70d4043")
+		)
+		(pin "5"
+			(uuid "2130e2f9-9217-5c72-b2d9-2c43c9486bf9")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 322.58 85.09 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9d7f531a-bae7-5b37-9fb1-f062b17266b3")
+		(property "Reference" "#PWR712"
+			(at 322.58 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 322.58 88.773 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 322.58 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 322.58 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 322.58 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d848320d-98de-53b1-a455-cff25cf4061a")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR712")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 220.98 49.53 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9d9fcf5a-7fda-52cb-bb50-390d1e3de76d")
+		(property "Reference" "#PWR706"
+			(at 220.98 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 220.98 53.213 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 220.98 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 220.98 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 220.98 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "da0e42c2-00c1-503e-8e84-d5eb5bd7059e")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR706")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 220.98 156.21 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9dfe9fe7-7a34-57bb-85f6-578614330b28")
+		(property "Reference" "#PWR718"
+			(at 220.98 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 220.98 159.893 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 220.98 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 220.98 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 220.98 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c49cd6a9-0555-5330-98dc-87948f9b6aec")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR718")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:R")
+		(at 53.34 101.6 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ac0790a0-7cbf-5a0a-8ee4-9955bafe9f4a")
+		(property "Reference" "R26"
+			(at 48.26 99.568 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "49.9 Ω 1 %"
+			(at 53.34 99.568 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "soundbox:R_0603_1608Metric"
+			(at 53.34 101.6 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf"
+			(at 53.34 101.6 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "limits the ESD current into the module"
+			(at 53.34 101.6 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RK73H1JRTTD49R9F"
+			(at 53.34 101.6 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "KOA Speer"
+			(at 53.34 101.6 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "koa-RK73-RT.pdf"
+			(at 53.34 101.6 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "10f3ee22-2c5e-59fb-bd9c-b159396564b5")
+		)
+		(pin "2"
+			(uuid "3c221cff-ec34-568d-bbae-dbfb18c4db2f")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "R26")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:TestPoint")
+		(at 264.16 186.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ad928cd7-8458-5eac-94c1-0668312c6553")
+		(property "Reference" "TP40"
+			(at 264.16 181.229 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "KEY_COL3"
+			(at 264.16 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:TestPoint_Pad_D1.0mm"
+			(at 264.16 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 264.16 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test pad KEY_COL3"
+			(at 264.16 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fdbe41f0-c8aa-5f5d-8205-e521fbdfc230")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "TP40")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:R")
+		(at 53.34 116.84 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ae832106-af3b-5fc7-ae38-0198abd928c7")
+		(property "Reference" "R28"
+			(at 48.26 114.808 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "49.9 Ω 1 %"
+			(at 53.34 114.808 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "soundbox:R_0603_1608Metric"
+			(at 53.34 116.84 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf"
+			(at 53.34 116.84 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "limits the ESD current into the module"
+			(at 53.34 116.84 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RK73H1JRTTD49R9F"
+			(at 53.34 116.84 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "KOA Speer"
+			(at 53.34 116.84 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "koa-RK73-RT.pdf"
+			(at 53.34 116.84 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "be3b2b75-fba0-5366-adc2-f995d16a3186")
+		)
+		(pin "2"
+			(uuid "81164095-b914-57ee-9a7d-f1b6935f2d33")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "R28")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 113.03 111.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b533b51e-115c-5b8f-8356-c885574e33e2")
+		(property "Reference" "#PWR704"
+			(at 113.03 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 113.03 115.443 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 113.03 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 113.03 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 113.03 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "465d274a-cda9-5a65-94b5-3218936a5ad2")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR704")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 322.58 78.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bc7cfc58-f4a5-538c-a083-9f61b2b8f98e")
+		(property "Reference" "SW7"
+			(at 318.77 73.406 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 322.58 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 322.58 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 322.58 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key 6"
+			(at 322.58 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 322.58 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 322.58 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 322.58 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "6"
+			(at 322.58 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1310 black"
+			(at 322.58 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9c958c02-71f0-58ba-81e9-1e73e4f0bc9c")
+		)
+		(pin "2"
+			(uuid "5e0f96f4-4a87-55a9-9247-c3606ea571f9")
+		)
+		(pin "3"
+			(uuid "0ec012bb-d196-522f-9dd2-ce12d836ca02")
+		)
+		(pin "4"
+			(uuid "0c5f4891-693f-50e8-a313-b1dc04277bfa")
+		)
+		(pin "5"
+			(uuid "9fd380e3-0d8b-59ca-99e9-46f382872d39")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 373.38 49.53 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "be9cd4ff-bf85-5e12-a86a-4a2481cafd21")
+		(property "Reference" "#PWR709"
+			(at 373.38 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 373.38 53.213 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 373.38 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 373.38 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 373.38 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cc126576-f06d-52a3-b9fc-80ed3eec880d")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR709")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:R")
+		(at 53.34 35.56 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c17ca6fa-0b29-56f3-ac4e-309f048603be")
+		(property "Reference" "R23"
+			(at 48.26 33.528 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "49.9 Ω 1 %"
+			(at 53.34 33.528 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "soundbox:R_0603_1608Metric"
+			(at 53.34 35.56 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf"
+			(at 53.34 35.56 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "limits the ESD current into the module"
+			(at 53.34 35.56 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RK73H1JRTTD49R9F"
+			(at 53.34 35.56 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "KOA Speer"
+			(at 53.34 35.56 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "koa-RK73-RT.pdf"
+			(at 53.34 35.56 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "265f4550-9541-52f4-b498-132bd8d51e72")
+		)
+		(pin "2"
+			(uuid "c8a877b5-6d24-5420-862f-b66378794cba")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "R23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:R")
+		(at 53.34 50.8 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c3451fd6-df9a-51da-8e6f-61898f7ada21")
+		(property "Reference" "R25"
+			(at 48.26 48.768 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "49.9 Ω 1 %"
+			(at 53.34 48.768 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "soundbox:R_0603_1608Metric"
+			(at 53.34 50.8 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf"
+			(at 53.34 50.8 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "limits the ESD current into the module"
+			(at 53.34 50.8 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RK73H1JRTTD49R9F"
+			(at 53.34 50.8 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "KOA Speer"
+			(at 53.34 50.8 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "koa-RK73-RT.pdf"
+			(at 53.34 50.8 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4e3ef94a-eb0b-5901-8e2b-39e85fb93617")
+		)
+		(pin "2"
+			(uuid "eefcf2ca-90de-5959-af0a-88fd0a21ad5a")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "R25")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:TestPoint")
+		(at 111.76 186.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "cf9f7109-bb30-5865-8f6b-0afae0755a16")
+		(property "Reference" "TP35"
+			(at 111.76 181.229 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "KEY_ROW2"
+			(at 111.76 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:TestPoint_Pad_D1.0mm"
+			(at 111.76 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 111.76 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test pad KEY_ROW2"
+			(at 111.76 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "144d65b4-b04c-5751-ba2e-ae57dedcc752")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "TP35")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 322.58 114.3 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "db488603-ea8d-5df1-a05b-49e4af724615")
+		(property "Reference" "SW11"
+			(at 318.77 108.966 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 322.58 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 322.58 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 322.58 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key 9"
+			(at 322.58 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 322.58 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 322.58 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 322.58 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "9"
+			(at 322.58 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1310 black"
+			(at 322.58 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5177caaa-a9c9-5492-ad81-145c6135b7d0")
+		)
+		(pin "2"
+			(uuid "20f96c9f-cb1a-51b5-8960-3940eead6a58")
+		)
+		(pin "3"
+			(uuid "b6e82ef5-00ac-5cb4-ad4d-b2b89565b3af")
+		)
+		(pin "4"
+			(uuid "d64a33a1-54b8-53d7-97c4-5e7d7c8eb339")
+		)
+		(pin "5"
+			(uuid "fa43220a-ab4b-5018-88aa-1ae3b2b5b0e1")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:3V3")
+		(at 115.57 80.01 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "deb0e107-7674-5554-8f5e-b27825a27b7f")
+		(property "Reference" "#PWR705"
+			(at 115.57 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "3V3"
+			(at 115.57 76.327 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 115.57 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 115.57 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 115.57 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9fbb8af1-cdee-532d-ad83-825b2dae920b")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR705")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 373.38 85.09 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "df2fe237-60a9-5324-a80e-0ed7cb7bf488")
+		(property "Reference" "#PWR713"
+			(at 373.38 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 373.38 88.773 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 373.38 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 373.38 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 373.38 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ccf4e5cf-3560-5956-942f-9a1168a09269")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR713")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 220.98 149.86 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e0a34d50-fd86-5ec5-a56c-7ad6d1fc24d9")
+		(property "Reference" "SW13"
+			(at 217.17 144.526 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 220.98 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 220.98 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 220.98 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key ."
+			(at 220.98 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 220.98 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 220.98 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 220.98 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "."
+			(at 220.98 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1310 black"
+			(at 220.98 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8852b514-3d6b-582a-a605-edf3f8f41140")
+		)
+		(pin "2"
+			(uuid "cc177ed9-3e18-532c-ba55-211960e20e8a")
+		)
+		(pin "3"
+			(uuid "01404a7e-4232-55b0-adbd-c022c67936b2")
+		)
+		(pin "4"
+			(uuid "e1e546ef-9085-5248-a0ff-0ad4c556b826")
+		)
+		(pin "5"
+			(uuid "9e4f924a-6c69-59cb-99e0-6e5d1d8375ca")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:TestPoint")
+		(at 203.2 186.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e0e0c77e-6fc5-5e31-b7f8-bae3da1c0c57")
+		(property "Reference" "TP38"
+			(at 203.2 181.229 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "KEY_COL1"
+			(at 203.2 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:TestPoint_Pad_D1.0mm"
+			(at 203.2 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 203.2 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test pad KEY_COL1"
+			(at 203.2 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "41f99fbf-ccf1-5986-8cb6-c9304b8869c9")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "TP38")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 113.03 40.64 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e1d1810d-78d0-5e32-bb8e-0437edd075df")
+		(property "Reference" "#PWR702"
+			(at 113.03 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 113.03 44.323 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 113.03 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 113.03 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 113.03 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b81bdad0-ca9d-5fd8-9a0b-84f4ca7de007")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR702")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 373.38 78.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e43b9b29-c957-5f1a-bbfd-ceccc548d006")
+		(property "Reference" "SW8"
+			(at 369.57 73.406 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 373.38 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 373.38 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 373.38 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key CANCEL"
+			(at 373.38 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 373.38 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 373.38 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 373.38 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "CANCEL"
+			(at 373.38 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1380 red"
+			(at 373.38 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ea20c8bb-3f5f-5032-ad76-c22ed9ba44a3")
+		)
+		(pin "2"
+			(uuid "bd342cc8-6af0-5b1b-88a1-7e116caf2e82")
+		)
+		(pin "3"
+			(uuid "ea92536d-612f-5d59-9941-7a781daa6871")
+		)
+		(pin "4"
+			(uuid "bd7eb242-b1f3-535a-9306-f0c76cce0176")
+		)
+		(pin "5"
+			(uuid "9edf7c38-84b4-5a97-809f-746f79138d6e")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:R")
+		(at 53.34 30.48 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e7877526-3f3f-592c-9e49-78c98047c1b5")
+		(property "Reference" "R22"
+			(at 48.26 28.448 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "49.9 Ω 1 %"
+			(at 53.34 28.448 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "soundbox:R_0603_1608Metric"
+			(at 53.34 30.48 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf"
+			(at 53.34 30.48 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "limits the ESD current into the module"
+			(at 53.34 30.48 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RK73H1JRTTD49R9F"
+			(at 53.34 30.48 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "KOA Speer"
+			(at 53.34 30.48 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "koa-RK73-RT.pdf"
+			(at 53.34 30.48 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5a6059c0-ec62-5a51-a7bb-18ae1bbda6dd")
+		)
+		(pin "2"
+			(uuid "7bf886a7-a2dd-5783-8a0a-f0d5c05e3c61")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "R22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 220.98 43.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "eb4fef9b-58f3-512e-b965-d782d2690da3")
+		(property "Reference" "SW1"
+			(at 217.17 37.846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 220.98 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 220.98 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 220.98 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key 1"
+			(at 220.98 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 220.98 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 220.98 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 220.98 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "1"
+			(at 220.98 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1310 black"
+			(at 220.98 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f8cfb967-2966-5d15-85b3-242aa7b9eae8")
+		)
+		(pin "2"
+			(uuid "8636fd5d-7ae8-5e7e-9633-957c07cd1ec7")
+		)
+		(pin "3"
+			(uuid "e072f09d-964c-59d3-9e73-a8f7cdce1bd5")
+		)
+		(pin "4"
+			(uuid "a74f7a3a-b9f3-5eb7-a152-c350d25099e8")
+		)
+		(pin "5"
+			(uuid "a2026174-2194-5d3a-8bfd-ca7c90323d70")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:R")
+		(at 115.57 86.36 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ec9e8519-c7f0-53c1-ab8e-5fcae1988561")
+		(property "Reference" "R33"
+			(at 117.348 85.217 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.2 kΩ 1 %"
+			(at 117.348 87.376 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "soundbox:R_0603_1608Metric"
+			(at 115.57 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf"
+			(at 115.57 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "column pull-up; contact current 1.21 to 1.53 mA"
+			(at 115.57 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RK73H1JRTTD2201F"
+			(at 115.57 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "KOA Speer"
+			(at 115.57 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "koa-RK73-RT.pdf"
+			(at 115.57 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a398f3f6-39bc-518b-9008-d98e8a296107")
+		)
+		(pin "2"
+			(uuid "c6421dad-1118-5db1-bbfd-aef4636909ef")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "R33")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 271.78 114.3 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f0a06d3a-62df-5bee-9818-e87f29c8a716")
+		(property "Reference" "SW10"
+			(at 267.97 108.966 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 271.78 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 271.78 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 271.78 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key 8"
+			(at 271.78 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 271.78 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 271.78 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 271.78 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "8"
+			(at 271.78 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1310 black"
+			(at 271.78 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "432b3ec5-484a-5b77-beb0-578bce8a604f")
+		)
+		(pin "2"
+			(uuid "15f0735f-7b04-5c15-91da-be90eea45d5c")
+		)
+		(pin "3"
+			(uuid "2aa6915c-1e06-5a9e-ae97-203de7a75843")
+		)
+		(pin "4"
+			(uuid "52cc5f6d-3477-5f0f-9e95-1c1e807d76ca")
+		)
+		(pin "5"
+			(uuid "df3c6a48-af74-5e60-9263-776b53f99031")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:B3W-4150")
+		(at 373.38 43.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f70dde4a-7a1b-5c45-8ce5-36db39f5f22e")
+		(property "Reference" "SW4"
+			(at 369.57 37.846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "B3W-4150"
+			(at 373.38 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:Omron_B3W-4150_12x12mm"
+			(at 373.38 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/aratas-omron-B3W-A075-E1-08.pdf"
+			(at 373.38 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "key CLEAR"
+			(at 373.38 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "B3W-4150"
+			(at 373.38 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Omron/Aratas"
+			(at 373.38 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "aratas-omron-B3W-A075-E1-08.pdf"
+			(at 373.38 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key" "CLEAR"
+			(at 373.38 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Key top" "B32-1330 yellow"
+			(at 373.38 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bb205f73-29e7-57fe-bad2-bdcd3ddda25d")
+		)
+		(pin "2"
+			(uuid "20f13a1d-f87b-55e5-8870-8c868a65e887")
+		)
+		(pin "3"
+			(uuid "e347a643-068b-5d5c-90a5-39e9c29ce444")
+		)
+		(pin "4"
+			(uuid "de4ef997-cb98-566e-86d4-e714fd35bae0")
+		)
+		(pin "5"
+			(uuid "266457b0-2b59-5fdc-859e-3b5d9c1500c5")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "SW4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:R")
+		(at 53.34 121.92 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f8097e7a-6a55-569a-a219-03f3dd48e901")
+		(property "Reference" "R29"
+			(at 48.26 119.888 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "49.9 Ω 1 %"
+			(at 53.34 119.888 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "soundbox:R_0603_1608Metric"
+			(at 53.34 121.92 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/koa-RK73-RT.pdf"
+			(at 53.34 121.92 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "limits the ESD current into the module"
+			(at 53.34 121.92 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RK73H1JRTTD49R9F"
+			(at 53.34 121.92 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "KOA Speer"
+			(at 53.34 121.92 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet file" "koa-RK73-RT.pdf"
+			(at 53.34 121.92 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4e22b7ae-54ed-5b54-9a58-d278fd1510f7")
+		)
+		(pin "2"
+			(uuid "11377805-fed4-5943-a556-3a2b87d13037")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "R29")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 220.98 85.09 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f8551c91-df0f-5a8e-b5e2-5b4d0165fb51")
+		(property "Reference" "#PWR710"
+			(at 220.98 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 220.98 88.773 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 220.98 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 220.98 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 220.98 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "123641c3-17e0-5b23-b7ce-c2e7c54239dd")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR710")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:GND")
+		(at 271.78 85.09 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "faa8178b-4d62-559d-ac7f-fd8f1141a46b")
+		(property "Reference" "#PWR711"
+			(at 271.78 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 271.78 88.773 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 271.78 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 271.78 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "power net"
+			(at 271.78 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e33fe834-ce84-5af7-a3d4-7805fac87280")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "#PWR711")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "soundbox:TestPoint")
+		(at 233.68 186.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fb403a3f-b8cb-5f93-a56f-144db8904a5b")
+		(property "Reference" "TP39"
+			(at 233.68 181.229 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "KEY_COL2"
+			(at 233.68 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "soundbox:TestPoint_Pad_D1.0mm"
+			(at 233.68 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 233.68 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test pad KEY_COL2"
+			(at 233.68 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7953965a-64da-540f-929e-609e26515172")
+		)
+		(instances
+			(project "soundbox-main"
+				(path "/8a895df9-4abf-5af6-b1ed-1a1f258644fe/cd168a16-6573-5c05-9418-b6bd52c7946d"
+					(reference "TP39")
+					(unit 1)
+				)
+			)
+		)
+	)
+)

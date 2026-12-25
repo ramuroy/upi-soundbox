@@ -1,7 +1,7 @@
 # Datasheet library: parts added by the design revision
 
 Added 25 Dec 2026 for the parts changed after the two paper reviews (`../design/parts.md`). It extends `manifest.md` and
-`manifest-passives.md`, which are unchanged. The rules are the same as in `manifest.md`. Page numbers are PDF pages.
+`manifest-passives.md`. The rules are the same as in `manifest.md`. Page numbers are PDF pages.
 
 All files were downloaded on 2026-12-25 from the maker's own site, opened and read. No login, form or terms.
 
@@ -12,7 +12,7 @@ All files were downloaded on 2026-12-25 from the maker's own site, opened and re
 | `ti-TPS2597-SLVSGG5D.pdf` | **TPS25974LRPWR** (U2) | TI SLVSGG5D, Nov 2021, revised May 2025, 54 pages | https://www.ti.com/lit/ds/symlink/tps2597.pdf | p.47 orderable table: TPS25974LRPWR, Active, VQFN-HR (RPW) 10, MSL 2, marking 2KSH. Variant table p.3 | RPW0010A, p.51–53 |
 | `ti-TPS629210-SLVSGE0B.pdf` | **TPS629210DRLR** (U3) | TI SLVSGE0B, Aug 2021, revised Jan 2022, 51 pages | https://www.ti.com/lit/ds/symlink/tps629210.pdf | p.44 orderable table: TPS629210DRLR, Active, SOT-5X3 (DRL) 8, MSL 1, marking T10C | DRL0008A, p.48–49 |
 | `susumu-RG-catalog-partition01.pdf` | **RG1608P-4322-B-T5** (R11, R13), **RG1608P-1152-B-T5** (R12), **RG1608P-103-B-T5** (R14) | Susumu catalogue section "RG series", no document number, 2 pages, PDF dated 2026-01-09 | https://www.susumu.co.jp/common/pdf/n_catalog_partition01_en.pdf | p.1 part-number system: RG, 1608, P (±25 ppm/°C), 3 digits for E-24 or 4 for E-96, B (±0.1 %), T5 (5 000 reel). ±0.1 % covers 47 Ω to 1 MΩ. The sheet lists the code system, not each value | p.1 dimension table, size 1608 |
-| `koa-SG73P.pdf` | **SG73P2BTTD2R2J** (R10a, R10b) | KOA Speer "SG73P", catalogue pages 49–51, no document number, page footers 04/16/26 and 11/25/26 | https://www.koaspeer.com/pdfs/SG73P.pdf | p.1 ordering system: SG73P, 2B, T (Sn), TD, 2R2, J (±5 %). p.2: 2B, 1 W, 1–270 Ω at ±5 % | p.1 dimension table, 2B (1206) |
+| `koa-SG73P.pdf` | **SG73P2BTTD2R2J** (R101, R102) | KOA Speer "SG73P", catalogue pages 49–51, no document number, page footers 04/16/26 and 11/25/26 | https://www.koaspeer.com/pdfs/SG73P.pdf | p.1 ordering system: SG73P, 2B, T (Sn), TD, 2R2, J (±5 %). p.2: 2B, 1 W, 1–270 Ω at ±5 % | p.1 dimension table, 2B (1206) |
 | `murata-GCJ188R71H103KA01-02D.pdf` | **GCJ188R71H103KA01D** (C12, C13, C14) | Murata reference sheet GCJ188R71H103KA01-02D, as of Apr. 4, 2026, 30 pages | https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GCJ188R71H103KA01-02D-EN_PDF_CERAMICCAPACITORSMD | p.2 title and part-number table; package letter D = 180 mm reel, 4 000 | p.2; land pattern p.26 |
 | `visaton-FRS-7-2011-2012.pdf` | **FRS 7 - 8 OHM**, article 2012 (LS1) | Visaton data sheet FRS 7, articles 2011 (4 Ω) and 2012 (8 Ω), drawing 12.02.2016, sheet © 2023, 1 page | https://www.visaton.de/sites/default/files/dd_product/FRS%207_2011_2012.pdf | p.1: "Art. No. 2012 – 8 Ω" | p.1 drawing: 66.5 mm frame, 75.5 mm hole diagonal, 32 mm deep |
 

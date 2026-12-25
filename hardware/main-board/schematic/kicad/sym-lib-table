@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "soundbox") (type "KiCad") (uri "${KIPRJMOD}/soundbox.kicad_sym") (options "") (descr "Main board symbols, written by tools/"))
+)
