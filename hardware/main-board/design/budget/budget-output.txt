@@ -1,0 +1,122 @@
+
+1. eFuse: over-voltage lockout, start threshold, pins at a 20 V source
+----------------------------------------------------------------------
+PASS  lockout never acts on a legal USB source: 5.592 > 5.500 V  (margin 0.092 V)
+PASS  lockout acts below the amplifier absolute maximum: 5.878 < 6.000 V  (margin 0.122 V)
+      lockout trips at 5.592-5.878 V and releases at 5.086-5.361 V
+NOTE  after a real trip a source that stays above 5.09 V may keep the terminal off until it is replugged
+PASS  OVLO pin at the fault source: 4.439 < 6.500 V  (margin 2.061 V)
+PASS  turn-on below the lowest unloaded source (new): 4.441 < 4.750 V  (margin 0.309 V)
+PASS  turn-off below 4.4 V, the loaded 500 mA case (new): 4.055 < 4.400 V  (margin 0.345 V)
+PASS  turn-off above the buck's 3.0 V UVLO (new): 3.626 > 3.000 V  (margin 0.626 V)
+PASS  EN pin at the fault source (new): 6.147 < 6.500 V  (margin 0.353 V)
+PASS  turn-on below the lowest unloaded source (end of life): 4.571 < 4.750 V  (margin 0.179 V)
+PASS  turn-off below 4.4 V, the loaded 500 mA case (end of life): 4.173 < 4.400 V  (margin 0.227 V)
+PASS  turn-off above the buck's 3.0 V UVLO (end of life): 3.524 > 3.000 V  (margin 0.524 V)
+PASS  EN pin at the fault source (end of life): 6.322 < 6.500 V  (margin 0.178 V)
+PASS  EN top resistor, TI asks 350 k min above 5 V: 481.0 > 350.0 kohm  (margin 131.0 kohm)
+PASS  dVdt capacitor rating (50 V) against VIN + 5 V: 26.000 < 50.000 V  (margin 24.000 V)
+PASS  fault source inside the eFuse operating range: 21.000 < 23.000 V  (margin 2.000 V)
+
+2. Hot-plug into a live source (ideal step, cable 0.3-2 uH, 30-250 mohm)
+------------------------------------------------------------------------
+PASS  IN pin peak, 5.5 V source: 6.8 < 28.0 V  (margin 21.2 V)
+PASS  IN pin rising slew, 5.5 V source: 14 < 100 V/us  (margin 86 V/us)
+PASS  IN pin falling slew, 5.5 V source: 0.4 < 10.0 V/us  (margin 9.6 V/us)
+PASS  pulse in each of R10a/R10b, 5.5 V source, 2-4 us: 13 < 260 W  (margin 247 W)
+PASS  IN pin peak, 12 V source: 14.9 < 28.0 V  (margin 13.1 V)
+PASS  IN pin rising slew, 12 V source: 31 < 100 V/us  (margin 69 V/us)
+PASS  IN pin falling slew, 12 V source: 0.8 < 10.0 V/us  (margin 9.2 V/us)
+PASS  pulse in each of R10a/R10b, 12 V source, 2-4 us: 60 < 260 W  (margin 200 W)
+PASS  IN pin peak, 21 V source: 26.1 < 28.0 V  (margin 1.9 V)
+PASS  IN pin rising slew, 21 V source: 54 < 100 V/us  (margin 46 V/us)
+PASS  IN pin falling slew, 21 V source: 1.4 < 10.0 V/us  (margin 8.6 V/us)
+PASS  pulse in each of R10a/R10b, 21 V source, 2-4 us: 183 < 260 W  (margin 77 W)
+PASS  lockout pin with C13 10 nF, plug-in at 5.5 V, does not trip: 1.1627 < 1.1830 V  (margin 0.0203 V)
+NOTE  without C13 the same pin reaches 1.326 V on a 5.25 V charger (trip 1.183 V) and might not release
+PASS  IN pin in a 15 kV static discharge to VBUS (ideal parts, no trace inductance): 18.4 < 28.0 V  (margin 9.6 V)
+NOTE  C13 delays the lockout by 100 us: a source that runs away faster than 1.2 V/ms can lift the amplifier supply above 6 V for that long
+
+3. 3.2 V rail window and the consumers
+--------------------------------------
+      nominal 3.192 V, DC range 3.135-3.239 V
+PASS  rail below 3.30 V (eFuse writes; panel IOVDD): 3.239 < 3.300 V  (margin 0.061 V)
+PASS  rail above the highest supervisor release: 3.135 > 3.033 V  (margin 0.101 V)
+PASS  rail above the highest supervisor trip: 3.135 > 2.989 V  (margin 0.146 V)
+NOTE  load-step droop and overshoot: TI gives typical scope plots only (about +44/-41 mV, 0.5 A step at 12 V in, p.35); the margins that must cover it are 61 mV up and 146 mV down
+NOTE  supervisor may trip as low as 2.871 V, below the module's 3.0 V minimum: a slow sag between them is unprotected
+PASS  panel input high from the ESP32: 2.508 > 2.194 V  (margin 0.313 V)
+PASS  panel input low from the ESP32: 0.324 < 0.972 V  (margin 0.648 V)
+PASS  amplifier input high (1.3 V min): 2.508 > 1.300 V  (margin 1.208 V)
+PASS  SD_MODE high through 5.1 k into 92 k (left channel > 1.5 V): 2.172 > 1.500 V  (margin 0.672 V)
+PASS  strap level at IM1/IM2 through 1.02 k is a logic high: 2.602 > 2.194 V  (margin 0.408 V)
+PASS  backlight gate drive above the 1.45 V max threshold: 2.297 > 1.450 V  (margin 0.847 V)
+PASS  CHIP_PU held low by hand through 1.02 k: supervisor current: 3.294 < 5.000 mA  (margin 1.706 mA)
+
+4. Current: normal use, faults and the eFuse limit
+--------------------------------------------------
+      VBUS 4.5 V: buck 0.442 A, backlight 0.061 A, total 0.90 A average, 1.29 A at the audio peak
+PASS  audio peak below the lowest current limit, 4.5 V: 1.285 < 1.496 A  (margin 0.211 A)
+PASS  audio peak below a 1.5 A source, 4.5 V: 1.285 < 1.500 A  (margin 0.215 A)
+      VBUS 5.0 V: buck 0.398 A, backlight 0.077 A, total 0.83 A average, 1.18 A at the audio peak
+PASS  audio peak below the lowest current limit, 5.0 V: 1.179 < 1.496 A  (margin 0.317 A)
+PASS  audio peak below a 1.5 A source, 5.0 V: 1.179 < 1.500 A  (margin 0.321 A)
+PASS  current limit below the 3 A cable and 5 A receptacle rating: 1.976 < 3.000 A  (margin 1.024 A)
+      current limit 1.55-1.905 A at 3.32 k exactly, 1.50-1.98 A at resistor end of life
+NOTE  a hard fault may draw up to 1.98 A for the blanking time, above a 1.5 A source's own limit
+      breaker blanking 4.0-12.8 ms, then the breaker latches off
+PASS  start-up charging current: 14.6 < 100.0 mA  (margin 85.4 mA)
+      output ramp 0.12-0.65 V/ms: 8-40 ms to 5 V
+NOTE  500 mA source at 4.4 V: Wi-Fi burst (355 mA typ) and 25 % backlight leave 180 mA for audio; with Espressif's 0.5 A sizing figure the buck alone takes 0.43 A. Best effort, not guaranteed
+PASS  eFuse heat at the highest limit, 71.8 K/W, 60 C ambient (Tj): 68.2 < 125.0 C  (margin 56.8 C)
+NOTE  x 1.6 on RON is an allowance for temperature: TI states RON at 25 C only
+
+5. Backlight, 4 x 130 ohm, rail up to the lockout ceiling
+---------------------------------------------------------
+PASS  total current at Vf 2.8 V: 98.2 < 160.0 mA  (margin 61.8 mA)
+PASS  total current at Vf 2.4 V: 111.0 < 160.0 mA  (margin 49.0 mA)
+PASS  total current at Vf 2.0 V: 123.8 < 160.0 mA  (margin 36.2 mA)
+PASS  resistor power, 0.25 W part: 0.129 < 0.250 W  (margin 0.121 W)
+NOTE  160 mA is Newhaven's typical operating point and life-test current (rev11 p.7); no maximum is published
+
+6. Speaker in an amplifier or firmware fault (full DC or square wave)
+---------------------------------------------------------------------
+PASS  FRS 7 at the lockout ceiling, coil -20 % (rated 8 W): 6.00 < 8.00 W  (margin 2.00 W)
+PASS  same at 5.5 V: 5.25 < 8.00 W  (margin 2.75 W)
+NOTE  VBUS total in this fault at 5.88 V: 1.58 A; the breaker may or may not open
+NOTE  8 W is a noise-power rating; a stalled coil at DC is not covered by any Visaton figure
+      for comparison PUI AS06608PS-R (4 W rated, 5 W max) without a resistor: 6.4 W; with 2.2 ohm: 3.3 W, and at most 4.1 W for any coil
+      shorted lead with 2.2 ohm fitted: up to 8 W in the resistor before the breaker acts; a 2 W fusible part needs 50 W to open
+
+7. USB-C detection: Rd 5.1 k, 100 k / 100 k, 0.1 uF
+---------------------------------------------------
+PASS  Rd seen by the source, lowest (limit -10 %): 4794 > 4590 ohm  (margin 204 ohm)
+PASS  Rd seen by the source, highest (limit +10 %): 5152 < 5610 ohm  (margin 458 ohm)
+PASS  ADC pin with a 3 A source, start-up rule 1.4 V: 1.036 < 1.400 V  (margin 0.364 V)
+PASS  ADC pin with CC shorted to 5.5 V: 2.794 < 3.435 V  (margin 0.641 V)
+PASS  decision level above 'default': 316.2 > 305.0 mV  (margin 11.2 mV)
+PASS  decision level below '1.5 A': 339.8 < 350.0 mV  (margin 10.2 mV)
+NOTE  the ADC error (6 mV) is given at 25 C only: a reading within 15 mV of 328 mV counts as 'default'
+NOTE  CC shorted to 20 V: 0.13 mA into the pin through 50 k
+
+8. Keypad: 2.2 k pull-ups, 49.9 ohm in every line
+-------------------------------------------------
+PASS  contact current, lowest (B3W 1 mA min): 1.210 > 1.000 mA  (margin 0.210 mA)
+PASS  open-contact voltage (B3W 3 V min, B3W sheet p.2): 3.135 > 3.000 V  (margin 0.135 V)
+PASS  contact current, highest (B3W 50 mA max): 1.527 < 50.000 mA  (margin 48.473 mA)
+NOTE  with the earlier 2.7 k the lowest contact current on this rail would be 0.990 mA
+PASS  pressed level at the input: 0.403 < 0.784 V  (margin 0.381 V)
+PASS  two keys, one row driven high by mistake: 33.7 < 50.0 mA  (margin 16.3 mA)
+
+9. Capacitance and coil
+-----------------------
+PASS  sink bulk capacitance, lowest (Type-C 1 uF): 3.45 > 1.00 uF  (margin 2.45 uF)
+PASS  sink bulk capacitance, highest (Type-C 10 uF): 5.36 < 10.00 uF  (margin 4.64 uF)
+PASS  buck input capacitance, effective: 4.71 > 3.00 uF  (margin 1.71 uF)
+PASS  buck output capacitance, lowest: 27.6 > 10.0 uF  (margin 17.6 uF)
+PASS  buck output capacitance, highest, with 22 uF in the module: 76.4 < 100.0 uF  (margin 23.6 uF)
+PASS  buck input at the lockout ceiling: 5.878 < 17.000 V  (margin 11.122 V)
+PASS  coil peak in normal use below the lowest switch limit: 0.711 < 1.500 A  (margin 0.789 A)
+PASS  coil saturation (3.3 A) above the highest limit + 50 ns overshoot: 2.267 < 3.300 A  (margin 1.033 A)
+
+70 checks, 0 failed

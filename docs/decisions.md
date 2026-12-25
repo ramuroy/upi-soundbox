@@ -17,16 +17,16 @@ table below is the only part that is updated in place; it shows which decisions 
 | UP-005 | Device draws the QR; gateway keys stay on the backend | Holds. Whether the raw string is available depends on the gateway chosen under UP-012. |
 | UP-006 | Razorpay as the gateway | **Replaced by UP-012** |
 | UP-007 | No battery | Holds |
-| UP-008 | Weak USB power: run limited and warn | Holds |
-| UP-009 | On-chip watchdogs count as hardware watchdogs | Holds |
-| UP-010 | 66 mm speaker | Holds |
-| UP-011 | ESD protection on the keypad | Holds |
+| UP-008 | Weak USB power: run limited and warn | Holds; 500 mA is best effort (UP-029, recommended) |
+| UP-009 | On-chip watchdogs count as hardware watchdogs | Holds; its speaker reasoning is corrected by UP-030 (recommended) |
+| UP-010 | 66 mm speaker | Speaker part replaced by UP-030 (recommended) |
+| UP-011 | ESD protection on the keypad | Holds; series resistors added by UP-032 (recommended) |
 | UP-012 | Razorpay paused; find a no-KYC sandbox; no live merchant account just for the project | Holds |
-| UP-013 | MCU: ESP32-S3-WROOM-1-N16 | Holds, pending schematic review |
-| UP-014 | Display: 2.8 in IPS panel, one resistor per backlight LED | Holds, pending schematic review |
-| UP-015 | Audio: MAX98357A into 8 Ω | Holds, pending schematic review |
-| UP-016 | Keypad: 16 sealed discrete switches | Holds, pending schematic review |
-| UP-017 | Power chain and protection | Holds, pending schematic review |
+| UP-013 | MCU: ESP32-S3-WROOM-1-N16 | Holds, pending schematic review; pins added by UP-031 and UP-033 (recommended) |
+| UP-014 | Display: 2.8 in IPS panel, one resistor per backlight LED | Holds, pending schematic review; amended by UP-031 (recommended) |
+| UP-015 | Audio: MAX98357A into 8 Ω | Holds, pending schematic review; speaker fault corrected by UP-030 (recommended) |
+| UP-016 | Keypad: 16 sealed discrete switches | Holds, pending schematic review; pull-ups amended by UP-032 (recommended) |
+| UP-017 | Power chain and protection | Holds, pending schematic review; eFuse, buck and CC sensing replaced by UP-027 to UP-029 (recommended) |
 | UP-018 | Repository layout: `backend/`, `firmware/`, `hardware/main-board/`, `case/` | Going ahead as recommended (see note); owner may change it |
 | UP-019 | Backend: Python, FastAPI, SQLite, one instance | Going ahead as recommended (see note); owner may change it |
 | UP-020 | Device link: WebSocket over TLS, per-device key, every frame authenticated | Going ahead as recommended (see note); owner may change it |
@@ -36,6 +36,13 @@ table below is the only part that is updated in place; it shows which decisions 
 | UP-024 | Firmware: ESP-IDF in C; device key in eFuse; logic tested on a PC | Going ahead as recommended (see note); owner may change it |
 | UP-025 | Gateway adapters behind one interface, with a built-in mock gateway | Going ahead as recommended (see note); owner may change it |
 | UP-026 | Cashfree's sandbox is the first real gateway adapter | Recommended; owner may change it. Not a choice of live gateway. |
+| UP-027 | Power input: cut off a wrong charger instead of clamping it | Recommended; owner may change it |
+| UP-028 | 3.2 V rail from a TPS629210 | Recommended; owner may change it |
+| UP-029 | Charger detection through a divider; 500 mA operation is best effort | Recommended; owner may change it |
+| UP-030 | 8 W speaker, no series resistor | Recommended; owner may change it |
+| UP-031 | Display interface fixed pin by pin, Rev1B panels only | Recommended; owner may change it |
+| UP-032 | Keypad: resistors in every line, 2.2 kΩ pull-ups | Recommended; owner may change it |
+| UP-033 | Reset, boot and test access | Recommended; owner may change it |
 
 **Note on "going ahead as recommended".** On 25 December 2026 another of the owner's working
 sessions passed on his instruction to go ahead with recommendations. He has not read these entries
@@ -530,3 +537,130 @@ yet called Cashfree itself.
 
 **Fallback:** Razorpay's UPI link in test mode, if two calls with the owner's test keys show that it
 works.
+
+## UP-027 · Power input: cut off a wrong charger instead of clamping it
+
+*25 December 2026 · recommended after the paper reviews · owner may change it*
+
+Replaces the eFuse and VBUS parts of UP-017.
+
+- **TPS25974LRPWR eFuse** in place of the TPS259531. It switches the terminal off above 5.59–5.88 V and survives 28 V at
+  its input.
+- **Current limit 1.55–1.905 A**, down from 2 A. An overload or short latches the power off until the cable is unplugged.
+- **Start threshold:** 499k/200k divider. On by 4.57 V, off between 3.52 V and 4.17 V.
+- **Damping:** two 2.2 Ω resistors in series with the input capacitor, and 0.1 µF at the eFuse.
+- **10 nF on the lockout pin**, so plug-in ringing does not lock out a good charger.
+
+**Why:** the old part turns extra voltage into heat. On a 12 V adapter it would sit near 149 °C. Its 20 V limit is also
+passed when a live 12 V cable is plugged in.
+
+**Given up:** after a real over-voltage trip the terminal may need a replug. It acts about 0.1 ms late.
+
+**Still left out on purpose:** a VBUS TVS. The 28 V part and the damping hold a live 21 V plug-in to 26.1 V.
+
+**Residual risk:** ESD on VBUS still rests on a calculation. Mains-surge immunity is not claimed.
+
+**Corrects UP-017:** the worst-case draw is not 1.40 A. Normal audio peaks reach 1.29 A; a speaker fault reaches 1.58 A.
+
+## UP-028 · 3.2 V rail from a TPS629210
+
+*25 December 2026 · recommended after the paper reviews · owner may change it*
+
+Replaces the buck in UP-017.
+
+- **TPS629210DRLR** with 43.2k/10.0k 0.1 % feedback resistors and forced PWM. The rail is 3.135–3.239 V.
+- The Murata DFE252012F-2R2M=P2 inductor stays.
+
+**Why:** the ESP32-S3 must not write eFuses above 3.3 V, and the panel's logic supply also stops at 3.3 V. The TPS62162
+can reach 3.43 V. The supervisor needs at least 3.034 V. Only a tight regulator fits between them.
+
+**Given up:** about 5 mA more idle current, and two resistors.
+
+**Firmware rule:** write eFuses only with the radio, audio and backlight off. TI gives load-step behaviour as typical
+pictures only.
+
+## UP-029 · Charger detection through a divider; 500 mA operation is best effort
+
+*25 December 2026 · recommended after the paper reviews · owner may change it*
+
+Amends UP-008 and the USB-C sink part of UP-017.
+
+- Each CC pin keeps its 5.1 kΩ resistor. The ADC now reads it through 100k/100k with 0.1 µF at the pin.
+- Firmware makes one decision: a 500 mA source, or 1.5 A and above.
+- On a 500 mA source the terminal starts dark and silent, then runs with a dim screen and quieter sound.
+
+**Why:** a 3 A charger puts CC at 1.31–2.04 V. Espressif forbids 1.4–2.0 V on an ADC pin during start-up, so the
+recommended charger broke the rule at every start.
+
+**Given up:** any promise that 500 mA is enough. It depends on Espressif's typical Wi-Fi current. The real minimum source
+is 1.5 A.
+
+## UP-030 · 8 W speaker, no series resistor
+
+*25 December 2026 · recommended after the paper reviews · owner may change it*
+
+Replaces the speaker in UP-010 and corrects the reasoning in UP-009 and UP-015.
+
+- **Visaton FRS 7 - 8 OHM** (article 2012), 8 W, in place of the PUI AS06608PS-R.
+
+**Why:** the amplifier can put full DC on the speaker if its clocks stop. That is up to 6.0 W. The PUI speaker is rated
+4 W; its "5 W" is a short peak, not a continuous rating. The claim that it survives the worst DC was wrong.
+
+**Alternative not taken:** a 2.2 Ω resistor in series with the PUI speaker. If the speaker lead shorts, the resistor can
+take 8 W without opening.
+
+**Given up:** about ₹890 a unit and 3 mm of depth. DigiKey India's stock is not confirmed. No maker rates a speaker for DC
+with a still coil.
+
+## UP-031 · Display interface fixed pin by pin, Rev1B panels only
+
+*25 December 2026 · recommended after the paper reviews · owner may change it*
+
+Amends UP-014 and the pin map under UP-013.
+
+- All 40 pins are assigned in [`design/architecture.md`](../hardware/main-board/design/architecture.md), section 4.
+  Connector circuit = 41 − panel pin.
+- Accept only panels marked Rev1B.
+- The mode straps share one 1.02 kΩ resistor to 3.3 V. Chip select and reset get 5.1 kΩ pull-ups.
+- Data out goes to GPIO41 and the tearing signal to GPIO42.
+- The backlight stays at 130 Ω per cathode. 68 Ω must not be used.
+
+**Why:** the panel's pin 11 is printed "DCX" but is the clock in SPI mode, and pin 12 is printed "WRX" but is data/command.
+A Rev1A panel has no SPI and would short the 3.3 V rail.
+
+**Given up:** older panel stock.
+
+## UP-032 · Keypad: resistors in every line, 2.2 kΩ pull-ups
+
+*25 December 2026 · recommended after the paper reviews · owner may change it*
+
+Amends UP-011 and UP-016. The B3W-4150 switches stay.
+
+- 49.9 Ω in each of the eight lines, between the ESD arrays and the ESP32-S3.
+- Column pull-ups become four single 2.2 kΩ resistors. Contact current is 1.21–1.53 mA.
+- The switches are soldered after reflow, by hand or selective solder. The first assembled board is checked before the
+  rest are built.
+
+**Why:** the ESD arrays clamp at about 10 V, too high for the ESP32-S3 alone. With the 3.2 V rail, 2.7 kΩ would fall to
+0.99 mA, under the switch's 1 mA minimum.
+
+**Case rule:** UP-016 allows a conformal coat. It must not be silicone, and no silicone sealant or wire may be used in the
+case: Omron warns that silicone near the switch can stop the contacts from working.
+
+**Firmware rule:** rows are open drain and idle rows are released. No new key counts while more than two are down.
+
+## UP-033 · Reset, boot and test access
+
+*25 December 2026 · recommended after the paper reviews · owner may change it*
+
+Amends UP-013 and UP-017.
+
+- 5.1 kΩ pull-up on GPIO0. 1.02 kΩ between the supervisor and CHIP_PU, so a fixture can reset the board.
+- 22 Ω in each USB data line and in the display clock.
+- 40 labelled test points. Six of them form a fixture row: 3V3, GND, CHIP_PU, BOOT, U0TXD, U0RXD.
+- No copper on GPIO3, GPIO45 and GPIO46.
+
+**Why:** a blank module can be flashed over USB only with GPIO0 held low, and nothing could pull CHIP_PU low.
+
+**Exception to the owner's test-point rule:** the three unused straps have weak pulls of no guaranteed strength. A pad would
+only add a way to upset them.

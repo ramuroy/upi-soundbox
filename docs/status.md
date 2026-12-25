@@ -4,8 +4,8 @@
 
 **Where things stand.** The backend and the device's logic are written and pass their tests on a
 PC, with a mock gateway and a simulated device. Two paper reviews of the October circuit found
-faults that must be fixed before a schematic is drawn; the corrected design record is being
-written. Cashfree's sandbox is the only one where a UPI QR, a simulated payment and a signed
+faults; the corrected design record is written and passes its scripted power budget. No schematic
+is drawn yet. Cashfree's sandbox is the only one where a UPI QR, a simulated payment and a signed
 notification all worked first-hand. No board exists, nothing has run on an ESP32, and no real
 payment has been taken.
 
@@ -90,7 +90,11 @@ Read alongside this:
   - the speaker would not survive a failed amplifier
   - the 3.3 V regulator's tolerance is too wide for the parts it feeds
   - plugging in a 12 V charger can exceed the input protection's limit
-- **Datasheet library started**: 38 documents, listed with source and checksum in the manifests.
+- **Corrected board design written** ([`architecture.md`](../hardware/main-board/design/architecture.md),
+  [`parts.md`](../hardware/main-board/design/parts.md)), decisions UP-027 to UP-033. All 91 review
+  findings are answered one by one, and 70 scripted checks against datasheet limits pass. The input
+  protection, the 3.3 V regulator and the speaker all changed.
+- **Datasheet library**: 44 documents, listed with source and checksum in the manifests.
   The files themselves are not in the public repository, pending the owner's decision.
 - **Voice sources and hosting compared.** Nobody has listened to the voices yet.
 
@@ -98,15 +102,16 @@ Read alongside this:
 
 ## What's left, in order
 
-1. **Corrected design record** for the board: parts, pin map, scripted power budget, and a
-   comparison for each choice that is the owner's. *In progress.*
+1. **Owner's look at the board choices** in
+   [`owner-decisions.md`](../hardware/main-board/design/owner-decisions.md). Work goes on with the
+   recommended option in each.
 2. **One real sale in Cashfree's sandbox** with the owner's own sandbox keys
    (`backend/README.md` gives the command).
 3. **ESP-IDF application** around the tested logic: display, audio, Wi-Fi, set-up, updates.
    *In progress.*
-4. **Schematic review of UP-013 to UP-017** against the corrected design record. The owner can
-   overrule any recommendation in it.
-5. **Schematic** in KiCad, only when every part's datasheet is in the library.
+4. **Schematic** in KiCad from the corrected design record. Every part's datasheet is in the
+   library.
+5. **Schematic review** of UP-013 to UP-017.
 6. **PCB layout,** then fabrication and assembly at PCB Power.
 7. **Voice recordings** chosen by ear, then the real voice pack.
 8. **Case:** the keypad drip island, at least 15 mm clearance around the antenna, the speaker
@@ -121,6 +126,8 @@ Read alongside this:
 | Does Cashfree's production QR hold a `upi://` string, and how long is it? | Only a live account shows it. Not verified. |
 | Does a fresh Cashfree sandbox account allow this flow without extra approval? | The owner creates one and runs one sale |
 | Does Razorpay's test mode return the raw UPI link its documents describe? | Two calls with the owner's test keys (`gateway-sandboxes.md`, section 8) |
+| Is the new speaker (Visaton FRS 7) in stock in India? | Browser check before ordering. A larger stocked one is named in `owner-decisions.md` |
+| Does a payment terminal need BIS registration? | Not checked. Find out before layout |
 | Maximum backlight current of the NHD-2.8 panel | Owner e-mails Newhaven |
 | Stock at Mouser, element14 and Robu | Browser check |
 | Can PCB Power assemble the leadless packages? | Check with PCB Power |

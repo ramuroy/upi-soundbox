@@ -1,0 +1,312 @@
+# Main board architecture
+
+25 Dec 2026. This is the design record for the schematic. It merges the October design, both paper reviews and the
+passives note. Pending schematic review; UP-013 to UP-017 are not closed.
+
+| File | Holds |
+|---|---|
+| `parts.md` | Every part, rating, margin, stock; changes from October |
+| `budget/budget.py`, `budget/budget-output.txt` | 70 checks against datasheet limits. Run 25 Dec 2026, Python 3.15.3, all pass |
+| `review-resolution.md` | One row per review finding |
+| `owner-decisions.md` | Choices the owner may change. This file uses the recommended option in each |
+| [`docs/decisions.md`](../../../docs/decisions.md) | UP-027 to UP-033 record these changes |
+
+Page numbers are PDF pages of files in `../datasheets/`. **TYP** = not guaranteed. "Budget n" = section n of the output.
+
+## 1. Block diagram
+
+```
+USB-C J1 ─VBUS─┬─ C11 0.1 µF ───────────┐
+               ├─ R10a‖R10b 1.1 Ω ─ C1   │
+               └──────────── U2 eFuse ───┴─ 5V0 ─┬─ U3 buck ── 3V3 ─┬─ U1 ESP32-S3 module
+                 1.55–1.905 A limit              │  3.135–3.239 V   ├─ display logic (DS1)
+                 off above 5.59–5.88 V           ├─ U5 amplifier ─ J3 ─ LS1 speaker
+                                                 └─ LED-A of DS1    ├─ U4 supervisor ─ R39 ─ CHIP_PU
+                                                                    └─ key pull-ups, D1
+J1 CC1/CC2 ─ Rd 5.1 k ─ 100 k ─ GPIO1/GPIO2 (100 k + 0.1 µF to ground)
+J1 D+/D− ─ U6 ESD ─ 22 Ω ─ GPIO20/GPIO19
+U1 ─ SPI + SDO + TE ─ J2 (40-way FPC) ─ DS1        U1 ─ PWM ─ Q1 ─ 4 × 130 Ω ─ LED-K1..K4
+U1 ─ I2S + SD_MODE ─ U5                            U1 ─ 49.9 Ω ×8 ─ U7, U8 ESD ─ SW1..SW16
+```
+
+## 2. Blocks, net by net
+
+### 2.1 USB-C input
+
+| Net | Connection | Why |
+|---|---|---|
+| VBUS | J1 A4, A9, B4, B9 → U2 IN | 5 A for the four pins together (`gct-USB4105-spec-revA3.pdf` p.2) |
+| VBUS | C11 0.1 µF at U2 IN and GND | TI asks ≥ 0.1 µF there (`ti-TPS2597-SLVSGG5D.pdf` p.42) |
+| VBUS_DAMP | VBUS → R10a ‖ R10b (2 × 2.2 Ω) → C1 4.7 µF → GND | Stops the cable from ringing with C1. Two resistors share the pulse: 183 W each at worst (budget 2) |
+| CC1, CC2 | J1 A5 / B5 → R1 / R2 5.1 kΩ → GND; ESD in U6 | Tells the source a sink is present |
+| CC1_SENSE, CC2_SENSE | CC → 100 kΩ (R15 / R16) → GPIO1 / GPIO2; 100 kΩ (R17 / R18) and 0.1 µF (C15 / C16) to GND | Pin ≤ 1.04 V with any source, under Espressif's 1.4 V start-up rule (budget 7) |
+| USB_DP, USB_DN | J1 A6 + B6, A7 + B7 → U6 → R19 / R20 22 Ω → GPIO20 / GPIO19 | Both rows joined so either plug side works. Series resistor per Espressif (HDG p.22) |
+| Shell, GND | J1 shell and A1, A12, B1, B12 → ground plane | |
+
+No TVS on VBUS. The 28 V eFuse and the damping hold a live 21 V plug-in to 26.1 V (budget 2). Mains-surge immunity
+(IEC 61000-4-5) is not claimed.
+
+### 2.2 eFuse U2, TPS25974LRPWR
+
+| Pin | Name | Net | Value and reason |
+|---|---|---|---|
+| 1 | EN/UVLO | EFUSE_EN | R4 499 kΩ from VBUS, R5 200 kΩ to GND. On by 4.57 V, off between 3.52 V and 4.17 V at end of life. 6.32 V at a 21 V fault, limit 6.5 V |
+| 2 | OVLO | EFUSE_OVLO | R11 43.2 kΩ, R12 11.5 kΩ, both 0.1 %; C13 10 nF. Off above 5.592–5.878 V |
+| 3 | PG | GND | Open drain, not used |
+| 4 | PGTH | GND | Not used; must not float |
+| 5 | IN | VBUS | |
+| 6 | OUT | 5V0 | |
+| 7 | DVDT | EFUSE_DVDT | C12 10 nF: 5 V in 8–40 ms, 15 mA charging current |
+| 8 | GND | GND | |
+| 9 | ILM | EFUSE_ILM | R3 3.32 kΩ, a value TI tests: 1.55–1.905 A |
+| 10 | ITIMER | EFUSE_ITIMER | C14 10 nF: overloads shorter than 4.0 ms pass, at 12.8 ms at the latest it trips |
+
+- **Why separate dividers for EN and OVLO.** TI wants at least 350 kΩ above EN on supplies over 5 V (p.6 note 2). At
+  that impedance the 0.1 µA pin leakage would take the over-voltage margin.
+- **Why C13.** The lockout releases only when the input falls below 5.09–5.36 V. Plug-in ringing lifts the pin to 1.326 V
+  on a 5.25 V charger (trip is 1.183 V), so without C13 a good charger could leave the terminal off. With C13 the
+  worst case at 5.5 V is 1.163 V. Neither review raised this.
+- **Cost of C13.** The lockout acts about 100 µs late. A source that runs away faster than 1.2 V/ms can lift 5V0 above
+  the amplifier's 6 V absolute maximum for that time. At plug-in it does not matter: the output has risen by less than
+  0.1 V when the lockout acts.
+- **After a trip.** Overload, short and overheating latch the output off until the cable is unplugged (p.30–31).
+  Over-voltage does not latch, but a source that stays above 5.09 V may need a replug.
+
+### 2.3 Buck U3, TPS629210DRLR
+
+| Pin | Name | Net | Value and reason |
+|---|---|---|---|
+| 1 | FB/VSET | BUCK_FB | R13 43.2 kΩ to 3V3, R14 10.0 kΩ to GND, 0.1 % |
+| 2 | PG | GND | Unused; TI allows GND or open (p.14) |
+| 3 | VOS | 3V3 | To the pad of C3, away from SW |
+| 4 | SW | BUCK_SW | To L1 only |
+| 5 | GND | GND | |
+| 6 | VIN | 5V0 | C2 10 µF at the pin |
+| 7 | EN | 5V0 | At C2 |
+| 8 | MODE/S-CONF | 5V0 | At C2. High = external feedback, 2.5 MHz, forced PWM, output discharge (Table 8-1) |
+
+- Output 3V3: L1 2.2 µH, C3 22 µF, C4 22 µF at the module. The net keeps the name 3V3; it is 3.192 V nominal,
+  3.135–3.239 V at DC.
+- The window is 3.034 V (supervisor release) to 3.300 V (eFuse writes, panel IOVDD). Margins: 101 mV and 61 mV.
+- TI publishes load-step behaviour only as scope pictures (p.35, about ±45 mV, TYP). Firmware rule F4 keeps eFuse
+  writes away from radio bursts.
+
+### 2.4 Supervisor U4 and reset
+
+- U4 VDD = 3V3 with C10 0.1 µF. RESET → R39 1.02 kΩ → CHIP_PU (module pin 3).
+- R39 lets a fixture pull CHIP_PU low: 3.3 mA from U4, limit 5 mA.
+- Power LED: 3V3 → R9 1.02 kΩ → D1 → GND, 0.6–1.5 mA.
+- No capacitor on CHIP_PU. U4's delay is far above the 50 µs the module needs.
+
+### 2.5 Display and backlight
+
+- SPI: SCLK through R21 22 Ω at the module, MOSI, CS, D/C, /RES. SDO and TE return to GPIO41 and GPIO42.
+- R35, R36 5.1 kΩ pull CSX and /RES to 3V3, so the panel ignores the bus and keeps its picture while the MCU resets.
+- IM1 and IM2 together go to 3V3 through R37 1.02 kΩ. High level 0.83 × VDDI against 0.7. If an old Rev1A panel is fitted,
+  R37 limits the short to 3.3 mA.
+- LED-A = 5V0. Each cathode → 130 Ω (R6a–d) → Q1 drain. Q1 source = GND. GPIO38 → R38 1.02 kΩ → gate; R7 100 kΩ gate to
+  GND, so the backlight is off in reset.
+- Current 58 mA nominal, 124 mA at worst (budget 5). **Never 68 Ω**: it passes 160 mA at the top of the rail.
+
+### 2.6 Audio
+
+- U5 VDD = 5V0 with C5 10 µF and C9 0.1 µF. GAIN_SLOT = GND (12 dB). Exposed pad = GND.
+- GPIO4 BCLK, GPIO5 LRCLK, GPIO6 DIN. GPIO39 → R8 5.1 kΩ → SD_MODE. The chip's own 100 kΩ pull-down keeps the amplifier
+  off in reset.
+- OUTP, OUTN → J3 → LS1. No resistor, no filter. LS1 has 0.6 mH and 7.2 Ω (Visaton product page), over the 10 µH the
+  amplifier needs (`adi-MAX98357A-MAX98357B-rev16.pdf` p.33).
+- Worst fault (full DC or a square wave at 5.88 V, coil 20 % low): 6.0 W in an 8 W speaker. A shorted lead is limited by
+  the amplifier (2.8 A TYP) and the eFuse.
+
+### 2.7 Keypad
+
+- 4 rows (GPIO7, 8, 9, 15) and 4 columns (GPIO16, 17, 21, 40). Each line: GPIO → 49.9 Ω → U7 or U8 ESD → switches.
+- R30–R33 2.2 kΩ pull each column to 3V3 on the switch side. Contact current 1.21–1.53 mA; the switch needs 1–50 mA at
+  3–24 V. The earlier 2.7 kΩ would give 0.99 mA on the lower rail.
+- Pressed level ≤ 0.40 V, input low limit 0.78 V. Terminal 5 of every switch (frame) → GND.
+
+## 3. Module pin map (every pin of U1)
+
+Reset state from HDG Tables 9, 10 and 12 (p.19–22). "Glitch" = a low pulse of about 60 µs at power-up.
+
+| Pin | Name | Net | Dir. | At reset | External parts, notes |
+|---|---|---|---|---|---|
+| 1, 40 | GND | GND | – | – | |
+| 2 | 3V3 | 3V3 | power | – | C4 22 µF + C6 0.1 µF at the pin |
+| 3 | EN | CHIP_PU | in | held low by U4 | R39. Must not float |
+| 4 | IO4 | I2S_BCLK | out | input, glitch | Amplifier is off then |
+| 5 | IO5 | I2S_LRCLK | out | input, glitch | |
+| 6 | IO6 | I2S_DOUT | out | input, glitch | |
+| 7 | IO7 | KEY_ROW0 | open drain | input, glitch | R22 |
+| 8 | IO15 | KEY_ROW3 | open drain | input, glitch | R25 |
+| 9 | IO16 | KEY_COL0 | in | input, glitch | R26, R30 |
+| 10 | IO17 | KEY_COL1 | in | input, glitch | R27, R31 |
+| 11 | IO18 | not connected | – | input, low and high glitch | Spare |
+| 12 | IO8 | KEY_ROW1 | open drain | input, glitch | R23 |
+| 13 | IO19 | USB_DN | bidir. | USB | R20 |
+| 14 | IO20 | USB_DP | bidir. | USB pull-up on | R19 |
+| 15 | IO3 | not connected | – | strap, floating | Read only if `EFUSE_STRAP_JTAG_SEL` is burnt: never burn it. No trace, no pad |
+| 16 | IO46 | not connected | – | strap, weak pull-down | No trace, no pad |
+| 17 | IO9 | KEY_ROW2 | open drain | input, glitch | R24 |
+| 18 | IO10 | LCD_CS | out | input, glitch | R35 pull-up |
+| 19 | IO11 | LCD_MOSI | out | input, glitch | |
+| 20 | IO12 | LCD_SCLK | out | input, glitch | R21 |
+| 21 | IO13 | LCD_DC | out | input, glitch | |
+| 22 | IO14 | LCD_RES | out | input, glitch | R36 pull-up. The glitch is a valid reset pulse; harmless |
+| 23 | IO21 | KEY_COL2 | in | input | R28, R32 |
+| 24, 25 | IO47, IO48 | not connected | – | input | Spare |
+| 26 | IO45 | not connected | – | strap, weak pull-down | Sets flash voltage. No trace, no pad |
+| 27 | IO0 | BOOT | in | strap, weak pull-up | R34 pull-up, test pad, **no capacitor** (HDG p.18) |
+| 28–30 | IO35, 36, 37 | not connected | – | input | Keep free: lost with an octal-PSRAM module |
+| 31 | IO38 | BL_PWM | out | input, no pull | R38, R7. Driven low in USB-OTG download mode |
+| 32 | IO39 | AMP_SD | out | input, no pull | R8. Driven low in USB-OTG download mode |
+| 33 | IO40 | KEY_COL3 | in | input | R29, R33. Driven high in USB-OTG download mode; harmless |
+| 34 | IO41 | LCD_SDO | in | input | |
+| 35 | IO42 | LCD_TE | in | input | |
+| 36 | RXD0 | U0RXD | in | pull-up | Test pad |
+| 37 | TXD0 | U0TXD | out | prints at boot | Test pad beside the module. No 499 Ω: there is no trace to radiate |
+| 38 | IO2 | CC2_SENSE | analogue in | input, glitch | R16, R18, C16 |
+| 39 | IO1 | CC1_SENSE | analogue in | input, glitch | R15, R17, C15 |
+| 41 | EPAD | GND | – | – | Soldered, with vias |
+
+Spare: GPIO18, 47, 48 (and 35–37 with the note above).
+
+## 4. Display connector J2
+
+Panel face up, tail straight into J2: **J2 circuit = 41 − panel pin**. Any fold changes this. Before the symbol is drawn,
+draw the panel, tail and connector to scale. Name symbol pins by J2 circuit number.
+
+| Panel pin | J2 circuit | Printed name | Net or tie |
+|---|---|---|---|
+| 1 | 40 | GND | GND |
+| 2, 3, 4, 5 | 39, 38, 37, 36 | NC | Open |
+| 6 | 35 | SDO | LCD_SDO |
+| 7 | 34 | VDD | 3V3, C7 0.1 µF |
+| 8 | 33 | VDDI | 3V3, C8 0.1 µF |
+| 9 | 32 | SDA | LCD_MOSI |
+| 10 | 31 | CSX | LCD_CS |
+| 11 | 30 | DCX | **LCD_SCLK** (the clock in SPI mode) |
+| 12 | 29 | WRX | **LCD_DC** (data/command in SPI mode) |
+| 13 | 28 | RDX | GND |
+| 14–29 | 27–12 | DB0–DB15 | GND, all 16 |
+| 30 | 11 | /RES | LCD_RES |
+| 31 | 10 | IM0 | GND |
+| 32, 33 | 9, 8 | IM1, IM2 | Joined, R37 to **3V3**. Never to LED-A |
+| 34, 35, 36, 37 | 7, 6, 5, 4 | LED-K1–K4 | R6a–R6d |
+| 38 | 3 | LED-A | 5V0 |
+| 39 | 2 | GND | GND |
+| 40 | 1 | TE | LCD_TE |
+
+## 5. Test points
+
+Labelled round pads on one side. 40 in total.
+
+| Name | Net | Purpose, limits |
+|---|---|---|
+| VBUS, 5V0, 3V3 | same | Rails. 3V3 must read 3.13–3.24 V |
+| GND ×4 | GND | At J1, U1, U5 and J2 |
+| CHIP_PU | CHIP_PU | Reset. May be pulled low; never drive high |
+| BOOT | GPIO0 | Low at power-up = download mode |
+| U0TXD, U0RXD | same | Guaranteed flashing route; RF test firmware |
+| USB_DP, USB_DN | module side of R19, R20 | In line with the trace, small |
+| CC1, CC2 | at J1 | Source advertisement |
+| CC1_SENSE, CC2_SENSE | GPIO1, GPIO2 | Measure only: 50 kΩ node |
+| EFUSE_EN, EFUSE_OVLO | same | Measure only: 143 kΩ and 9 kΩ nodes |
+| LCD_SCLK, _MOSI, _CS, _DC, _RES, _SDO, _TE | same | SPI bus |
+| BL_GATE, BL_DRAIN | Q1 gate, drain | |
+| I2S_BCLK, _LRCLK, _DIN, AMP_SD | same | |
+| KEY_ROW0–3, KEY_COL0–3 | GPIO side of the 49.9 Ω | |
+
+- **Fixture group:** 3V3, GND, CHIP_PU, BOOT, U0TXD, U0RXD in one row on a 2.54 mm grid. It replaces a Tag-Connect
+  footprint.
+- **No pad on:** EFUSE_ILM (TI: under 50 pF, p.30, p.42; probe R3 if needed), BUCK_SW, GPIO3, GPIO45, GPIO46.
+
+## 6. Layout rules
+
+1. C11 between U2 IN and GND with the smallest loop. R3, C12, C13, C14 and both dividers next to U2, returned to its GND pin, away from BUCK_SW (`ti-TPS2597-SLVSGG5D.pdf` p.42).
+2. ILM trace as short as possible, under 50 pF. Thermal vias under IN and OUT (p.42).
+3. R10a, R10b and C1 beside J1.
+4. C2 against U3 VIN and GND. EN and MODE tied at C2. C3 ground at U3 ground (`ti-TPS629210-SLVSGE0B.pdf` p.40).
+5. R13, R14 at the FB pin. VOS from C3's pad. Both away from BUCK_SW and L1 (p.40).
+6. No copper and no vias under L1 except its pads (`murata-DFE252012F-spec-JETE243A-0017D-01.pdf` p.7).
+7. C4 and C6 at module pin 2. Short CHIP_PU trace.
+8. Antenna end over the board edge or a cut-out, 15 mm clear on all sides (HDG p.33). USB and UART pads away from it.
+9. C15, C16 at the module pins; R15, R16 near J1.
+10. ESD arrays at J1 and at the keypad, before the series resistors. Use the DQA0010A pads and keep the area between pads 3 and 8 clear.
+11. D+ and D− as a 90 Ω pair, equal length, over solid ground.
+12. No bare copper, unmasked vias or test pads under the FPC tail.
+13. C5, C9 at U5. Speaker traces short and together, away from the antenna. Guard SD_MODE with ground.
+14. 1210 and 1206 capacitors away from J1's mounting pads, the keypad, screw holes and board edges.
+15. Key switches: 1.6 mm board, five 1.2 ±0.05 mm holes, two unplated 1.8 ±0.05 mm boss holes, thermal relief on every pad (`aratas-omron-B3W-A075-E1-08.pdf` p.5).
+16. Three global fiducials; local ones at J2, U1, U2 and U5.
+17. Solid ground plane under everything except the antenna area.
+
+## 7. Assembly notes
+
+- All reflow parts on one side. The module sees **one** reflow, peak 240–245 °C, never above 250 °C. MSL 3: 168 h after the
+  bag is opened (module datasheet p.47). J2 allows 245 ±5 °C.
+- Switches and J3 go in after reflow, by hand or selective solder: 350 °C and 3 s, or 260 °C and 5 s, at most twice. No-clean
+  flux, no water wash, no silicone in the case (Omron precautions sheet p.1–2).
+- First assembled board: all 16 switches sit flat, click, and read under 1 Ω before the rest are soldered.
+- Panel: accept only labels ending `_Rev1B`. J2's actuator is rated for 20 cycles.
+- LS1: solder the leads to its tabs; crimp XHP-2 at the board end. Case: 66.5 mm frame, 32 mm deep, 61 mm cut-out, holes
+  on a 75.5 mm diagonal.
+
+## 8. Firmware obligations
+
+| # | Rule |
+|---|---|
+| F1 | Start with backlight and amplifier off. Wait 30 ms, then read CC. One decision only: under 328 mV at the pin (or within 15 mV of it) = 500 mA source |
+| F2 | On a 500 mA source: backlight ≤ 25 %, audio about 8 dB down, no audio during Wi-Fi bursts. Count brownout restarts and step down after one |
+| F3 | Never enable a pull, or drive, GPIO1 or GPIO2 |
+| F4 | Write eFuses only with the radio, audio and backlight off |
+| F5 | Never burn `EFUSE_STRAP_JTAG_SEL`. Burn `EFUSE_VDD_SPI_FORCE` + `TIEH` and `EFUSE_DIS_USB_OTG_DOWNLOAD_MODE` at provisioning |
+| F6 | LRCLK and BCLK start together. SD_MODE low before I2S stops or is re-routed. 16 kHz with BCLK 512 kHz or 1.024 MHz. Left slot. Wait 7.5 ms after enabling |
+| F7 | Audio limited in firmware so the average stays at or below 1.5 W |
+| F8 | Keypad rows open drain, idle rows released. At least 10 µs from driving a row to reading it. A key changes state only after readings that outlast the switch's 5 ms bounce (the tested `sb_keypad` scan: one row per 1 ms, four equal samples per key). Ignore new keys while more than two are down |
+| F9 | Hardware reset of the panel at every start. Read its ID over SDO; report a missing panel |
+| F10 | Backlight PWM ≥ 20 kHz. Dim when idle |
+| F11 | Power-loss-safe storage only: power can fail in any write |
+| F12 | No automatic light sleep on development units; it stops USB flashing |
+| F13 | Factory reset: a two-key chord held at power-up |
+| F14 | Never disable the on-chip watchdogs (UP-009) |
+
+## 9. Pin-by-pin check of the new ICs
+
+**U2 TPS25974LRPWR** (whole datasheet read)
+
+| Item | Limit | Here | Result |
+|---|---|---|---|
+| Pin table p.4 against section 2.2 | 10 pins | All assigned | ok |
+| IN absolute maximum p.5 | 28 V | 26.1 V peak | ok |
+| IN slew p.5 | +100 / −10 V/µs | +54 / −1.4 V/µs at plug-in | ok. A dead short of VBUS at J1 may exceed −10 V/µs: **not covered** |
+| EN, OVLO, PG, PGTH absolute p.5 | 6.5 V | 6.32 / 4.44 / 0 / 0 V at 21 V | ok |
+| EN recommended p.5 | 5 V, or ≥ 350 kΩ on top | 481 kΩ at lowest | ok |
+| OVLO recommended p.5 | 0.5–1.5 V | 1.18 V at 5.5 V | ok in use; 4.44 V only in a fault |
+| dVdt, ITIMER capacitor rating p.5 | VIN + 5 V; 4 V | 50 V | ok |
+| dVdt above 10 nF needs 100 Ω (p.25) | > 10 nF | 10 nF nominal | ok |
+| RILM p.6 | 715–6650 Ω | 3320 Ω | ok |
+| Response times p.8 | TYP only | – | A hard short is limited by the source for a time TI does not bound |
+
+**U3 TPS629210DRLR** (whole datasheet read)
+
+| Item | Limit | Here | Result |
+|---|---|---|---|
+| Pin table p.3 against section 2.3 | 8 pins | All assigned | ok |
+| VIN, EN, MODE p.4 | 17 V rec., 18 V absolute | 5.88 V | ok |
+| Input capacitance p.4 | ≥ 3 µF effective | 4.71 µF | ok |
+| Output capacitance p.4 | 10–100 µF effective | 28–76 µF with the module | ok |
+| Coil p.4 | 1.0, 2.2 or 4.7 µH | 2.2 µH | ok |
+| Current p.4 | 1 A | 0.52 A | ok |
+| R14 p.20 | ≤ 300 kΩ, lower is better | 10 kΩ | ok |
+
+## 10. What paper cannot close
+
+- The buck's droop and overshoot in a Wi-Fi burst. Typical pictures only.
+- Hot-plug peaks: ideal model, no contact bounce.
+- Static discharge into VBUS: 18 V at the eFuse by calculation with ideal parts (budget 2), no datasheet rating. Test it.
+- 500 mA operation: rests on Espressif's typical current.
+- DC in a stalled speaker coil. Visaton gives no DC rating and no tolerance on 7.2 Ω.
+- Soldering the B3W on a multilayer board: checked on the first assembled board.
+- The supervisor may trip as low as 2.871 V; the module's minimum is 3.0 V.
+- A 20 V short from VBUS to D+ or D− inside a damaged plug. The ESD array stands off 5.5 V only.
