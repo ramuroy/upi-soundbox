@@ -27,14 +27,19 @@ table below is the only part that is updated in place; it shows which decisions 
 | UP-015 | Audio: MAX98357A into 8 Ω | Holds, pending schematic review |
 | UP-016 | Keypad: 16 sealed discrete switches | Holds, pending schematic review |
 | UP-017 | Power chain and protection | Holds, pending schematic review |
-| UP-018 | Repository layout: `backend/`, `firmware/`, `hardware/main-board/`, `case/` | Holds, pending owner review |
-| UP-019 | Backend: Python, FastAPI, SQLite, one instance | Holds, pending owner review |
-| UP-020 | Device link: WebSocket over TLS, per-device key, every frame authenticated | Holds, pending owner review |
-| UP-021 | Late and mismatched payments are flagged, never refunded automatically | Holds, pending owner review |
-| UP-022 | Wi-Fi set-up through the device's own access point and on-screen QR codes | Holds, pending owner review |
-| UP-023 | Updates: two slots, signed images, automatic rollback | Holds, pending owner review |
-| UP-024 | Firmware: ESP-IDF in C; device key in eFuse; logic tested on a PC | Holds, pending owner review |
-| UP-025 | Gateway adapters behind one interface, with a built-in mock gateway | Holds, pending owner review |
+| UP-018 | Repository layout: `backend/`, `firmware/`, `hardware/main-board/`, `case/` | Going ahead as recommended (see note); owner may change it |
+| UP-019 | Backend: Python, FastAPI, SQLite, one instance | Going ahead as recommended (see note); owner may change it |
+| UP-020 | Device link: WebSocket over TLS, per-device key, every frame authenticated | Going ahead as recommended (see note); owner may change it |
+| UP-021 | Late and mismatched payments are flagged, never refunded automatically | Going ahead as recommended (see note); owner may change it |
+| UP-022 | Wi-Fi set-up through the device's own access point and on-screen QR codes | Going ahead as recommended (see note); owner may change it |
+| UP-023 | Updates: two slots, signed images, automatic rollback | Going ahead as recommended (see note); owner may change it |
+| UP-024 | Firmware: ESP-IDF in C; device key in eFuse; logic tested on a PC | Going ahead as recommended (see note); owner may change it |
+| UP-025 | Gateway adapters behind one interface, with a built-in mock gateway | Going ahead as recommended (see note); owner may change it |
+
+**Note on "going ahead as recommended".** On 25 December 2026 another of the owner's working
+sessions passed on his instruction to go ahead with recommendations. He has not read these entries
+one by one or confirmed them directly here, so each stays open to change. UP-013 to UP-017 are not
+covered: they still wait for the schematic review.
 
 ## UP-001 · Take real payments through a licensed payment gateway
 

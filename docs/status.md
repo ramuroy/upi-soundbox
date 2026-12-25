@@ -72,8 +72,8 @@ Read alongside this:
 
 ### 25 December 2026
 
-- **Architecture and protocol written**, with test vectors and decisions UP-018 to UP-025, all
-  waiting for the owner's review.
+- **Architecture and protocol written**, with test vectors and decisions UP-018 to UP-025. They
+  are going ahead as recommended, on an instruction from the owner passed on by another session.
 - **Gateway sandboxes tested.** Cashfree worked first-hand. Two limits: its sandbox QR holds a web
   link to a simulator, not a `upi://` string, and what its production QR holds is not verified.
 - **Backend written** (`backend/`): sales, signed notifications counted once, the authenticated
@@ -101,7 +101,8 @@ Read alongside this:
 2. **Cashfree adapter** in the backend. *In progress.*
 3. **ESP-IDF application** around the tested logic: display, audio, Wi-Fi, set-up, updates.
    *In progress.*
-4. **Owner's approval** of the design record and of decisions UP-018 onward.
+4. **Schematic review of UP-013 to UP-017** against the corrected design record. The owner can
+   overrule any recommendation in it.
 5. **Schematic** in KiCad, only when every part's datasheet is in the library.
 6. **PCB layout,** then fabrication and assembly at PCB Power.
 7. **Voice recordings** chosen by ear, then the real voice pack.
@@ -125,7 +126,8 @@ Read alongside this:
 ## Owner action items
 
 - Decide whether the manufacturers' datasheet PDFs may go in this public repository.
-- Review decisions UP-018 to UP-025.
+- UP-018 to UP-025 are going ahead as recommended. Read them in
+  [`decisions.md`](decisions.md) and say if any should change.
 - Create a Cashfree sandbox account when ready (no KYC needed for the sandbox itself).
 - Listen to the voice samples and pick one.
 - Choose where the backend is hosted ([`research/backend-hosting.md`](research/backend-hosting.md)).
