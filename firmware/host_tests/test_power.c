@@ -1019,9 +1019,50 @@ SB_TEST(random_soak_class_only_changes_as_the_rules_allow)
            live_up, live_down);
 }
 
+SB_TEST(readings_near_the_boards_decision_level_count_as_500_ma)
+{
+    static const sb_power_class_t from[] = { SB_POWER_DEFAULT, SB_POWER_1A5, SB_POWER_3A0 };
+    uint32_t pin;
+    size_t i;
+
+    /* The board: half the CC voltage, 328 mV, 15 mV (sb_board.h). */
+    for (pin = 0; pin <= 1200u; pin++) {
+        uint32_t cc = sb_power_cc_from_sense(pin, 2, 1, 328, 15);
+
+        if (pin <= 343u && 2u * pin > SB_POWER_VRD_USB_MAX_MV) {
+            SB_CHECK_EQ_U(cc, SB_POWER_VRD_USB_MAX_MV);
+        } else {
+            SB_CHECK_EQ_U(cc, 2u * pin); /* also every valid 1.5 A and 3 A level */
+        }
+    }
+    /* From any class, a pin at 343 mV ends limited; 350 mV is a true 1.5 A. */
+    for (i = 0; i < sizeof from / sizeof from[0]; i++) {
+        sb_power_t p;
+        sb_ms_t t;
+        uint32_t mv = from[i] == SB_POWER_DEFAULT ? 205u : from[i] == SB_POWER_1A5 ? 465u : 840u;
+
+        SB_CHECK(sb_power_init(&p, NULL));
+        for (t = 0; t < 2000u; t += 5u) {
+            (void)sb_power_sample(&p, sb_power_cc_from_sense(mv, 2, 1, 328, 15), 0, t);
+        }
+        SB_CHECK_EQ_I(sb_power_class(&p), from[i]);
+        for (; t < 4000u; t += 5u) {
+            (void)sb_power_sample(&p, sb_power_cc_from_sense(343, 2, 1, 328, 15), 0, t);
+        }
+        SB_CHECK_EQ_I(sb_power_class(&p), SB_POWER_DEFAULT);
+        for (; t < 6000u; t += 5u) {
+            (void)sb_power_sample(&p, sb_power_cc_from_sense(350, 2, 1, 328, 15), 0, t);
+        }
+        SB_CHECK_EQ_I(sb_power_class(&p), SB_POWER_1A5);
+    }
+    SB_CHECK_EQ_U(sb_power_cc_from_sense(500, 2, 0, 328, 15), 0);
+    SB_CHECK_EQ_U(sb_power_cc_from_sense(UINT32_MAX, 2, 1, 328, 15), UINT32_MAX);
+}
+
 int main(void)
 {
     sb_test_begin("power");
+    SB_RUN(readings_near_the_boards_decision_level_count_as_500_ma);
     SB_RUN(constants_are_table_4_36);
     SB_RUN(plain_thresholds_to_the_millivolt);
     SB_RUN(hysteresis_edges_to_the_millivolt);

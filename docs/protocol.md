@@ -163,9 +163,12 @@ limits in paise), `ttl` (seconds a sale stays open), `lang` (`"en"`, `"hi"` or `
   `{"t":"ack","msg":N}`.
 - After each `welcome`, the server first re-sends every unacknowledged message in `msg` order, then
   sends `ready`.
-- The device stores the highest `msg` it has handled in NVS **before** it sends the `ack`. A
-  message with a `msg` at or below that number is acknowledged again and otherwise ignored, so no
-  payment is announced twice.
+- The device announces the payment, then stores its `msg` in NVS, and only then sends the `ack`. A
+  message with a `msg` at or below the stored number is acknowledged again and otherwise ignored.
+  So a lost connection or a lost `ack` never causes a second announcement.
+- One case is left. If the power fails in the few milliseconds between the announcement starting
+  and the number being stored, the device announces that payment again after the restart. Storing
+  first would have the opposite fault: a payment could go unannounced without anyone knowing.
 - `age` tells the device how old the confirmation is. Up to 600 seconds, the device announces it
   by voice. Older than that, it shows the payment on screen with a short tone and no amount
   announcement, because a late voice announcement would be mistaken for the customer at the

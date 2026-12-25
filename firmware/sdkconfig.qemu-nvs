@@ -1,0 +1,6 @@
+# On top of sdkconfig.qemu: the encrypted NVS of the release build, with its
+# key in the emulator's eFuse block KEY4.
+CONFIG_NVS_ENCRYPTION=y
+CONFIG_NVS_SEC_KEY_PROTECT_USING_HMAC=y
+CONFIG_NVS_SEC_HMAC_EFUSE_KEY_ID=4
+CONFIG_SB_DEV_KEY_IN_NVS=n

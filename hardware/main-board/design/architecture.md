@@ -271,18 +271,18 @@ Labelled round pads on one side. 40 in total.
 | # | Rule |
 |---|---|
 | F1 | Start with backlight and amplifier off. Wait 30 ms, then read CC. One decision only: under 328 mV at the pin (or within 15 mV of it) = 500 mA source |
-| F2 | On a 500 mA source: backlight ≤ 25 %, audio about 8 dB down, no audio during Wi-Fi bursts. Count brownout restarts and step down after one |
+| F2 | On a 500 mA source: backlight ≤ 25 %, audio about 8 dB down. Start each sound 100 ms late, so the radio sends the acknowledgement first, and cap Wi-Fi at 13 dBm. Software cannot keep the radio silent: it answers the access point by itself. Count brownout restarts and step down after one |
 | F3 | Never enable a pull, or drive, GPIO1 or GPIO2 |
 | F4 | Write eFuses only with the radio, audio and backlight off |
 | F5 | Never burn `EFUSE_STRAP_JTAG_SEL`. Burn `EFUSE_VDD_SPI_FORCE` + `TIEH` and `EFUSE_DIS_USB_OTG_DOWNLOAD_MODE` at provisioning |
 | F6 | LRCLK and BCLK start together. SD_MODE low before I2S stops or is re-routed. 16 kHz with BCLK 512 kHz or 1.024 MHz. Left slot. Wait 7.5 ms after enabling |
 | F7 | Audio limited in firmware so the average stays at or below 1.5 W |
 | F8 | Keypad rows open drain, idle rows released. At least 10 µs from driving a row to reading it. A key changes state only after readings that outlast the switch's 5 ms bounce (the tested `sb_keypad` scan: one row per 1 ms, four equal samples per key). Ignore new keys while more than two are down |
-| F9 | Hardware reset of the panel at every start. Read its ID over SDO; report a missing panel |
+| F9 | Hardware reset of the panel at every start. Read its ID over SDO; report a missing panel with an alert tone. Send the picture all the same, so a broken read line does not cost the display |
 | F10 | Backlight PWM ≥ 20 kHz. Dim when idle |
 | F11 | Power-loss-safe storage only: power can fail in any write |
 | F12 | No automatic light sleep on development units; it stops USB flashing |
-| F13 | Factory reset: a two-key chord held at power-up |
+| F13 | Factory reset: Clear and Enter held for 8 s from power-on |
 | F14 | Never disable the on-chip watchdogs (UP-009) |
 
 ## 9. Pin-by-pin check of the new ICs

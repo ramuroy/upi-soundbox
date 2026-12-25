@@ -3,6 +3,8 @@
 .env.*
 !.env.example
 *.pem
+# Public certificates of the authorities the firmware trusts. No private key.
+!/firmware/certs/roots.pem
 *.key
 *.p12
 secrets/

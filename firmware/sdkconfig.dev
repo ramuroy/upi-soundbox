@@ -1,0 +1,6 @@
+# Development boards: no Secure Boot, no flash encryption, nothing burnt into
+# eFuses. The device key may sit in NVS; the screen says so.
+CONFIG_SB_BUILD_DEV=y
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+# Heap and stack figures in the log (sb_health_log).
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y

@@ -2,12 +2,12 @@
 
 *Last updated: 25 December 2026*
 
-**Where things stand.** The backend and the device's logic are written and pass their tests on a
-PC, with a mock gateway and a simulated device. Two paper reviews of the October circuit found
-faults; the corrected design record is written and passes its scripted power budget. No schematic
-is drawn yet. Cashfree's sandbox is the only one where a UPI QR, a simulated payment and a signed
-notification all worked first-hand. No board exists, nothing has run on an ESP32, and no real
-payment has been taken.
+**Where things stand.** The backend and the firmware are written. The firmware runs in an emulator
+against the real backend with a mock gateway: a sale from keypad to announcement, power cuts,
+false servers, Wi-Fi set-up and updates. The circuit was corrected after two paper reviews, and its
+schematic is drawn and checked by script; the independent review comes next. Cashfree's sandbox is
+the only one where a UPI QR, a simulated payment and a signed notification all worked first-hand.
+No board exists, nothing has run on a real ESP32, and no real payment has been taken.
 
 Read alongside this:
 - [`decisions.md`](decisions.md): every decision with its reasons, and a status table.
@@ -94,9 +94,18 @@ Read alongside this:
   [`parts.md`](../hardware/main-board/design/parts.md)), decisions UP-027 to UP-033. All 91 review
   findings are answered one by one, and 70 scripted checks against datasheet limits pass. The input
   protection, the 3.3 V regulator and the speaker all changed.
-- **Datasheet library**: 44 documents, listed with source and checksum in the manifests.
+- **Datasheet library**: 46 documents, listed with source and checksum in the manifests.
   The files themselves are not in the public repository, pending the owner's decision.
 - **Voice sources and hosting compared.** Nobody has listened to the voices yet.
+- **ESP-IDF application written** (`firmware/platform/`, `firmware/main/`; decision UP-034). All
+  configurations build from a clean copy without warnings. In the emulator it passes sales with
+  restarts and power cuts, refuses unknown authorities, wrong host names and wrong keys, and goes
+  through Wi-Fi set-up, updates and a roll-back (`firmware/qemu/results/`). One earlier run failed
+  at a power cut; the fault was in the test, and the run is kept with the explanation.
+- **Schematic drawn** ([PDF](../hardware/main-board/schematic/output/soundbox-main-schematic.pdf)):
+  91 parts, 65 nets. 13 checks compare it with the design record, the datasheets and the firmware's
+  pin map, and catch all 23 faults planted to test them. The author's self-review is in
+  `hardware/main-board/reviews/`.
 
 ---
 
@@ -107,16 +116,14 @@ Read alongside this:
    recommended option in each.
 2. **One real sale in Cashfree's sandbox** with the owner's own sandbox keys
    (`backend/README.md` gives the command).
-3. **ESP-IDF application** around the tested logic: display, audio, Wi-Fi, set-up, updates.
-   *In progress.*
-4. **Schematic** in KiCad from the corrected design record. Every part's datasheet is in the
-   library.
-5. **Schematic review** of UP-013 to UP-017.
-6. **PCB layout,** then fabrication and assembly at PCB Power.
-7. **Voice recordings** chosen by ear, then the real voice pack.
-8. **Case:** the keypad drip island, at least 15 mm clearance around the antenna, the speaker
+3. **Independent schematic review**, which also settles UP-013 to UP-017.
+4. **PCB layout,** then fabrication and assembly at PCB Power.
+5. **Voice recordings** chosen by ear, then the real voice pack.
+6. **Case:** the keypad drip island, at least 15 mm clearance around the antenna, the speaker
    mount and the display cable's path.
-9. **Live demo.** Choose one of the UP-012 options: sandbox only, a real shop pilot, or a
+7. **First board on the bench:** everything under "What only a board can prove" in
+   [`firmware/README.md`](../firmware/README.md).
+8. **Live demo.** Choose one of the UP-012 options: sandbox only, a real shop pilot, or a
    truthfully described account of the owner's own.
 
 ## Open questions

@@ -1,0 +1,32 @@
+# Devices that leave the bench. READ README.md, "Release builds", FIRST:
+# the first start of this build burns eFuses, which cannot be undone.
+CONFIG_SB_BUILD_RELEASE=y
+
+# Secure Boot v2 (RSA-3072). The build does not sign: the signing key is kept
+# offline and is never on the build machine or in this repository.
+CONFIG_SECURE_BOOT=y
+CONFIG_SECURE_BOOT_V2_ENABLED=y
+CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=n
+
+# Flash encryption, AES-256, release mode.
+CONFIG_SECURE_FLASH_ENC_ENABLED=y
+CONFIG_SECURE_FLASH_ENCRYPTION_AES256=y
+CONFIG_SECURE_FLASH_ENCRYPTION_MODE_RELEASE=y
+# ROM download mode only in its "secure" form.
+CONFIG_SECURE_ENABLE_SECURE_ROM_DL_MODE=y
+
+# NVS encryption with a key derived from eFuse block KEY4 (sb_board.h).
+CONFIG_NVS_ENCRYPTION=y
+CONFIG_NVS_SEC_KEY_PROTECT_USING_HMAC=y
+CONFIG_NVS_SEC_HMAC_EFUSE_KEY_ID=4
+
+# An older image with a known weakness cannot be put back.
+CONFIG_BOOTLOADER_APP_ANTI_ROLLBACK=y
+CONFIG_BOOTLOADER_APP_SECURE_VERSION=0
+
+# Nothing useful to a stranger on the serial port: warnings only, and no
+# register or stack dump after a crash.
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
+CONFIG_ESP_SYSTEM_PANIC_SILENT_REBOOT=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y

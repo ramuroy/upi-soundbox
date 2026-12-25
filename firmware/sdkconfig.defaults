@@ -1,0 +1,50 @@
+# Settings common to every build. build.sh adds sdkconfig.dev, sdkconfig.qemu
+# or sdkconfig.release on top.
+CONFIG_IDF_TARGET="esp32s3"
+
+# Module: ESP32-S3-WROOM-1-N16. 16 MB flash, no PSRAM.
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_OFFSET=0x10000
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# The keypad is scanned every millisecond from a task.
+CONFIG_FREERTOS_HZ=1000
+
+# Watchdogs (decision UP-009: the firmware never disables them).
+# ESP-IDF switches the RTC watchdog off before app_main() unless this odd-
+# sounding option is set: with it the RTC watchdog stays on, and the app task
+# feeds it (platform/sb_health).
+CONFIG_BOOTLOADER_WDT_ENABLE=y
+CONFIG_BOOTLOADER_WDT_DISABLE_IN_USER_CODE=y
+CONFIG_BOOTLOADER_WDT_TIME_MS=15000
+CONFIG_ESP_INT_WDT=y
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=8
+
+# A stack that overflows must stop the device, not corrupt it.
+CONFIG_COMPILER_STACK_CHECK_MODE_NORM=y
+CONFIG_FREERTOS_WATCHPOINT_END_OF_STACK=y
+
+# No core dumps: they would hold keys (see partitions.csv).
+CONFIG_ESP_COREDUMP_ENABLE_TO_NONE=y
+
+# Updates: two slots, and back to the old one unless the new one proves itself.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# TLS. Certificate dates are checked; the clock is set before the first
+# connection. The trust roots are the ones in certs/, not ESP-IDF's bundle.
+CONFIG_MBEDTLS_HAVE_TIME_DATE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=n
+CONFIG_MBEDTLS_SSL_PROTO_TLS1_3=y
+CONFIG_ESP_TLS_INSECURE=n
+CONFIG_ESP_HTTP_CLIENT_ENABLE_HTTPS=y
+
+# Wi-Fi credentials are kept in this project's own NVS entries only.
+CONFIG_ESP_WIFI_NVS_ENABLED=n
+CONFIG_LWIP_LOCAL_HOSTNAME="soundbox"
+# Phones send long headers to the set-up page.
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048

@@ -1,0 +1,11 @@
+016. Erased , Namespace Index: 004, Type: uint64_t  , Span: 001, Chunk Index: 255, CRC32: b9ec317b | msg: 1
+017. Erased , Namespace Index: 004, Type: uint64_t  , Span: 001, Chunk Index: 255, CRC32: 37633698 | msg: 2
+018. Erased , Namespace Index: 004, Type: uint64_t  , Span: 001, Chunk Index: 255, CRC32: fbc93606 | msg: 3
+019. Erased , Namespace Index: 004, Type: uint64_t  , Span: 001, Chunk Index: 255, CRC32: f10c3f1f | msg: 4
+020. Erased , Namespace Index: 004, Type: uint64_t  , Span: 001, Chunk Index: 255, CRC32: 3da63f81 | msg: 5
+021. Erased , Namespace Index: 004, Type: uint64_t  , Span: 001, Chunk Index: 255, CRC32: b3293862 | msg: 6
+022. Erased , Namespace Index: 004, Type: uint64_t  , Span: 001, Chunk Index: 255, CRC32: 7f8338fc | msg: 7
+023. Erased , Namespace Index: 004, Type: uint64_t  , Span: 001, Chunk Index: 255, CRC32: a6a32a50 | msg: 8
+024. Erased , Namespace Index: 004, Type: uint64_t  , Span: 001, Chunk Index: 255, CRC32: 6a092ace | msg: 9
+025. Erased , Namespace Index: 004, Type: uint64_t  , Span: 001, Chunk Index: 255, CRC32: e4862d2d | msg: 10
+026. Written, Namespace Index: 004, Type: uint64_t  , Span: 001, Chunk Index: 255, CRC32: 282c2db3 | msg: 11

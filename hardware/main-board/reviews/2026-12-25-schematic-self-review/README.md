@@ -133,7 +133,8 @@ drawings by geometry; see [`display-connector.pdf`](../../schematic/drawings/dis
    order and match the picture.
 2. **KOA and Susumu land patterns.** The library has none for these resistors. KiCad's 0603 and 1206 pads are used.
 3. **Module ground pad.** KiCad's footprint has one 3.9 mm square; Espressif draws nine 0.9 mm squares, 3.7 mm overall.
-4. **Amplifier land pattern.** ADI 90-0031 rev C was read on ADI's site. The file is not in the datasheet library yet.
+4. **Amplifier land pattern.** Closed: ADI 90-0031 rev C is now in the datasheet library, and the footprint has its
+   dimensions.
 5. **TPS25974L behaviour with PG and PGTH at ground.** Inside the ratings on p.5; TI does not describe it as a
    recommended connection for unused pins.
 6. Values, tolerances and currents were not calculated again here. They stand on the design record and its two paper

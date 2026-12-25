@@ -1,0 +1,38 @@
+date: 2026-12-25T07:37:05+05:30
+command: qemu/run.py test sale impostors efuse release-store setup update
+emulator: QEMU emulator version 9.2.2 (esp_develop_9.2.2_20260417)
+firmware: qemu 0.1.0 sha256 56e150a7ebaa8fa2e425ee21335070f4bf3da62c7779128df441928fe21351ab, qemu-next 0.1.0-next sha256 238d331741315649691e93ec89800eb22241a7d2b655b485fefbcf51cc217c4b, qemu-nvs 0.1.0 sha256 28a44929aa62c74bc5b10a41e1829e8c691e6a81a3a37bfcdd520930cdb4cb56
+
+[sale]
+ok: handshake over TLS, the server's proof checked
+ok: 1 5 0 Enter: the QR of a sale of 150.00 is on the screen
+ok: paid: announced once, with 5 clips and a tone
+ok: backend restarted: the device came back by itself, nothing announced again
+ok: power cut after the announcement: not announced again
+ok: paid while the device was off: announced when it came back
+ok: 10 power cuts 0 to 60 ms after an announcement: none lost, none repeated once its number was stored; 3 repeated because the cut came before that
+[impostors]
+ok: a certificate from an unknown authority: refused
+ok: the trusted authority, but a certificate for another address: refused
+ok: the right certificate again: connected
+ok: a device with a wrong key: no session, and the screen says so
+[efuse]
+ok: device key only in the emulated, read-protected eFuse block KEY3: handshake good
+[release-store]
+ok: encrypted NVS image, its key in eFuse block KEY4: identity read
+ok: Wi-Fi password stored, used after a power cut, and not readable in the flash
+ok: no NVS key in the eFuses: the screen says so, and the firmware burns nothing
+[setup]
+ok: no Wi-Fi stored: set-up opened by itself, the page lists the networks
+ok: a form without the page's token: refused
+ok: a network that is not there: said on the screen, set-up stays open
+ok: the right network: joined, connected, the page is gone
+ok: after a power cut: joins by itself
+ok: factory-reset chord: Wi-Fi forgotten, set-up open, identity kept
+[update]
+ok: one flipped bit in the download: not installed
+ok: the good file: 0.1.0-next installed, started, confirmed after its first READY
+ok: after a power cut: still the new version
+ok: a new version without a connection for 5 minutes: rolled back by itself
+ok: no key and no Wi-Fi password in any log, no crash, no watchdog
+PASS

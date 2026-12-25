@@ -295,6 +295,17 @@ const char *sb_power_status_string(sb_power_class_t cls);
 uint32_t sb_power_current_limit_ma(sb_power_class_t cls);
 
 /*
+ * The CC voltage behind a resistor divider: sense_mv * num / den, for
+ * sb_power_sample(). The board decides between "500 mA" and "more" at
+ * decide_mv on the divided pin, and a reading less than or exactly dead_mv
+ * above that level is not trusted: it is given back as the highest valid
+ * "500 mA" voltage. The error is then always on the side of drawing less.
+ * den = 0 gives 0 (nothing advertised, limited).
+ */
+uint32_t sb_power_cc_from_sense(uint32_t sense_mv, uint32_t num, uint32_t den,
+                                uint32_t decide_mv, uint32_t dead_mv);
+
+/*
  * The level of one pin from a reading and the pin's previous level (this is
  * where the hysteresis is). Exposed for tests and diagnostics.
  */

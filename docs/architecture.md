@@ -225,24 +225,18 @@ to use is the owner's choice** (it has a monthly cost) and is not decided here.
 
 ### 6.2 Components
 
-| Component | Job | Tested on a PC? |
-|---|---|---|
-| `board` | Pin map (hardware report, section 1.5), driver set-up | |
-| `keypad` | Scans the 4×4 matrix one row at a time, debounces (the switches bounce up to 5 ms) | Debounce logic: yes |
-| `amount` | Turns key presses into an amount in paise, with limits | Yes |
-| `display` | ST7789 over SPI, drawn in strips so no full frame buffer is needed | |
-| `ui` | Screens: amount entry, QR, paid, errors, menu | Layout arithmetic: yes |
-| `qrgen` | QR encoding of the `upi://` string (a small open-source encoder) | Yes |
-| `voice` | Turns an amount into a list of clips in English and Hindi; plays clips from the voice-pack partition over I2S | Clip sequence: yes |
-| `link` | The device link: WebSocket, handshake, tags, reliable messages | Framing and tags: yes, against the test vectors |
-| `sale` | The sale state machine (section 6.3) | Yes |
-| `net` | Wi-Fi station, first-time set-up (section 6.5), time sync | |
-| `power` | Reads the CC pins and applies the weak-source limits (UP-008) | Classification: yes |
-| `update` | A/B firmware and voice-pack updates (section 6.6) | |
-| `health` | Reset reason, watchdogs (UP-009), status reports | |
+The firmware is in two halves:
 
-Everything that is pure logic is written without hardware calls so it can be compiled and tested
-on a PC. That is the only testing possible before a board exists, and it stays useful afterwards.
+- **Logic, without hardware calls** (`firmware/components/`), compiled and tested on a PC: amount
+  entry, key debouncing, QR layout, screens, menu, clip sequence, sound samples, device link, sale
+  state machine, set-up steps, power class, update rules.
+- **Hardware and system services** (`firmware/platform/`): panel, amplifier, key pins, USB source
+  sensing, Wi-Fi and set-up page, WebSocket over TLS, storage, device key, updates, watchdogs.
+
+The full lists, the tasks and which one may call what are in
+[`firmware/README.md`](../firmware/README.md). The whole firmware also runs in an emulator against
+the real backend. Until a board exists that is the only testing possible, and it stays useful
+afterwards.
 
 ### 6.3 Sale state machine on the device
 
@@ -284,7 +278,10 @@ Two different things are set up, at two different times.
 1. Generate the device ID and `K_dev` on the PC.
 2. Register them with the backend (`soundboxctl device add`).
 3. Write the device ID and backend host name to NVS, and burn `K_dev` into its eFuse block.
-4. Enable Secure Boot and flash encryption (release builds only).
+4. For release builds, burn the signing-key digests and the NVS key as well, **before the first
+   start**. The first start then switches on Secure Boot and flash encryption by itself.
+
+The exact steps are in [`firmware/README.md`](../firmware/README.md), "Release builds".
 
 Burning eFuses cannot be undone. Development builds keep `K_dev` in NVS so that a board can be
 re-used; that mode is a compile-time option and prints a warning on the screen at start-up.
@@ -302,6 +299,14 @@ re-used; that mode is a compile-time option and prints a warning on the screen a
   Wi-Fi password on the device is not practical.
 - The access point's password is new each time and is only ever shown on the device's own screen,
   so only someone standing at the device can use it.
+- The form carries a random token that is only in the page, and the page answers only callers on
+  the device's own access point.
+- The network is stored as soon as the device has an address on it, even if the backend does not
+  answer: the shop's internet may be down that day.
+- Opened from the menu, set-up closes after 10 minutes without use. With no Wi-Fi stored it stays
+  open, because the device can do nothing else.
+- **Factory reset:** Clear and Enter held for 8 seconds from power-on. It erases the Wi-Fi and menu
+  settings, and keeps the device's identity and the number of the last payment message.
 
 ### 6.6 Updates (UP-023)
 
@@ -311,10 +316,11 @@ re-used; that mode is a compile-time option and prints a warning on the screen a
 - **Rollback.** A new image must complete a device-link handshake within 5 minutes of its first
   start. If it doesn't, the bootloader goes back to the previous slot. An anti-rollback counter in
   eFuse stops an attacker installing an older, vulnerable image.
-- **When.** Only in `IDLE`, never during a sale, and only after the shopkeeper confirms on the
-  device or at a set quiet hour.
-- **Voice pack.** Two slots as well; a new pack is written to the unused slot and switched to
-  only when its checksum is right.
+- **When.** Only in `IDLE`, never during a sale, and only after the shopkeeper confirms in the
+  menu, or between 03:00 and 04:00 Indian time after 10 idle minutes.
+- **Voice pack.** Two slots as well. Of the packs whose checksum is right, the device plays the one
+  with the higher version. The protocol has no message for sending a new pack yet, so packs are
+  written at the bench.
 
 ## 7. Device security
 
@@ -327,10 +333,11 @@ re-used; that mode is a compile-time option and prints a warning on the screen a
 | ROM download mode set to secure; JTAG disabled | Re-flashing or debugging a deployed device over USB |
 | Watchdogs never disabled (UP-009) | A hung device staying hung |
 
-- **eFuse key blocks.** The ESP32-S3 has six. Planned use: one for the Secure Boot key digest,
-  two for the 256-bit flash-encryption key, one for `K_dev`, one for NVS encryption, one spare
-  (a second Secure Boot key digest, so the signing key can be replaced). This allocation is to be
-  checked against the ESP-IDF security guide when the release configuration is written.
+- **eFuse key blocks.** The ESP32-S3 has six, and all are used: KEY0 the digest of the signing key,
+  KEY1 and KEY2 the 256-bit flash-encryption key, KEY3 `K_dev`, KEY4 the NVS key, KEY5 the digest
+  of a spare signing key, so the first can be replaced. The order matters: KEY5 cannot hold a
+  flash-encryption key on this chip, and the first start revokes every digest slot that is still
+  empty. None of this has been tried on a chip yet.
 - **The signing key** for firmware lives offline with the owner. It is never in this repository
   and never on the backend.
 

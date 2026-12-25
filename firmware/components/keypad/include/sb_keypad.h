@@ -8,7 +8,8 @@
  *
  * THE MATRIX
  *   4 row lines (outputs) and 4 column lines (inputs). Each column has an
- *   external 2.7 kOhm pull-up to 3V3. A key connects its row to its column.
+ *   external 2.2 kOhm pull-up to 3V3, and every line has 49.9 Ohm in series
+ *   at the chip. A key connects its row to its column.
  *   One row at a time is driven low. A column that reads low has a closed
  *   key in the driven row. There are no diodes in the matrix.
  *
@@ -28,7 +29,9 @@
  *           sb_keypad_scan() returned.
  *      If the row is driven and read inside one tick instead, wait at least
  *      SB_KEYPAD_SETTLE_US after driving it. (The column rises through
- *      2.7 kOhm into well under 100 pF: a time constant below 0.3 us.)
+ *      2.2 kOhm + 49.9 Ohm into well under 100 pF: a time constant below
+ *      0.23 us, and 5 of them are 1.2 us. It falls through two times
+ *      49.9 Ohm, far faster.)
  *   4. Take the events out with sb_keypad_pop(), in the same task or with
  *      the scan call locked out. This component has no locking of its own.
  *

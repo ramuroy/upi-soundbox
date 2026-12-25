@@ -1,0 +1,426 @@
+### power on
+Adding SPI flash device
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x13cc
+load:0x403c8700,len:0xd8c
+load:0x403cb700,len:0x2f40
+entry 0x403c88f8
+I (28) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (29) boot: compile time Dec 25 2026 07:21:06
+I (34) boot: chip revision: v0.0
+I (36) boot.esp32s3: Boot SPI Speed : 80MHz
+I (36) boot.esp32s3: SPI Mode       : SLOW READ
+I (36) boot.esp32s3: SPI Flash Size : 16MB
+I (42) boot: Partition Table:
+I (42) boot: ## Label            Usage          Type ST Offset   Length
+I (43) boot:  0 nvs              WiFi data        01 02 00011000 00010000
+I (43) boot:  1 otadata          OTA data         01 00 00021000 00002000
+I (44) boot:  2 phy_init         RF data          01 01 00023000 00001000
+I (44) boot:  3 ota_0            OTA app          00 10 00030000 00300000
+I (44) boot:  4 ota_1            OTA app          00 11 00330000 00300000
+I (45) boot:  5 audio_a          Unknown data     01 40 00630000 00400000
+I (45) boot:  6 audio_b          Unknown data     01 41 00a30000 00400000
+I (47) boot: No factory image, trying OTA 0
+I (48) esp_image: segment 0: paddr=00030020 vaddr=3c080020 size=274a4h (160932) map
+I (78) esp_image: segment 1: paddr=000574cc vaddr=3fc90800 size=033b8h ( 13240) load
+I (82) esp_image: segment 2: paddr=0005a88c vaddr=40374000 size=0578ch ( 22412) load
+I (89) esp_image: segment 3: paddr=00060020 vaddr=42000020 size=7419ch (475548) map
+I (175) esp_image: segment 4: paddr=000d41c4 vaddr=4037978c size=06fa4h ( 28580) load
+I (183) esp_image: segment 5: paddr=000db170 vaddr=50000000 size=00024h (    36) load
+I (186) boot: Loaded app from partition at offset 0x30000
+I (188) boot: Set actual ota_seq=1 in otadata[0]
+W (406) rtcinit: o_code calibration fail
+
+I (208) cpu_start: Multicore app
+I (220) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (223) cpu_start: Pro cpu start user code
+I (223) cpu_start: cpu freq: 160000000 Hz
+I (223) app_init: Application information:
+I (223) app_init: Project name:     upi-soundbox
+I (223) app_init: App version:      0.1.0
+I (223) app_init: Compile time:     Dec 25 2026 07:20:55
+I (224) app_init: ELF file SHA256:  d34c66555...
+I (224) app_init: ESP-IDF:          v6.1.1
+I (224) efuse_init: Min chip rev:     v0.0
+I (224) efuse_init: Max chip rev:     v0.99
+I (224) efuse_init: Chip rev:         v0.0
+I (225) heap_init: Initializing. RAM available for dynamic allocation:
+I (225) heap_init: At 3FC9C0F0 len 0004D620 (309 KiB): RAM
+I (225) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (225) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (225) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (231) spi_flash: detected chip: issi
+I (231) spi_flash: flash io: dio
+I (233) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (234) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (241) main_task: Started on CPU0
+I (260) main_task: Calling app_main()
+I (265) main: soundbox 0.1.0, last start: power on
+W (267) main: DEVELOPMENT BUILD: not for use in a shop
+W (460) devkey: DEVELOPMENT: the device key is in NVS, not protected
+I (463) screen: QEMU: backlight 25 %
+I (464) net: QEMU: transmit power limited
+I (466) main_task: Returned from app_main()
+I (650) screen: QEMU: backlight 100 %
+I (651) net: QEMU: transmit power full
+I (652) source: USB source class 2 (CC1 930 mV, CC2 0 mV)
+I (861) speaker: audio_a: good (0), version 0
+I (873) speaker: audio_b: empty (3), version 0
+I (908) app: device 984658f7ee4abd48, last message 0
+I (1482) esp_eth.netif.netif_glue: 52:54:00:12:34:56
+I (1485) esp_eth.netif.netif_glue: ethernet attached to netif
+E (1591) esp_eth: esp_eth_ioctl(545): add mac address to filter not supported
+E (1591) esp_eth.netif.netif_glue: eth_set_mac_filter(56): failed to add mac filter
+E (1593) esp_netif_lwip: Failed to add multicast filter for IPv4
+E (1593) esp_eth: esp_eth_ioctl(545): add mac address to filter not supported
+E (1595) esp_eth.netif.netif_glue: eth_set_mac_filter(56): failed to add mac filter
+E (1597) esp_netif_lwip: Failed to add multicast filter for IPv6
+I (1602) net: QEMU: joining "qemu"
+I (1608) health: heap: 297504 bytes free, 297504 at the lowest, largest block 253952
+I (1612) health: stack: tcpip, 1976 bytes never used
+I (1612) health: stack: app, 6044 bytes never used
+I (1613) health: stack: screen, 3296 bytes never used
+I (1613) health: stack: IDLE1, 768 bytes never used
+I (1614) health: stack: IDLE0, 884 bytes never used
+I (1614) health: stack: speaker, 3292 bytes never used
+I (1614) health: stack: keypad, 2140 bytes never used
+I (1615) health: stack: source, 1604 bytes never used
+I (1616) health: stack: Tmr Svc, 1308 bytes never used
+I (1616) health: stack: ws, 3156 bytes never used
+I (1617) health: stack: emac_rx, 3340 bytes never used
+I (1618) health: stack: ipc1, 488 bytes never used
+I (1619) health: stack: ipc0, 536 bytes never used
+I (1619) health: stack: sys_evt, 1524 bytes never used
+I (1620) health: stack: esp_timer, 3360 bytes never used
+I (1624) screen: QEMU: UPI Soundbox | No Wi-Fi | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (1626) screen: QEMU: backlight 100 %
+I (2628) esp_netif_handlers: eth ip: 10.0.2.15, mask: 255.255.255.0, gw: 10.0.2.2
+I (2631) app: network is up
+I (2638) screen: QEMU: UPI Soundbox | Connecting... | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (6242) app: connection 1: connecting
+I (6261) websocket_client: Started
+I (9191) app: READY: the server is verified, no open sale
+I (9210) screen: QEMU: My Shop | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (9227) app: update offered: 0.1.0-next
+I (9229) screen: QEMU: My Shop | Enter amount | ₹0 | Enter: show QR | Menu: update available | DEV BUILD: KEY NOT PROTECTED
+I (9230) keys: QEMU: key 'M'
+I (9232) screen: QEMU: Menu |  1 Volume |  2 Language |  3 Wi-Fi set-up |  4 Device info |  5 Install update | Cancel: back
+I (9379) keys: QEMU: key '5'
+I (9381) screen: QEMU: Update | 0.1.0-next | Takes a few minutes. No sale | can be made meanwhile. Keep | the power connected. | Enter: install | Cancel: back
+I (9529) keys: QEMU: key 'E'
+I (9530) ota: installing version 0.1.0-next, 700864 bytes
+I (9530) screen: QEMU: Installing 0 % | Keep the power | connected. Cancel | stops it.
+I (10231) health: heap: 207948 bytes free, 207468 at the lowest, largest block 167936
+I (10232) health: stack: app, 5692 bytes never used
+I (10233) health: stack: ws_client, 3140 bytes never used
+I (10234) health: stack: ota, 4244 bytes never used
+I (10234) health: stack: IDLE0, 772 bytes never used
+I (10235) health: stack: IDLE1, 768 bytes never used
+I (10236) health: stack: tcpip, 1832 bytes never used
+I (10237) health: stack: keypad, 1960 bytes never used
+I (10237) health: stack: screen, 2112 bytes never used
+I (10238) health: stack: speaker, 3292 bytes never used
+I (10239) health: stack: source, 1604 bytes never used
+I (10239) health: stack: sys_evt, 1448 bytes never used
+I (10240) health: stack: ipc1, 488 bytes never used
+I (10241) health: stack: ipc0, 536 bytes never used
+I (10242) health: stack: ws, 1684 bytes never used
+I (10242) health: stack: emac_rx, 2944 bytes never used
+I (10243) health: stack: esp_timer, 3348 bytes never used
+I (10243) health: stack: Tmr Svc, 1308 bytes never used
+I (12510) screen: QEMU: Installing 5 % | Keep the power | connected. Cancel | stops it.
+I (12734) screen: QEMU: Installing 10 % | Keep the power | connected. Cancel | stops it.
+I (12903) screen: QEMU: Installing 15 % | Keep the power | connected. Cancel | stops it.
+I (13131) screen: QEMU: Installing 20 % | Keep the power | connected. Cancel | stops it.
+I (13234) screen: QEMU: Installing 25 % | Keep the power | connected. Cancel | stops it.
+I (13357) screen: QEMU: Installing 30 % | Keep the power | connected. Cancel | stops it.
+I (13502) screen: QEMU: Installing 35 % | Keep the power | connected. Cancel | stops it.
+I (13771) screen: QEMU: Installing 40 % | Keep the power | connected. Cancel | stops it.
+I (14023) screen: QEMU: Installing 45 % | Keep the power | connected. Cancel | stops it.
+I (14285) screen: QEMU: Installing 50 % | Keep the power | connected. Cancel | stops it.
+I (14522) screen: QEMU: Installing 55 % | Keep the power | connected. Cancel | stops it.
+I (14771) screen: QEMU: Installing 60 % | Keep the power | connected. Cancel | stops it.
+I (15132) screen: QEMU: Installing 65 % | Keep the power | connected. Cancel | stops it.
+I (15362) screen: QEMU: Installing 70 % | Keep the power | connected. Cancel | stops it.
+I (15589) screen: QEMU: Installing 75 % | Keep the power | connected. Cancel | stops it.
+I (15807) screen: QEMU: Installing 80 % | Keep the power | connected. Cancel | stops it.
+I (16048) screen: QEMU: Installing 85 % | Keep the power | connected. Cancel | stops it.
+I (16248) screen: QEMU: Installing 90 % | Keep the power | connected. Cancel | stops it.
+I (16511) screen: QEMU: Installing 95 % | Keep the power | connected. Cancel | stops it.
+I (16747) screen: QEMU: Installing 100 % | Keep the power | connected. Cancel | stops it.
+W (16762) ota: not installed: SHA-256 does not match
+I (16764) keys: QEMU: key 'M'
+I (16765) screen: QEMU: My Shop | Enter amount | ₹0 | Enter: show QR | Menu: update available | DEV BUILD: KEY NOT PROTECTED
+I (16767) screen: QEMU: Menu |  1 Volume |  2 Language |  3 Wi-Fi set-up |  4 Device info |  5 Install update | Cancel: back
+I (16914) keys: QEMU: key '5'
+I (16916) screen: QEMU: Update | 0.1.0-next | Takes a few minutes. No sale | can be made meanwhile. Keep | the power connected. | Enter: install | Cancel: back
+I (17065) keys: QEMU: key 'E'
+I (17066) screen: QEMU: Installing 0 % | Keep the power | connected. Cancel | stops it.
+I (17066) ota: installing version 0.1.0-next, 700864 bytes
+I (19755) screen: QEMU: Installing 5 % | Keep the power | connected. Cancel | stops it.
+I (20091) screen: QEMU: Installing 10 % | Keep the power | connected. Cancel | stops it.
+I (20298) screen: QEMU: Installing 15 % | Keep the power | connected. Cancel | stops it.
+I (20440) screen: QEMU: Installing 20 % | Keep the power | connected. Cancel | stops it.
+I (20713) screen: QEMU: Installing 25 % | Keep the power | connected. Cancel | stops it.
+I (21034) screen: QEMU: Installing 30 % | Keep the power | connected. Cancel | stops it.
+I (21281) screen: QEMU: Installing 35 % | Keep the power | connected. Cancel | stops it.
+I (21542) screen: QEMU: Installing 40 % | Keep the power | connected. Cancel | stops it.
+I (21822) screen: QEMU: Installing 45 % | Keep the power | connected. Cancel | stops it.
+I (22191) screen: QEMU: Installing 50 % | Keep the power | connected. Cancel | stops it.
+I (22417) screen: QEMU: Installing 55 % | Keep the power | connected. Cancel | stops it.
+I (22654) screen: QEMU: Installing 60 % | Keep the power | connected. Cancel | stops it.
+I (22919) screen: QEMU: Installing 65 % | Keep the power | connected. Cancel | stops it.
+I (23150) screen: QEMU: Installing 70 % | Keep the power | connected. Cancel | stops it.
+I (23420) screen: QEMU: Installing 75 % | Keep the power | connected. Cancel | stops it.
+I (23642) screen: QEMU: Installing 80 % | Keep the power | connected. Cancel | stops it.
+I (24083) screen: QEMU: Installing 85 % | Keep the power | connected. Cancel | stops it.
+I (24455) screen: QEMU: Installing 90 % | Keep the power | connected. Cancel | stops it.
+I (24908) screen: QEMU: Installing 95 % | Keep the power | connected. Cancel | stops it.
+I (25203) screen: QEMU: Installing 100 % | Keep the power | connected. Cancel | stops it.
+I (25207) esp_image: segment 0: paddr=00330020 vaddr=3c080020 size=274a4h (160932) map
+I (25271) esp_image: segment 1: paddr=003574cc vaddr=3fc90800 size=033b8h ( 13240)
+I (25276) esp_image: segment 2: paddr=0035a88c vaddr=40374000 size=0578ch ( 22412)
+I (25283) esp_image: segment 3: paddr=00360020 vaddr=42000020 size=7419ch (475548) map
+I (25425) esp_image: segment 4: paddr=003d41c4 vaddr=4037978c size=06fa4h ( 28580)
+I (25443) esp_image: segment 5: paddr=003db170 vaddr=50000000 size=00024h (    36)
+I (25456) esp_image: segment 0: paddr=00330020 vaddr=3c080020 size=274a4h (160932) map
+I (25497) esp_image: segment 1: paddr=003574cc vaddr=3fc90800 size=033b8h ( 13240)
+I (25504) esp_image: segment 2: paddr=0035a88c vaddr=40374000 size=0578ch ( 22412)
+I (25512) esp_image: segment 3: paddr=00360020 vaddr=42000020 size=7419ch (475548) map
+I (25608) esp_image: segment 4: paddr=003d41c4 vaddr=4037978c size=06fa4h ( 28580)
+I (25621) esp_image: segment 5: paddr=003db170 vaddr=50000000 size=00024h (    36)
+I (25639) ota: installed
+I (25679) app: connection 1: closing with 1000
+W (25716) transport_base: poll_connection_closed: unexpected data readable on socket=54
+W (25716) websocket_client: Connection terminated while waiting for clean TCP close
+W (26179) health: restarting: the update starts
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x13cc
+load:0x403c8700,len:0xd8c
+load:0x403cb700,len:0x2f40
+entry 0x403c88f8
+I (13541) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (13543) boot: compile time Dec 25 2026 07:21:06
+I (13553) boot: chip revision: v0.0
+I (13555) boot.esp32s3: Boot SPI Speed : 80MHz
+I (13556) boot.esp32s3: SPI Mode       : SLOW READ
+I (13556) boot.esp32s3: SPI Flash Size : 16MB
+I (13566) boot: Partition Table:
+I (13566) boot: ## Label            Usage          Type ST Offset   Length
+I (13567) boot:  0 nvs              WiFi data        01 02 00011000 00010000
+I (13568) boot:  1 otadata          OTA data         01 00 00021000 00002000
+I (13569) boot:  2 phy_init         RF data          01 01 00023000 00001000
+I (13569) boot:  3 ota_0            OTA app          00 10 00030000 00300000
+I (13570) boot:  4 ota_1            OTA app          00 11 00330000 00300000
+I (13570) boot:  5 audio_a          Unknown data     01 40 00630000 00400000
+I (13570) boot:  6 audio_b          Unknown data     01 41 00a30000 00400000
+I (13584) esp_image: segment 0: paddr=00330020 vaddr=3c080020 size=274a4h (160932) map
+I (13606) esp_image: segment 1: paddr=003574cc vaddr=3fc90800 size=033b8h ( 13240) load
+I (13610) esp_image: segment 2: paddr=0035a88c vaddr=40374000 size=0578ch ( 22412) load
+I (13635) esp_image: segment 3: paddr=00360020 vaddr=42000020 size=7419ch (475548) map
+I (13725) esp_image: segment 4: paddr=003d41c4 vaddr=4037978c size=06fa4h ( 28580) load
+I (13749) esp_image: segment 5: paddr=003db170 vaddr=50000000 size=00024h (    36) load
+I (13753) boot: Loaded app from partition at offset 0x330000
+I (13774) cpu_start: Multicore app
+I (13788) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (13791) cpu_start: Pro cpu start user code
+I (13791) cpu_start: cpu freq: 160000000 Hz
+I (13793) app_init: Application information:
+I (13793) app_init: Project name:     upi-soundbox
+I (13793) app_init: App version:      0.1.0-next
+I (13793) app_init: Compile time:     Dec 25 2026 07:22:00
+I (13793) app_init: ELF file SHA256:  8a22f3455...
+I (13794) app_init: ESP-IDF:          v6.1.1
+I (13794) efuse_init: Min chip rev:     v0.0
+I (13794) efuse_init: Max chip rev:     v0.99
+I (13794) efuse_init: Chip rev:         v0.0
+I (13794) heap_init: Initializing. RAM available for dynamic allocation:
+I (13795) heap_init: At 3FC9C0F0 len 0004D620 (309 KiB): RAM
+I (13795) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (13795) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (13795) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (13801) spi_flash: detected chip: issi
+I (13801) spi_flash: flash io: dio
+I (13803) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (13804) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (13811) main_task: Started on CPU0
+I (13823) main_task: Calling app_main()
+I (13829) main: soundbox 0.1.0-next, last start: restart
+W (13831) main: DEVELOPMENT BUILD: not for use in a shop
+W (14111) devkey: DEVELOPMENT: the device key is in NVS, not protected
+I (14116) screen: QEMU: backlight 25 %
+I (14116) net: QEMU: transmit power limited
+I (14119) main_task: Returned from app_main()
+I (14301) screen: QEMU: backlight 100 %
+I (14302) net: QEMU: transmit power full
+I (14305) source: USB source class 2 (CC1 930 mV, CC2 0 mV)
+I (14588) speaker: audio_a: good (0), version 0
+I (14600) speaker: audio_b: empty (3), version 0
+I (14637) app: device 984658f7ee4abd48, last message 0
+I (15237) esp_eth.netif.netif_glue: 52:54:00:12:34:56
+I (15239) esp_eth.netif.netif_glue: ethernet attached to netif
+E (15345) esp_eth: esp_eth_ioctl(545): add mac address to filter not supported
+E (15347) esp_eth.netif.netif_glue: eth_set_mac_filter(56): failed to add mac filter
+E (15348) esp_netif_lwip: Failed to add multicast filter for IPv4
+E (15352) esp_eth: esp_eth_ioctl(545): add mac address to filter not supported
+E (15352) esp_eth.netif.netif_glue: eth_set_mac_filter(56): failed to add mac filter
+E (15353) esp_netif_lwip: Failed to add multicast filter for IPv6
+I (15353) net: QEMU: joining "qemu"
+I (15364) health: heap: 297440 bytes free, 297440 at the lowest, largest block 253952
+I (15365) health: stack: tcpip, 2024 bytes never used
+I (15366) health: stack: app, 6044 bytes never used
+I (15366) health: stack: screen, 3040 bytes never used
+I (15367) health: stack: IDLE1, 768 bytes never used
+I (15368) health: stack: IDLE0, 808 bytes never used
+I (15368) health: stack: speaker, 3292 bytes never used
+I (15369) health: stack: keypad, 1968 bytes never used
+I (15370) health: stack: source, 1764 bytes never used
+I (15371) health: stack: Tmr Svc, 1308 bytes never used
+I (15373) health: stack: ws, 3156 bytes never used
+I (15374) health: stack: emac_rx, 3340 bytes never used
+I (15374) health: stack: ipc1, 488 bytes never used
+I (15375) health: stack: ipc0, 492 bytes never used
+I (15375) health: stack: sys_evt, 1524 bytes never used
+I (15376) health: stack: esp_timer, 3360 bytes never used
+I (15376) screen: QEMU: UPI Soundbox | No Wi-Fi | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (15377) screen: QEMU: backlight 100 %
+I (15378) screen: QEMU: UPI Soundbox | No Wi-Fi | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (16378) esp_netif_handlers: eth ip: 10.0.2.15, mask: 255.255.255.0, gw: 10.0.2.2
+I (16379) app: network is up
+I (16385) screen: QEMU: UPI Soundbox | Connecting... | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (19984) app: connection 1: connecting
+I (19998) websocket_client: Started
+I (22889) app: READY: the server is verified, no open sale
+I (22906) app: this firmware has proved itself and is kept
+I (22934) screen: QEMU: My Shop | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (23931) health: heap: 252436 bytes free, 246388 at the lowest, largest block 208896
+I (23931) health: stack: app, 5740 bytes never used
+I (23932) health: stack: IDLE1, 768 bytes never used
+I (23932) health: stack: IDLE0, 772 bytes never used
+I (23932) health: stack: source, 1764 bytes never used
+I (23933) health: stack: ws_client, 3144 bytes never used
+I (23933) health: stack: tcpip, 1832 bytes never used
+I (23934) health: stack: keypad, 1968 bytes never used
+I (23934) health: stack: speaker, 3292 bytes never used
+I (23934) health: stack: screen, 2240 bytes never used
+I (23935) health: stack: sys_evt, 1448 bytes never used
+I (23935) health: stack: ipc0, 492 bytes never used
+I (23936) health: stack: emac_rx, 3052 bytes never used
+I (23937) health: stack: ws, 1780 bytes never used
+I (23937) health: stack: esp_timer, 3348 bytes never used
+I (23938) health: stack: ipc1, 488 bytes never used
+I (23938) health: stack: Tmr Svc, 1308 bytes never used
+### power off
+### power on
+Adding SPI flash device
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x13cc
+load:0x403c8700,len:0xd8c
+load:0x403cb700,len:0x2f40
+entry 0x403c88f8
+I (22) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (23) boot: compile time Dec 25 2026 07:21:06
+I (27) boot: chip revision: v0.0
+I (28) boot.esp32s3: Boot SPI Speed : 80MHz
+I (29) boot.esp32s3: SPI Mode       : SLOW READ
+I (29) boot.esp32s3: SPI Flash Size : 16MB
+I (34) boot: Partition Table:
+I (34) boot: ## Label            Usage          Type ST Offset   Length
+I (35) boot:  0 nvs              WiFi data        01 02 00011000 00010000
+I (35) boot:  1 otadata          OTA data         01 00 00021000 00002000
+I (35) boot:  2 phy_init         RF data          01 01 00023000 00001000
+I (36) boot:  3 ota_0            OTA app          00 10 00030000 00300000
+I (36) boot:  4 ota_1            OTA app          00 11 00330000 00300000
+I (36) boot:  5 audio_a          Unknown data     01 40 00630000 00400000
+I (36) boot:  6 audio_b          Unknown data     01 41 00a30000 00400000
+I (39) esp_image: segment 0: paddr=00330020 vaddr=3c080020 size=274a4h (160932) map
+I (60) esp_image: segment 1: paddr=003574cc vaddr=3fc90800 size=033b8h ( 13240) load
+I (62) esp_image: segment 2: paddr=0035a88c vaddr=40374000 size=0578ch ( 22412) load
+I (65) esp_image: segment 3: paddr=00360020 vaddr=42000020 size=7419ch (475548) map
+I (123) esp_image: segment 4: paddr=003d41c4 vaddr=4037978c size=06fa4h ( 28580) load
+I (129) esp_image: segment 5: paddr=003db170 vaddr=50000000 size=00024h (    36) load
+I (131) boot: Loaded app from partition at offset 0x330000
+W (286) rtcinit: o_code calibration fail
+
+I (147) cpu_start: Multicore app
+I (157) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (158) cpu_start: Pro cpu start user code
+I (158) cpu_start: cpu freq: 160000000 Hz
+I (158) app_init: Application information:
+I (158) app_init: Project name:     upi-soundbox
+I (158) app_init: App version:      0.1.0-next
+I (159) app_init: Compile time:     Dec 25 2026 07:22:00
+I (159) app_init: ELF file SHA256:  8a22f3455...
+I (159) app_init: ESP-IDF:          v6.1.1
+I (159) efuse_init: Min chip rev:     v0.0
+I (159) efuse_init: Max chip rev:     v0.99
+I (159) efuse_init: Chip rev:         v0.0
+I (159) heap_init: Initializing. RAM available for dynamic allocation:
+I (160) heap_init: At 3FC9C0F0 len 0004D620 (309 KiB): RAM
+I (160) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (160) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (160) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (163) spi_flash: detected chip: issi
+I (163) spi_flash: flash io: dio
+I (165) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (165) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (168) main_task: Started on CPU0
+I (174) main_task: Calling app_main()
+I (178) main: soundbox 0.1.0-next, last start: power on
+W (179) main: DEVELOPMENT BUILD: not for use in a shop
+W (254) devkey: DEVELOPMENT: the device key is in NVS, not protected
+I (256) screen: QEMU: backlight 25 %
+I (257) net: QEMU: transmit power limited
+I (259) main_task: Returned from app_main()
+I (439) screen: QEMU: backlight 100 %
+I (440) net: QEMU: transmit power full
+I (441) source: USB source class 2 (CC1 930 mV, CC2 0 mV)
+I (586) speaker: audio_a: good (0), version 0
+I (596) speaker: audio_b: empty (3), version 0
+I (616) app: device 984658f7ee4abd48, last message 0
+I (1175) esp_eth.netif.netif_glue: 52:54:00:12:34:56
+I (1179) esp_eth.netif.netif_glue: ethernet attached to netif
+E (1283) esp_eth: esp_eth_ioctl(545): add mac address to filter not supported
+E (1285) esp_eth.netif.netif_glue: eth_set_mac_filter(56): failed to add mac filter
+E (1286) esp_netif_lwip: Failed to add multicast filter for IPv4
+E (1287) esp_eth: esp_eth_ioctl(545): add mac address to filter not supported
+E (1288) esp_eth.netif.netif_glue: eth_set_mac_filter(56): failed to add mac filter
+E (1289) esp_netif_lwip: Failed to add multicast filter for IPv6
+I (1293) net: QEMU: joining "qemu"
+I (1296) health: heap: 297440 bytes free, 297440 at the lowest, largest block 253952
+I (1299) health: stack: tcpip, 2140 bytes never used
+I (1300) health: stack: app, 6060 bytes never used
+I (1300) health: stack: screen, 3296 bytes never used
+I (1300) health: stack: IDLE1, 768 bytes never used
+I (1301) health: stack: IDLE0, 740 bytes never used
+I (1301) health: stack: speaker, 3292 bytes never used
+I (1302) health: stack: keypad, 2140 bytes never used
+I (1302) health: stack: source, 1572 bytes never used
+I (1302) health: stack: Tmr Svc, 1308 bytes never used
+I (1302) health: stack: ws, 3156 bytes never used
+I (1303) health: stack: emac_rx, 3340 bytes never used
+I (1303) health: stack: ipc1, 488 bytes never used
+I (1304) health: stack: ipc0, 492 bytes never used
+I (1305) health: stack: sys_evt, 1524 bytes never used
+I (1305) health: stack: esp_timer, 3360 bytes never used
+I (1307) screen: QEMU: UPI Soundbox | No Wi-Fi | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (1308) screen: QEMU: backlight 100 %
+I (2309) esp_netif_handlers: eth ip: 10.0.2.15, mask: 255.255.255.0, gw: 10.0.2.2
+I (2309) app: network is up
+I (2311) screen: QEMU: UPI Soundbox | Connecting... | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (4514) app: connection 1: connecting
+I (4528) websocket_client: Started
+I (6801) app: READY: the server is verified, no open sale
+### power off

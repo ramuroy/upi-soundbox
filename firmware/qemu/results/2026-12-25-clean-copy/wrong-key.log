@@ -1,0 +1,112 @@
+### power on
+Adding SPI flash device
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x13cc
+load:0x403c8700,len:0xd8c
+load:0x403cb700,len:0x2f40
+entry 0x403c88f8
+I (40) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (41) boot: compile time Dec 25 2026 07:21:06
+I (46) boot: chip revision: v0.0
+I (47) boot.esp32s3: Boot SPI Speed : 80MHz
+I (48) boot.esp32s3: SPI Mode       : SLOW READ
+I (48) boot.esp32s3: SPI Flash Size : 16MB
+I (55) boot: Partition Table:
+I (55) boot: ## Label            Usage          Type ST Offset   Length
+I (55) boot:  0 nvs              WiFi data        01 02 00011000 00010000
+I (56) boot:  1 otadata          OTA data         01 00 00021000 00002000
+I (56) boot:  2 phy_init         RF data          01 01 00023000 00001000
+I (56) boot:  3 ota_0            OTA app          00 10 00030000 00300000
+I (57) boot:  4 ota_1            OTA app          00 11 00330000 00300000
+I (57) boot:  5 audio_a          Unknown data     01 40 00630000 00400000
+I (58) boot:  6 audio_b          Unknown data     01 41 00a30000 00400000
+I (61) boot: No factory image, trying OTA 0
+I (63) esp_image: segment 0: paddr=00030020 vaddr=3c080020 size=274a4h (160932) map
+I (96) esp_image: segment 1: paddr=000574cc vaddr=3fc90800 size=033b8h ( 13240) load
+I (100) esp_image: segment 2: paddr=0005a88c vaddr=40374000 size=0578ch ( 22412) load
+I (106) esp_image: segment 3: paddr=00060020 vaddr=42000020 size=7419ch (475548) map
+I (179) esp_image: segment 4: paddr=000d41c4 vaddr=4037978c size=06fa4h ( 28580) load
+I (185) esp_image: segment 5: paddr=000db170 vaddr=50000000 size=00024h (    36) load
+I (187) boot: Loaded app from partition at offset 0x30000
+I (188) boot: Set actual ota_seq=1 in otadata[0]
+W (403) rtcinit: o_code calibration fail
+
+I (205) cpu_start: Multicore app
+I (216) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (218) cpu_start: Pro cpu start user code
+I (218) cpu_start: cpu freq: 160000000 Hz
+I (219) app_init: Application information:
+I (219) app_init: Project name:     upi-soundbox
+I (219) app_init: App version:      0.1.0
+I (219) app_init: Compile time:     Dec 25 2026 07:20:55
+I (219) app_init: ELF file SHA256:  d34c66555...
+I (219) app_init: ESP-IDF:          v6.1.1
+I (219) efuse_init: Min chip rev:     v0.0
+I (219) efuse_init: Max chip rev:     v0.99
+I (219) efuse_init: Chip rev:         v0.0
+I (219) heap_init: Initializing. RAM available for dynamic allocation:
+I (220) heap_init: At 3FC9C0F0 len 0004D620 (309 KiB): RAM
+I (220) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (220) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (220) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (224) spi_flash: detected chip: issi
+I (225) spi_flash: flash io: dio
+I (226) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (227) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (230) main_task: Started on CPU0
+I (243) main_task: Calling app_main()
+I (245) main: soundbox 0.1.0, last start: power on
+W (246) main: DEVELOPMENT BUILD: not for use in a shop
+W (361) devkey: DEVELOPMENT: the device key is in NVS, not protected
+I (364) screen: QEMU: backlight 25 %
+I (365) net: QEMU: transmit power limited
+I (368) main_task: Returned from app_main()
+I (547) screen: QEMU: backlight 100 %
+I (548) net: QEMU: transmit power full
+I (549) source: USB source class 2 (CC1 930 mV, CC2 0 mV)
+I (777) speaker: audio_a: good (0), version 0
+I (795) speaker: audio_b: empty (3), version 0
+I (829) app: device 8d82de82fc858ff9, last message 0
+I (1386) esp_eth.netif.netif_glue: 52:54:00:12:34:56
+I (1387) esp_eth.netif.netif_glue: ethernet attached to netif
+E (1496) esp_eth: esp_eth_ioctl(545): add mac address to filter not supported
+E (1497) esp_eth.netif.netif_glue: eth_set_mac_filter(56): failed to add mac filter
+E (1498) esp_netif_lwip: Failed to add multicast filter for IPv4
+E (1502) esp_eth: esp_eth_ioctl(545): add mac address to filter not supported
+E (1504) esp_eth.netif.netif_glue: eth_set_mac_filter(56): failed to add mac filter
+E (1507) esp_netif_lwip: Failed to add multicast filter for IPv6
+I (1510) net: QEMU: joining "qemu"
+I (1520) health: heap: 297504 bytes free, 297504 at the lowest, largest block 253952
+I (1525) health: stack: tcpip, 2104 bytes never used
+I (1526) health: stack: app, 6044 bytes never used
+I (1526) health: stack: screen, 3264 bytes never used
+I (1528) health: stack: IDLE1, 768 bytes never used
+I (1528) health: stack: IDLE0, 772 bytes never used
+I (1529) health: stack: speaker, 3292 bytes never used
+I (1529) health: stack: keypad, 2140 bytes never used
+I (1530) health: stack: source, 1668 bytes never used
+I (1530) health: stack: Tmr Svc, 1308 bytes never used
+I (1531) health: stack: ipc0, 536 bytes never used
+I (1535) health: stack: ws, 3156 bytes never used
+I (1535) health: stack: emac_rx, 3340 bytes never used
+I (1536) health: stack: ipc1, 488 bytes never used
+I (1537) health: stack: sys_evt, 1524 bytes never used
+I (1538) health: stack: esp_timer, 3360 bytes never used
+I (1539) screen: QEMU: UPI Soundbox | No Wi-Fi | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (1541) screen: QEMU: backlight 100 %
+I (1543) screen: QEMU: UPI Soundbox | No Wi-Fi | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (2540) esp_netif_handlers: eth ip: 10.0.2.15, mask: 255.255.255.0, gw: 10.0.2.2
+I (2541) app: network is up
+I (2548) screen: QEMU: UPI Soundbox | Connecting... | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+I (3902) app: connection 1: connecting
+I (3929) websocket_client: Started
+W (8045) transport_base: poll_connection_closed: unexpected data readable on socket=54
+W (8046) websocket_client: Connection terminated while waiting for clean TCP close
+I (8048) app: connection 1: closed, code 4401
+W (8049) app: link down (reason 6), next try in 30000 ms
+I (8052) screen: QEMU: UPI Soundbox | Device not registered | Enter amount | ₹0 | Enter: show QR | Menu: settings | DEV BUILD: KEY NOT PROTECTED
+### power off

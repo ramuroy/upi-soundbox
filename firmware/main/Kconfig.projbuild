@@ -1,0 +1,31 @@
+menu "Soundbox"
+
+    choice SB_BUILD
+        prompt "Build kind"
+        default SB_BUILD_DEV
+        help
+            Set by build.sh through sdkconfig.dev, sdkconfig.qemu or
+            sdkconfig.release.
+
+        config SB_BUILD_DEV
+            bool "Development board"
+        config SB_BUILD_QEMU
+            bool "QEMU emulator (never flash this)"
+            depends on !SECURE_BOOT && !SECURE_FLASH_ENC_ENABLED
+        config SB_BUILD_RELEASE
+            bool "Release"
+            depends on SECURE_BOOT_V2_ENABLED && SECURE_FLASH_ENCRYPTION_MODE_RELEASE && NVS_ENCRYPTION
+    endchoice
+
+    config SB_DEV_KEY_IN_NVS
+        bool "Development only: accept a device key stored in NVS"
+        depends on !SB_BUILD_RELEASE
+        default y
+        help
+            Lets a board be re-used: the device key is read from NVS when no
+            eFuse block holds one. Anyone who can read the flash can then
+            copy the device's identity. The screen shows a warning.
+            sb_devkey.c stops the build if this is ever combined with a
+            release build.
+
+endmenu

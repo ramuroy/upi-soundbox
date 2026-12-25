@@ -37,7 +37,7 @@ Stock read at DigiKey India on 25 Dec 2026 (public pages, no login):
   downloads of eleven of them are byte-identical to the repo copies (SHA-256 compared), so the repo copies are current.
 - Documents that are not in the library yet were downloaded to a scratch folder and are listed in section 9 with their
   checksums. Any part taken from them into the design needs its datasheet added to the library first.
-- Calculations: `power-review-calc.py` (Python 3.15.3, standard library, run on ramus-fedora).
+- Calculations: `power-review-calc.py` (Python 3.15.3, standard library).
   Output: `power-review-calc-output.txt`. Earlier runs are kept beside it (`…-run1-failed.txt` to
   `…-run5-superseded.txt`). "calc §N" below points to a section of that output.
 

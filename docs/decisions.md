@@ -43,6 +43,7 @@ table below is the only part that is updated in place; it shows which decisions 
 | UP-031 | Display interface fixed pin by pin, Rev1B panels only | Recommended; owner may change it |
 | UP-032 | Keypad: resistors in every line, 2.2 kΩ pull-ups | Recommended; owner may change it |
 | UP-033 | Reset, boot and test access | Recommended; owner may change it |
+| UP-034 | Firmware behaviour settled while the application was written | Recommended; owner may change it |
 
 **Note on "going ahead as recommended".** On 25 December 2026 another of the owner's working
 sessions passed on his instruction to go ahead with recommendations. He has not read these entries
@@ -664,3 +665,22 @@ Amends UP-013 and UP-017.
 
 **Exception to the owner's test-point rule:** the three unused straps have weak pulls of no guaranteed strength. A pad would
 only add a way to upset them.
+
+## UP-034 · Firmware behaviour settled while the application was written
+
+*25 December 2026 · recommended while writing the ESP-IDF application · owner may change it*
+
+Fills in points that UP-022 to UP-024 left open. Details are in `docs/architecture.md` section 6 and `firmware/README.md`.
+
+| Point | Choice | Why |
+|---|---|---|
+| Power fails right at an announcement | Announce, then store, then acknowledge. A payment may be announced again after the restart | Storing first could lose a payment without anyone knowing |
+| Factory reset | Clear and Enter held for 8 seconds from power-on. The identity and the last payment number stay | Two keys far apart, not pressed by accident. The device still works with the same backend |
+| Set-up access point | Closes after 10 minutes without use if opened from the menu. Stays open when no Wi-Fi is stored | An open door only while it is needed |
+| Unattended updates | 03:00 to 04:00 Indian time, after 10 idle minutes. Up to three tries, an hour apart | No shop sells then |
+| QR contents | Only `upi://` strings are drawn | A faulty server cannot make the counter show a web link |
+| Trusted certificate authorities | Let's Encrypt and Google Trust Services only | Few authorities, and the ones the likely host uses |
+| eFuse key blocks | All six assigned, with a spare signing key from the first day | A slot left empty is revoked for good at the first start |
+
+**Given up:** Cashfree's sandbox QR holds an `https://` link, so that sandbox can be tested with the device simulator but not
+shown on the device's screen. A host with another certificate authority needs a firmware update first.

@@ -3,3 +3,14 @@ host_tests/build/
 host_tests/.venv/
 __pycache__/
 *.sbvp
+
+# ESP-IDF
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+
+# Never in the repository: test certificates and keys, device images, NVS images
+*.key
+*.pem.local
+/local/

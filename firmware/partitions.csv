@@ -1,0 +1,25 @@
+# upi-soundbox: 16 MB flash. Offsets are written out so that a changed size
+# cannot move a partition without being noticed.
+#
+# The table sits at 0x10000, not at ESP-IDF's usual 0x8000: a bootloader with
+# Secure Boot v2 and flash encryption does not fit in the 32 KB in front of
+# 0x8000. The place cannot be changed on devices already shipped.
+#
+# nvs       settings, the Wi-Fi password, the last message number. In release
+#           builds it is encrypted by NVS itself; the "encrypted" flag must
+#           not be set on it.
+# audio_*   voice packs, read in place through the flash cache. With flash
+#           encryption on, the cache always decrypts, so these need the
+#           "encrypted" flag. It has no effect in development builds.
+# No core-dump partition: a dump would hold the session key and the Wi-Fi
+# password in clear.
+#
+# Name,    Type, SubType, Offset,    Size,      Flags
+nvs,       data, nvs,     0x11000,   0x10000,
+otadata,   data, ota,     0x21000,   0x2000,
+phy_init,  data, phy,     0x23000,   0x1000,
+ota_0,     app,  ota_0,   0x30000,   0x300000,
+ota_1,     app,  ota_1,   0x330000,  0x300000,
+audio_a,   data, 0x40,    0x630000,  0x400000,  encrypted
+audio_b,   data, 0x41,    0xA30000,  0x400000,  encrypted
+# 0xE30000 to 0xFFFFFF (1.8 MB) is free.

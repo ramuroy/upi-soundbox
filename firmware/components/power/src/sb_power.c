@@ -107,6 +107,21 @@ static uint32_t over_point(uint32_t over_mv)
     return over_mv;
 }
 
+uint32_t sb_power_cc_from_sense(uint32_t sense_mv, uint32_t num, uint32_t den,
+                                uint32_t decide_mv, uint32_t dead_mv)
+{
+    uint64_t cc;
+
+    if (den == 0u) {
+        return 0;
+    }
+    cc = (uint64_t)sense_mv * num / den;
+    if (cc > SB_POWER_VRD_USB_MAX_MV && sense_mv <= (uint64_t)decide_mv + dead_mv) {
+        cc = SB_POWER_VRD_USB_MAX_MV;
+    }
+    return cc > UINT32_MAX ? UINT32_MAX : (uint32_t)cc;
+}
+
 sb_power_cc_level_t sb_power_cc_level_plain(uint32_t mv, uint32_t over_mv)
 {
     if (mv < SB_POWER_VRA_THRESHOLD_MV) {

@@ -4,10 +4,11 @@ An open-source payment terminal for shop counters in India. The shopkeeper types
 device shows a fresh UPI QR code for exactly that amount, and a speaker announces the payment as
 soon as it is confirmed.
 
-> **Status: design phase (started 2 October 2026).** Research is done and the main circuit-board
-> parts are chosen. Nothing has been built or tested yet. The current state and the remaining work
-> are in [`docs/status.md`](docs/status.md). Results will be added only once they are real and
-> anyone can reproduce them.
+> **Status (25 December 2026): software running on a PC, no hardware yet.** The server and the
+> device's firmware are written, and the firmware runs in an emulator against the real server with a
+> mock payment gateway. The circuit is drawn and waits for an independent review. No board has been
+> built and no real payment has been taken. The current state and the remaining work are in
+> [`docs/status.md`](docs/status.md).
 
 ## Why build it
 
@@ -47,7 +48,8 @@ runs on one PC with no account. Cashfree's sandbox is the first real one added
 ([`docs/research/gateway-sandboxes.md`](docs/research/gateway-sandboxes.md)).
 
 **Try it:** [`backend/README.md`](backend/README.md) starts the server and a simulated device, and
-runs a sale from amount to announcement.
+runs a sale from amount to announcement. [`firmware/README.md`](firmware/README.md) does the same
+with the real firmware in an emulator.
 
 ## Security goals
 
@@ -60,24 +62,24 @@ runs a sale from amount to announcement.
 - Secure Boot and flash encryption on the ESP32, so the firmware and stored credentials can't be
   swapped or read out.
 
-## Hardware (being revised, not yet built)
+## Hardware (drawn, not yet reviewed or built)
 
-*Two paper reviews on 25 December 2026 found faults in the design below. The input protection and the
-3.3 V regulator are among the parts being changed. See [`docs/status.md`](docs/status.md).*
-
-A custom KiCad board in a 3D-printed case, on Wi-Fi, powered from USB-C. Every rating comes from
-guaranteed datasheet limits, and every part is in stock in India.
+A custom KiCad board in a 3D-printed case, on Wi-Fi, powered from USB-C. Ratings come from guaranteed
+datasheet limits; where a maker gives only typical figures, the design record says so. Two paper
+reviews of the first design found faults, and this is the corrected one.
 
 | Function | Part |
 |---|---|
 | MCU | ESP32-S3-WROOM-1-N16 (Secure Boot v2, flash encryption, native USB) |
 | Display | Newhaven 2.8 in IPS, 240×320, SPI. Shows QR codes at 0.72 mm per module. |
-| Audio | MAX98357A I2S amplifier, 66 mm 8 Ω speaker |
+| Audio | MAX98357A I2S amplifier, Visaton FRS 7 speaker (8 Ω, 8 W) |
 | Keypad | 16 sealed (IP67) Omron switches |
-| Power | USB-C with current-limit sensing, TPS259531 eFuse (2 A limit, 5.7 V overvoltage clamp), TPS62162 3.3 V buck, TLV809E reset supervisor |
+| Power | USB-C that reads what the charger offers, TPS25974L eFuse (switches off above 5.6 to 5.9 V and above 1.55 to 1.9 A), TPS629210 buck for 3.2 V, TLV809E reset supervisor |
 
-Details, the power budget and the draft BOM are in
-[`docs/research/hardware-components.md`](docs/research/hardware-components.md).
+- [Schematic (PDF)](hardware/main-board/schematic/output/soundbox-main-schematic.pdf)
+- [Design record](hardware/main-board/design/architecture.md): every net and why it is there
+- [Parts list](hardware/main-board/design/parts.md) with margins and stock
+- [Power budget](hardware/main-board/design/budget/budget-output.txt): 70 scripted checks
 
 ## Roadmap
 
@@ -85,8 +87,8 @@ Details, the power budget and the draft BOM are in
 |---|---|
 | 1. Research and architecture | **Done** |
 | 2. Backend | **Works with the mock gateway.** A Cashfree sandbox adapter is written and tested against recorded traffic, not yet against Cashfree itself. |
-| 3. Circuit board: schematic checked on paper, then layout and fabrication | Design being corrected after review; schematic not started |
-| 4. Firmware for the ESP32 | **Logic done and tested on a PC.** The application for the chip is in progress. Nothing has run on hardware. |
+| 3. Circuit board: schematic checked on paper, then layout and fabrication | **Schematic drawn** and checked by script. Independent review next, then layout. |
+| 4. Firmware for the ESP32 | **Written, and running in an emulator** against the real backend. Wi-Fi, display, sound and keypad drivers are unproven until there is a board. |
 | 5. Case | Not started |
 | 6. Live demo | Approach to be chosen (UP-012) |
 
@@ -99,8 +101,8 @@ Details, the power budget and the draft BOM are in
 - [`docs/protocol.md`](docs/protocol.md): the messages between device and backend.
 - [`docs/research/payment-gateways.md`](docs/research/payment-gateways.md): Indian gateways, NPCI
   and RBI rules.
-- [`docs/research/hardware-components.md`](docs/research/hardware-components.md): part choices from
-  datasheet limits.
+- [`docs/research/hardware-components.md`](docs/research/hardware-components.md): the first part
+  choices, from October. The design record replaces them where they differ.
 
 ## Licence
 

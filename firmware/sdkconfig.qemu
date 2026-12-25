@@ -1,0 +1,9 @@
+# The development build, for QEMU: emulated Ethernet instead of Wi-Fi, keys
+# from the serial port, screens and sounds as log lines.
+CONFIG_SB_BUILD_QEMU=y
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+CONFIG_ETH_USE_OPENETH=y
+# QEMU hangs at start-up while the USB serial port is a second console.
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+# Heap and stack figures in the log (sb_health_log).
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y

@@ -1,0 +1,20 @@
+/*
+ * sb_source.h - the power task (decision UP-008): reads the CC pins every
+ * 5 ms and applies the limits itself, without a detour through another task,
+ * because USB Type-C gives 60 ms in all to draw less after a change.
+ *
+ * It starts limited. A restart caused by low voltage lowers the limits
+ * further until the next restart.
+ */
+#ifndef SB_SOURCE_H
+#define SB_SOURCE_H
+
+#include "sb_power.h"
+
+/* Runs in the power task when the class changes. warning: the text to show,
+ * or NULL. */
+typedef void (*sb_source_fn)(sb_power_class_t cls, const char *warning);
+
+bool sb_source_init(bool after_brownout, sb_source_fn on_change);
+
+#endif /* SB_SOURCE_H */

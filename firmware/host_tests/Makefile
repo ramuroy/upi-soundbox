@@ -62,6 +62,8 @@ CFLAGS_plain := -O2 -g
 CALLGRAPH_asan  :=
 CALLGRAPH_plain := -fcallgraph-info
 LDFLAGS_plain :=
+# libm: only test_sound compares with sin().
+LIBS := -lm
 
 GEN := $(BUILD)/gen/protocol_vectors.h
 
@@ -100,7 +102,7 @@ $(BUILD)/$(1)/libsb.a: $$(OBJ_OURS_$(1)) $$(OBJ_VEN_$(1)) $$(OBJ_SUP_$(1))
 	ar rcs $$@ $$^
 
 $$(BINS_$(1)): $(BUILD)/$(1)/%: $(BUILD)/$(1)/%.o $(BUILD)/$(1)/libsb.a
-	$(CC) $$(LDPRE_$(1)) $$< $(BUILD)/$(1)/libsb.a $$(LDFLAGS_$(1)) -o $$@
+	$(CC) $$(LDPRE_$(1)) $$< $(BUILD)/$(1)/libsb.a $$(LDFLAGS_$(1)) $(LIBS) -o $$@
 
 build-$(1): $$(BINS_$(1))
 
