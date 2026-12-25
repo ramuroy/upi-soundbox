@@ -6,8 +6,9 @@ soon as it is confirmed.
 
 > **Status (25 December 2026): software running on a PC, no hardware yet.** The server and the
 > device's firmware are written, and the firmware runs in an emulator against the real server with a
-> mock payment gateway. The circuit is drawn and waits for an independent review. No board has been
-> built and no real payment has been taken. The current state and the remaining work are in
+> mock payment gateway. Three independent reviews on that day say it is not ready for real money yet;
+> the fixes are being made. The circuit is drawn and reviewed, and its parts are placed. No board has
+> been built and no real payment has been taken. The current state and the remaining work are in
 > [`docs/status.md`](docs/status.md).
 
 ## Why build it
@@ -79,7 +80,9 @@ reviews of the first design found faults, and this is the corrected one.
 - [Schematic (PDF)](hardware/main-board/schematic/output/soundbox-main-schematic.pdf)
 - [Design record](hardware/main-board/design/architecture.md): every net and why it is there
 - [Parts list](hardware/main-board/design/parts.md) with margins and stock
-- [Power budget](hardware/main-board/design/budget/budget-output.txt): 70 scripted checks
+- [Power budget](hardware/main-board/design/budget/budget-output.txt): 73 scripted checks
+- [Board layout](hardware/main-board/layout/README.md): floor plan and part placement; not routed yet
+- [Bring-up guide](hardware/main-board/bring-up/README.md): soldering, first power, tests. Not tried yet
 
 ## Roadmap
 
@@ -87,9 +90,9 @@ reviews of the first design found faults, and this is the corrected one.
 |---|---|
 | 1. Research and architecture | **Done** |
 | 2. Backend | **Works with the mock gateway.** A Cashfree sandbox adapter is written and tested against recorded traffic, not yet against Cashfree itself. |
-| 3. Circuit board: schematic checked on paper, then layout and fabrication | **Schematic drawn** and checked by script. Independent review next, then layout. |
+| 3. Circuit board: schematic checked on paper, then layout and fabrication | **Schematic drawn**, checked by script and reviewed twice. Parts placed; routing is under way. |
 | 4. Firmware for the ESP32 | **Written, and running in an emulator** against the real backend. Wi-Fi, display, sound and keypad drivers are unproven until there is a board. |
-| 5. Case | Not started |
+| 5. Case | Design under way |
 | 6. Live demo | Approach to be chosen (UP-012) |
 
 ## Documents

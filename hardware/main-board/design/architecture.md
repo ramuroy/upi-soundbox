@@ -72,6 +72,10 @@ case; section 11 has the test. Mains-surge immunity (IEC 61000-4-5) is not claim
 - **Why 4.7 nF.** The lockout acts about 47 µs late, so a charger that runs away upwards faster than 2.5 V/ms can lift 5V0
   above the amplifier's 6 V absolute maximum for that long. 10 nF allowed only 1.2 V/ms. 2.2 nF would allow 5.3 V/ms, but
   then a 5.5 V charger could lock the terminal out whenever a load stops: 1.214 V at the pin (budget 2).
+- **What 4.7 nF leaves open.** At 5.25 V no load stop can trip the lockout. At exactly 5.5 V, the USB limit, the pin
+  can reach 1.191 V, 8 mV over the lowest trip level. That needs a 4 µH cable, the worst tolerance of every part and
+  1 A that stops at once, and it clears by a replug. Accepted: 10 nF would close it, but would halve the protection
+  against a charger that runs away. Test 2 measures it.
 - **Why C17.** EN stands 6.5 V at most. Without C17 it follows the ringing of a live 21 V plug-in to 8.1 V. C17 also makes
   the lockout act before EN switches on, so a wrong charger never reaches 5V0 at plug-in.
 - **After a trip.** Overload, short and overheating latch the output off (p.30–31). It clears when VBUS falls under about
@@ -238,7 +242,7 @@ Labelled round pads on one side. 40 in total.
 | I2S_BCLK, _LRCLK, _DOUT, AMP_SD | same | |
 | KEY_ROW0–3, KEY_COL0–3 | GPIO side of the 49.9 Ω | |
 
-- **Fixture group:** 3V3, GND, CHIP_PU, BOOT, U0TXD, U0RXD in one row on a 2.54 mm grid. It replaces a Tag-Connect
+- **Fixture group:** 3V3, CHIP_PU, BOOT, GND, U0RXD, U0TXD in one row on a 2.54 mm grid. It replaces a Tag-Connect
   footprint. Print "3V3 OUT" at its first pad; the supply wire of a programming adapter stays open.
 - **No pad on:** EFUSE_ILM (TI: under 50 pF, p.30, p.42; probe R3 if needed), BUCK_SW, GPIO3, GPIO45, GPIO46.
 
@@ -335,16 +339,18 @@ Labelled round pads on one side. 40 in total.
 
 ## 11. Tests on the first board, in this order
 
-The last two can destroy the board.
+The last two can destroy the board. Test 7 comes first because it is the milder one. The full procedures, with limits and a record sheet, are in
+[`../bring-up/`](../bring-up/README.md). A bench supply on the VBUS pad gives no CC level, so the firmware stays at its
+lowest limits: for tests 2 to 4, put 10 kΩ from the VBUS pad to the CC1 pad, and remove it before going over 5.5 V.
 
 | # | Open point | Test | Pass |
 |---|---|---|---|
 | 1 | Amplifier quiet in reset | Hold CHIP_PU low, release, watch AMP_SD and listen. Repeat with BOOT held low | Under 0.08 V until the firmware speaks, no click |
-| 2 | Good chargers | 5.25 V and 5.5 V sources: 50 plug-ins each, then full volume, muted at its loudest | Always starts, never drops out |
+| 2 | Good chargers | 5.25 V and 5.5 V sources: 50 plug-ins each, then full volume, muted at its loudest | Always starts. Never drops out at 5.25 V. At 5.5 V this counts if the board's own lockout level is at least 5.632 V (section 2.2) |
 | 3 | Buck droop in a Wi-Fi burst | Probe 3V3 while sending, with sound and backlight on | 3.04–3.30 V |
 | 4 | Heat | One hour at full load in the closed case, in the warmest room expected | U2 and U3 under 105 °C |
 | 5 | Shorts | 5V0 and 3V3 each, on a strong and a weak charger. Then unplug for 5 seconds | Recovers, nothing hot |
-| 6 | Live 20 V plug-in | 20 plug-ins each with 0.3, 1, 2 and 3 m cables: first 9 V, then 12 V, then 21 V. Probe VBUS at C11 with a short ground spring, and EFUSE_EN | VBUS under 28 V, EN under 6.5 V, 5V0 stays at 0 V |
 | 7 | Charger running away | Terminal on. Ramp the supply from 5 V to 9 V at 1 and 2 V/ms. Probe 5V0 | 5V0 under 6.0 V |
+| 6 | Live 20 V plug-in | 20 plug-ins each with 0.3, 1, 2 and 3 m cables: first 9 V, then 12 V, then 21 V. Probe VBUS at C11 with a short ground spring, and EFUSE_EN | VBUS under 28 V, EN under 6.5 V, 5V0 stays at 0 V |
 
 Static discharge into VBUS, the shell and the keys, and the radio pre-scan, belong to the lab tests.
